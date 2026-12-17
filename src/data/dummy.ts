@@ -5,30 +5,30 @@ import type { KarierId } from './tipe'
 export const LIGA = ['Magang', 'Junior', 'Associate', 'Senior', 'Lead', 'Manager', 'Director', 'CEO'] as const
 
 export const PESAING_LIGA = [
-  { nama: 'Dimas A.', xp: 412, warna: 'bg-pink' },
-  { nama: 'Salsa P.', xp: 388, warna: 'bg-kuning' },
-  { nama: 'Bagas R.', xp: 301, warna: 'bg-cyan' },
-  { nama: 'Nadia K.', xp: 276, warna: 'bg-hijau' },
-  { nama: 'Fajar M.', xp: 240, warna: 'bg-oranye' },
-  { nama: 'Ayu L.', xp: 198, warna: 'bg-ungu' },
-  { nama: 'Rizky H.', xp: 160, warna: 'bg-biru-muda' },
-  { nama: 'Putri S.', xp: 122, warna: 'bg-pink' },
-  { nama: 'Yoga T.', xp: 95, warna: 'bg-kuning' },
-  { nama: 'Intan W.', xp: 61, warna: 'bg-cyan' },
-  { nama: 'Andre J.', xp: 30, warna: 'bg-hijau' },
+  { nama: 'Dimas A.', xp: 412, warna: 'bg-secondary' },
+  { nama: 'Salsa P.', xp: 388, warna: 'bg-secondary' },
+  { nama: 'Bagas R.', xp: 301, warna: 'bg-secondary' },
+  { nama: 'Nadia K.', xp: 276, warna: 'bg-secondary' },
+  { nama: 'Fajar M.', xp: 240, warna: 'bg-secondary' },
+  { nama: 'Ayu L.', xp: 198, warna: 'bg-secondary' },
+  { nama: 'Rizky H.', xp: 160, warna: 'bg-secondary' },
+  { nama: 'Putri S.', xp: 122, warna: 'bg-secondary' },
+  { nama: 'Yoga T.', xp: 95, warna: 'bg-secondary' },
+  { nama: 'Intan W.', xp: 61, warna: 'bg-secondary' },
+  { nama: 'Andre J.', xp: 30, warna: 'bg-secondary' },
 ]
 
 export const MISI_HARIAN = [
   { id: 'xp30', judul: 'Kumpulkan 30 XP', target: 30, kunci: 'xpHariIni' as const, hadiah: 15 },
   { id: 'les2', judul: 'Selesaikan 2 pelajaran', target: 2, kunci: 'pelajaranHariIni' as const, hadiah: 20 },
-  { id: 'int1', judul: 'Ikuti 1 wawancara AI', target: 1, kunci: 'interviewHariIni' as const, hadiah: 30 },
+  { id: 'int1', judul: 'Ikuti 1 simulasi wawancara', target: 1, kunci: 'interviewHariIni' as const, hadiah: 30 },
 ]
 
 export const PEWAWANCARA: Record<KarierId, { nama: string; jabatan: string; perusahaan: string }> = {
-  it: { nama: 'Bu Sinta', jabatan: 'Engineering Manager', perusahaan: 'PT Kode Nusantara' },
-  desain: { nama: 'Mas Arga', jabatan: 'Creative Lead', perusahaan: 'Studio Warna' },
-  perbankan: { nama: 'Pak Hendra', jabatan: 'HR Business Partner', perusahaan: 'Bank Sejahtera' },
-  konten: { nama: 'Kak Mila', jabatan: 'Head of Marketing', perusahaan: 'Toko Ramai.id' },
+  it: { nama: 'Rina', jabatan: 'Engineering Manager', perusahaan: 'PT Kode Nusantara' },
+  desain: { nama: 'Rina', jabatan: 'Creative Lead', perusahaan: 'Studio Warna' },
+  perbankan: { nama: 'Rina', jabatan: 'HR Business Partner', perusahaan: 'Bank Sejahtera' },
+  konten: { nama: 'Rina', jabatan: 'Head of Marketing', perusahaan: 'Toko Ramai.id' },
 }
 
 const UMUM = [

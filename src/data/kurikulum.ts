@@ -6,10 +6,10 @@ import type { Bagian, KarierId, NodePeta, Soal, Unit } from './tipe'
    ============================================================ */
 
 export const KARIER: { id: KarierId; nama: string; contoh: string; ikon: string; warna: string }[] = [
-  { id: 'it', nama: 'IT & Programmer', contoh: 'Web dev, IT support, QA', ikon: '/assets/karier-it.svg', warna: 'bg-cyan' },
-  { id: 'desain', nama: 'Desain & Multimedia', contoh: 'UI/UX, desain grafis, video', ikon: '/assets/karier-desain.svg', warna: 'bg-pink' },
-  { id: 'perbankan', nama: 'Perbankan & Keuangan', contoh: 'Teller, admin, akuntansi', ikon: '/assets/karier-perbankan.svg', warna: 'bg-kuning' },
-  { id: 'konten', nama: 'Marketing & Konten', contoh: 'Sosmed, content creator, sales', ikon: '/assets/karier-konten.svg', warna: 'bg-biru-muda' },
+  { id: 'it', nama: 'IT & Programmer', contoh: 'Web dev, IT support, QA', ikon: '/assets/karier-it.svg', warna: 'bg-secondary' },
+  { id: 'desain', nama: 'Desain & Multimedia', contoh: 'UI/UX, desain grafis, video', ikon: '/assets/karier-desain.svg', warna: 'bg-secondary' },
+  { id: 'perbankan', nama: 'Perbankan & Keuangan', contoh: 'Teller, admin, akuntansi', ikon: '/assets/karier-perbankan.svg', warna: 'bg-secondary' },
+  { id: 'konten', nama: 'Marketing & Konten', contoh: 'Sosmed, content creator, sales', ikon: '/assets/karier-konten.svg', warna: 'bg-secondary' },
 ]
 
 // ---------- Unit 1: Kenali Dirimu ----------
@@ -253,24 +253,24 @@ export const KURIKULUM: Bagian[] = [
     id: 'b1',
     judul: 'Bagian 1 · Siapkan Bekal',
     units: [
-      unit(1, 'Kenali Dirimu', 'Gali skill dari pengalaman non-formal', 'bg-biru', 'text-white', '/assets/info.svg', u1a, u1b, 'Pengalaman Tersembunyi', 'Nilai & Cerita'),
-      unit(2, 'CV Lolos ATS', 'Bikin CV yang dibaca mesin & manusia', 'bg-kuning', 'text-ink', '/assets/rapor.svg', u2a, u2b, 'Kenalan dengan ATS', 'Kata Kerja Sakti'),
+      unit(1, 'Kenali Dirimu', 'Gali skill dari pengalaman non-formal', 'bg-secondary', 'text-teks', '/assets/info.svg', u1a, u1b, 'Pengalaman Tersembunyi', 'Nilai & Cerita'),
+      unit(2, 'CV Lolos ATS', 'Bikin CV yang dibaca mesin & manusia', 'bg-secondary', 'text-teks', '/assets/rapor.svg', u2a, u2b, 'Kenalan dengan ATS', 'Kata Kerja Sakti'),
     ],
   },
   {
     id: 'b2',
     judul: 'Bagian 2 · Taklukkan Wawancara',
     units: [
-      unit(3, 'Dasar Wawancara', 'Etika, persiapan & perkenalan diri', 'bg-pink', 'text-white', '/assets/kamera.svg', u3a, u3b, 'Sebelum Hari H', 'Ceritakan Dirimu'),
-      unit(4, 'Metode STAR', 'Jawab pertanyaan behavioral dengan rapi', 'bg-cyan', 'text-ink', '/assets/bendera.svg', u4a, u4b, 'Kenalan dengan STAR', 'Aksi yang Kuat'),
-      unit(5, 'Pertanyaan Jebakan', 'Kelemahan, gaji & "kenapa kamu?"', 'bg-oranye', 'text-white', '/assets/notifikasi.svg', u5a, u5a, 'Jawaban Anti-Klise', 'Nego Gaji'),
+      unit(3, 'Dasar Wawancara', 'Etika, persiapan & perkenalan diri', 'bg-secondary', 'text-teks', '/assets/kamera.svg', u3a, u3b, 'Sebelum Hari H', 'Ceritakan Dirimu'),
+      unit(4, 'Metode STAR', 'Jawab pertanyaan behavioral dengan rapi', 'bg-secondary', 'text-teks', '/assets/bendera.svg', u4a, u4b, 'Kenalan dengan STAR', 'Aksi yang Kuat'),
+      unit(5, 'Pertanyaan Jebakan', 'Kelemahan, gaji & "kenapa kamu?"', 'bg-secondary', 'text-teks', '/assets/notifikasi.svg', u5a, u5a, 'Jawaban Anti-Klise', 'Nego Gaji'),
     ],
   },
   {
     id: 'b3',
     judul: 'Bagian 3 · Lolos Seleksi',
     units: [
-      unit(6, 'Psikotes & Tes Logika', 'Deret angka, analogi & hitungan', 'bg-ungu', 'text-white', '/assets/misi.svg', u6a, u6a, 'Deret & Analogi', 'Hitung Cepat'),
+      unit(6, 'Psikotes & Tes Logika', 'Deret angka, analogi & hitungan', 'bg-secondary', 'text-teks', '/assets/misi.svg', u6a, u6a, 'Deret & Analogi', 'Hitung Cepat'),
     ],
   },
 ]

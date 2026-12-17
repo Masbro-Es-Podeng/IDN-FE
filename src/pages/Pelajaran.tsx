@@ -4,12 +4,10 @@ import { AnimatePresence, motion } from 'motion/react'
 import { cariNode } from '../data/kurikulum'
 import type { Soal } from '../data/tipe'
 import { useGame } from '../store/useGame'
-import { BarProgres, Ikon, Modal, Tombol } from '../components/ui'
-import { Maskot } from '../components/Maskot'
+import { BarProgres, Ikon, IkonCentang, Modal, Tombol } from '../components/ui'
 import { JudulSoal, SoalJawabBebas, SoalJodohkan, SoalLebihBaik, SoalPilihan, SoalUrutkan, type HasilCek } from '../components/soal'
 import { sfx } from '../lib/efek'
 
-const PUJIAN = ['Mantap!', 'Keren!', 'Tepat sekali!', 'Luar biasa!', 'Kamu jago!']
 
 export default function Pelajaran() {
   const { nodeId = '' } = useParams()
@@ -75,31 +73,30 @@ export default function Pelajaran() {
   }
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-2xl flex-col">
-      {/* Header */}
-      <div className="flex items-center gap-3 px-4 pt-5">
-        <button onClick={() => setKonfirmKeluar(true)} aria-label="Keluar" className="shrink-0 transition active:scale-90">
-          <Ikon src="/assets/tutup.svg" ukuran={36} />
-        </button>
-        <BarProgres nilai={progres} warna="bg-hijau" />
-        <div className="flex shrink-0 items-center gap-1 font-display text-lg font-extrabold text-merah">
-          <span className="text-2xl">♥</span>
-          {energi}
+    <div className="mx-auto flex min-h-dvh max-w-[760px] flex-col">
+      <header className="sticky top-0 z-20 bg-background px-4 pt-4">
+        <div className="flex h-12 items-center gap-3">
+          <button onClick={() => setKonfirmKeluar(true)} aria-label="Keluar dari pelajaran" className="btn btn-ghost h-11 w-11 shrink-0 !px-0">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+          <BarProgres nilai={progres} tinggi="h-2.5" label="Progres pelajaran" />
+          <span className="flex shrink-0 items-center gap-1 text-[14px] font-semibold tabular-nums" title="Energi">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden className={energi ? 'text-accent' : 'text-garis-kuat'}>
+              <path fill="currentColor" d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.2 5 6.6 5c2 0 3.6 1.1 4.4 2.6h2C13.8 6.1 15.4 5 17.4 5c3.4 0 5.4 3.6 4.1 6.8C19.5 16.4 12 21 12 21z" />
+            </svg>
+            {energi}
+          </span>
         </div>
-      </div>
-      <div className="px-4 pt-2 text-xs font-black uppercase text-ink/50">
-        Unit {unit.nomor} · {node.judul} {posisi >= total &&<span className="text-oranye">· Ulangi yang salah</span>}
-      </div>
+        <p className="pb-2 text-[13px] text-muted">
+          Unit {unit.nomor} · {node.judul}
+          {posisi >= total && <span className="text-accent-dark"> · Mengulang soal yang belum tepat</span>}
+        </p>
+      </header>
 
-      {/* Soal */}
-      <div className="flex-1 px-4 pb-48 pt-6">
-        {benarBeruntun >= 3 && !hasil && (
-          <div className="mb-4 inline-flex animate-muncul items-center gap-1 rounded-full border-[3px] border-ink bg-oranye px-3 py-1 font-display text-sm font-extrabold text-white">
-            🔥 {benarBeruntun} benar beruntun!
-          </div>
-        )}
+      <main className="flex-1 px-4 pb-56 pt-4">
+        {benarBeruntun >= 3 && !hasil && <p className="mb-4 animate-masuk text-[13px] font-semibold text-accent-dark">{benarBeruntun} jawaban tepat berturut-turut</p>}
         <AnimatePresence mode="wait">
-          <motion.div key={posisi} initial={{ x: 50, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -50, opacity: 0 }} transition={{ duration: 0.22 }}>
+          <motion.div key={posisi} initial={{ x: 16, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -16, opacity: 0 }} transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}>
             <JudulSoal soal={soal} />
             {soal.tipe === 'pilihan' && <SoalPilihan soal={soal} terkunci={!!hasil} onSiap={onSiap} />}
             {soal.tipe === 'lebihBaik' && <SoalLebihBaik soal={soal} terkunci={!!hasil} onSiap={onSiap} />}
@@ -108,62 +105,63 @@ export default function Pelajaran() {
             {soal.tipe === 'jawabBebas' && <SoalJawabBebas soal={soal} terkunci={!!hasil} onSiap={onSiap} />}
           </motion.div>
         </AnimatePresence>
-      </div>
+      </main>
 
-      {/* Footer / lembar umpan balik ala Duolingo */}
-      <div className="fixed inset-x-0 bottom-0 z-30">
-        <AnimatePresence>
-          {hasil && (
-            <motion.div
-              initial={{ y: '100%' }}
-              animate={{ y: 0 }}
-              exit={{ y: '100%' }}
-              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-              className={`border-t-[3px] border-ink ${hasil.benar ? 'bg-[#d7f7bd]' : 'bg-[#ffd6d6]'}`}
-            >
-              <div className="mx-auto flex max-w-2xl items-start gap-3 px-4 pb-28 pt-4">
-                <Maskot ukuran={76} ekspresi={hasil.benar ? 'senang' : 'sedih'} animasi={hasil.benar ? 'lompat' : 'goyang'} />
+      {/* Panel umpan balik: warna tenang, tidak menghakimi */}
+      <footer className="fixed inset-x-0 bottom-0 z-30 border-t border-garis bg-surface">
+        <div className="mx-auto max-w-[760px] px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
+          <AnimatePresence mode="wait">
+            {hasil && (
+              <motion.div
+                key="umpan"
+                role="status"
+                aria-live="polite"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2, ease: [0.2, 0, 0, 1] }}
+                className={`mb-4 flex items-start gap-3 rounded-xl p-4 ${hasil.benar ? 'bg-sukses-bg' : 'bg-secondary'}`}
+              >
+                <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${hasil.benar ? 'bg-sukses text-background' : 'bg-netral-bg text-netral'}`} aria-hidden>
+                  {hasil.benar ? <IkonCentang className="h-4 w-4" /> : <span className="text-[15px] font-bold">i</span>}
+                </span>
                 <div className="min-w-0 flex-1">
-                  <h3 className={`font-display text-2xl font-extrabold ${hasil.benar ? 'text-hijau-tua' : 'text-merah'}`}>
-                    {hasil.benar ? PUJIAN[posisi % PUJIAN.length] : 'Kurang tepat'}
-                  </h3>
-                  <p className="text-sm font-bold">{soal.jelas}</p>
-                  {hasil.catatan && <div className="text-sm font-bold">{hasil.catatan}</div>}
+                  <h3 className={`font-display text-[18px] font-bold ${hasil.benar ? 'text-sukses' : 'text-teks'}`}>{hasil.benar ? 'Jawaban tepat' : 'Belum tepat'}</h3>
+                  <p className="text-[15px]">{soal.jelas}</p>
+                  {hasil.catatan}
                 </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        <div className={`absolute inset-x-0 bottom-0 ${hasil ? '' : 'border-t-[3px] border-ink bg-kertas'}`}>
-          <div className="mx-auto max-w-2xl px-4 py-4">
-            {hasil ? (
-              <Tombol besar penuh varian={hasil.benar ? 'hijau' : 'merah'} onClick={lanjut}>Lanjut</Tombol>
-            ) : (
-              <Tombol besar penuh varian="biru" disabled={!cek} onClick={periksa}>Periksa</Tombol>
+              </motion.div>
             )}
-          </div>
+          </AnimatePresence>
+          {hasil ? (
+            <Tombol besar penuh varian={hasil.benar ? 'accent' : 'primary'} onClick={lanjut} autoFocus>
+              Lanjut
+            </Tombol>
+          ) : (
+            <Tombol besar penuh disabled={!cek} onClick={periksa}>
+              Periksa jawaban
+            </Tombol>
+          )}
         </div>
-      </div>
+      </footer>
 
       <Modal buka={konfirmKeluar} onTutup={() => setKonfirmKeluar(false)}>
-        <div className="flex flex-col items-center text-center">
-          <Maskot ekspresi="sedih" ukuran={110} animasi="diam" />
-          <h2 className="mt-2 font-display text-2xl font-extrabold">Yakin mau berhenti?</h2>
-          <p className="mb-5 font-bold text-ink/70">Progres pelajaran ini akan hilang.</p>
-          <Tombol besar penuh onClick={() => setKonfirmKeluar(false)}>Lanjut belajar</Tombol>
-          <button className="mt-4 font-display font-extrabold uppercase text-merah" onClick={() => nav('/belajar')}>Keluar</button>
+        <h2 className="font-display text-[22px] font-bold">Keluar dari pelajaran?</h2>
+        <p className="mb-5 mt-1 text-muted">Jawaban di pelajaran ini belum tersimpan.</p>
+        <div className="flex flex-col gap-2">
+          <Tombol besar penuh onClick={() => setKonfirmKeluar(false)}>Lanjutkan pelajaran</Tombol>
+          <Tombol besar penuh varian="ghost" onClick={() => nav('/belajar')}>Keluar</Tombol>
         </div>
       </Modal>
 
       <Modal buka={energiHabis}>
-        <div className="flex flex-col items-center text-center">
-          <Ikon src="/assets/info.svg" ukuran={90} />
-          <h2 className="mt-2 font-display text-2xl font-extrabold">Energimu habis!</h2>
-          <p className="mb-5 font-bold text-ink/70">Energi terisi 1 setiap 30 menit, atau isi penuh sekarang.</p>
+        <h2 className="font-display text-[22px] font-bold">Energi habis</h2>
+        <p className="mb-5 mt-1 text-muted">Energi bertambah 1 setiap 30 menit. Kamu juga bisa mengisinya penuh dengan 50 koin (kamu punya {koin}).</p>
+        <div className="flex flex-col gap-2">
           <Tombol
             besar
             penuh
-            varian="kuning"
+            varian="accent"
             disabled={koin < 50}
             onClick={() => {
               if (beli(50)) {
@@ -172,9 +170,9 @@ export default function Pelajaran() {
               }
             }}
           >
-            <Ikon src="/assets/koin.svg" ukuran={24} /> Isi penuh · 50
+            <Ikon src="/assets/koin.svg" ukuran={20} /> Isi penuh · 50 koin
           </Tombol>
-          <button className="mt-4 font-display font-extrabold uppercase text-ink/60" onClick={() => nav('/belajar')}>Nanti saja</button>
+          <Tombol besar penuh varian="ghost" onClick={() => nav('/belajar')}>Kembali ke jalur</Tombol>
         </div>
       </Modal>
     </div>

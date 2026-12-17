@@ -29,15 +29,15 @@ function nada(frek: number[], durasi = 0.09, tipe: OscillatorType = 'square', vo
 export const sfx = {
   klik: () => nada([660], 0.04, 'triangle', 0.04),
   benar: () => nada([660, 880, 1320], 0.08, 'triangle', 0.08),
-  salah: () => nada([220, 160], 0.12, 'sawtooth', 0.05),
+  salah: () => nada([330, 262], 0.1, 'triangle', 0.05),
   menang: () => nada([523, 659, 784, 1047, 1319], 0.1, 'triangle', 0.08),
   koin: () => nada([988, 1319], 0.07, 'square', 0.05),
 }
 
-const WARNA = ['#2669E6', '#FFE236', '#FF52A1', '#48EEFF', '#96E553']
+const WARNA = ['#db7706', '#1F242D', '#efece6', '#fef3c7']
 
+/** Perayaan singkat, hanya untuk momen penting (unit selesai, lulus simulasi). */
 export function rayakan() {
-  confetti({ particleCount: 120, spread: 80, origin: { y: 0.55 }, colors: WARNA, scalar: 1.1 })
-  setTimeout(() => confetti({ particleCount: 60, angle: 60, spread: 60, origin: { x: 0 }, colors: WARNA }), 250)
-  setTimeout(() => confetti({ particleCount: 60, angle: 120, spread: 60, origin: { x: 1 }, colors: WARNA }), 400)
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  confetti({ particleCount: 60, spread: 70, startVelocity: 32, origin: { y: 0.6 }, colors: WARNA, scalar: 0.9, ticks: 140 })
 }

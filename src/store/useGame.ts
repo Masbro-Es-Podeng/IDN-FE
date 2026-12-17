@@ -18,8 +18,8 @@ export interface RiwayatInterview {
   id: string
   tanggal: string
   karier: KarierId
-  skor: number
-  rubrik: Record<string, number>
+  skor: number | null
+  rubrik: Record<string, string>
 }
 
 export const hariIni = () => new Date().toLocaleDateString('en-CA')

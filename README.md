@@ -1,6 +1,6 @@
 # INKARIER (frontend dummy)
 
-Platform latihan siap kerja & wawancara AI. **Playful Brutalism + Gamified UI**, alur ala Duolingo/Selami.
+Platform latihan siap kerja & wawancara AI. Gaya **Warm Editorial & Calm Guidance** (lihat `design-system-ui-ux-specification.md`), alur latihan bertahap yang gamified.
 Backend belum ada: semua data dummy, progres disimpan di `localStorage`.
 
 ## Jalankan

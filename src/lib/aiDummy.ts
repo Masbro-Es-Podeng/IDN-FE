@@ -1,62 +1,112 @@
 /* ============================================================
-   "AI" DUMMY: penilaian heuristik lokal.
-   Nanti diganti POST /api/ai/nilai-jawaban (Claude API di backend).
-   Bentuk output sengaja sama dengan rencana JSON dari AI.
+   PENILAI LOKAL (heuristik, BUKAN AI). Rubrik v0.1-simulasi.
+   Nanti diganti POST /api/ai/nilai-jawaban di backend.
+   Bentuk output sama dengan kontrak yang direncanakan.
    ============================================================ */
 
+export const VERSI_RUBRIK = 'rubrik-star v0.1 (simulasi lokal)'
+
+export type StatusBukti = 'ditemukan' | 'perlu-diperjelas' | 'belum-disebutkan'
+export type LabelStar = 'Situation' | 'Task' | 'Action' | 'Result'
+
+export interface Kalimat {
+  teks: string
+  label: LabelStar | null
+}
+
+export interface DimensiRubrik {
+  aspek: string
+  status: StatusBukti
+  catatan: string
+  nilai: number // 1-5, untuk agregasi; tidak ditampilkan jika bukti kurang
+}
+
 export interface HasilNilai {
-  skor: number // 0-100
-  rubrik: { aspek: string; nilai: number }[] // nilai 1-5
-  kelebihan: string[]
-  saran: string[]
+  cukupBukti: boolean
+  skor: number | null // 0-100, null bila belum cukup bukti
+  rubrik: DimensiRubrik[]
+  kalimat: Kalimat[]
+  observasi: string[] // observasi berbasis bukti
+  langkahPrioritas: string // satu aksi paling penting
 }
 
-const KATA_STAR = {
-  situasi: ['saat', 'ketika', 'waktu', 'dulu', 'pernah', 'situasi'],
-  aksi: ['saya', 'aku', 'membuat', 'mengatur', 'memimpin', 'mengajak', 'membagi', 'menyusun', 'belajar', 'mencoba'],
-  hasil: ['hasil', 'berhasil', 'akhirnya', 'sehingga', 'meningkat', 'selesai', 'lolos', 'juara', 'tepat waktu'],
+const POLA: Record<LabelStar, RegExp> = {
+  Situation: /\b(saat|ketika|waktu itu|dulu|pernah|di semester|pada tahun|situasinya)\b/i,
+  Task: /\b(tugas saya|saya harus|saya bertanggung jawab|target(nya)?|tujuan(nya)?|diminta)\b/i,
+  Action: /\b(saya (mem|meng|men|me|meny|ber|mengajak|membagi|menyusun|membuat|memimpin|mencoba|belajar|menghubungi)\w*|lalu saya|kemudian saya|aku \w+)\b/i,
+  Result: /\b(hasil(nya)?|berhasil|sehingga|akhirnya|meningkat|naik|turun|selesai|lolos|juara|tepat waktu|\d+\s?%)\b/i,
 }
-const PENGISI = ['eee', 'emm', 'hmm', 'kayak', 'gitu', 'sih', 'anu', 'banget']
+const PENGISI = /\b(eee+|emm+|hmm+|kayak|gitu|sih|anu)\b/gi
 
-const hitung = (teks: string, daftar: string[]) => daftar.filter((k) => teks.includes(k)).length
-const batas = (n: number) => Math.max(1, Math.min(5, Math.round(n)))
+function pecahKalimat(teks: string): string[] {
+  return teks
+    .replace(/\s+/g, ' ')
+    .split(/(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
+
+function labeli(k: string): LabelStar | null {
+  // prioritas: Result > Action > Task > Situation (kalimat bisa memuat beberapa)
+  for (const l of ['Result', 'Action', 'Task', 'Situation'] as LabelStar[]) if (POLA[l].test(k)) return l
+  return null
+}
 
 export function nilaiJawaban(jawaban: string, kataKunci: string[] = []): HasilNilai {
-  const t = jawaban.toLowerCase()
-  const kata = t.split(/\s+/).filter(Boolean).length
-  const adaAngka = /\d/.test(t)
-  const pengisi = hitung(t, PENGISI)
+  const teks = jawaban.trim()
+  const kata = teks.split(/\s+/).filter(Boolean).length
+  const kalimat = pecahKalimat(teks).map((t) => ({ teks: t, label: labeli(t) }))
+  const ada = (l: LabelStar) => kalimat.some((k) => k.label === l) || POLA[l].test(teks)
+  const pertamaKe = (l: LabelStar) => kalimat.findIndex((k) => k.label === l) + 1
+  const adaAngka = /\d/.test(teks)
+  const relevan = kataKunci.filter((k) => teks.toLowerCase().includes(k)).length
+  const pengisi = (teks.match(PENGISI) ?? []).length
 
-  const struktur = batas(1 + (hitung(t, KATA_STAR.situasi) > 0 ? 1.3 : 0) + (hitung(t, KATA_STAR.aksi) > 0 ? 1.3 : 0) + (hitung(t, KATA_STAR.hasil) > 0 ? 1.4 : 0))
-  const relevansi = batas(1.5 + Math.min(3.5, hitung(t, kataKunci) * 0.9))
-  const kejelasan = batas(kata < 12 ? 1.5 : kata < 30 ? 3 : kata < 160 ? 4.5 : 3.5)
-  const bukti = batas(adaAngka ? 4.5 : hitung(t, KATA_STAR.hasil) > 0 ? 3 : 1.5)
-  const profesional = batas(5 - pengisi * 0.8)
+  const dim = (aspek: LabelStar, ketemu: string, kurang: string): DimensiRubrik => {
+    const a = ada(aspek)
+    return {
+      aspek,
+      status: a ? 'ditemukan' : 'belum-disebutkan',
+      catatan: a ? ketemu.replace('{n}', String(pertamaKe(aspek) || 1)) : kurang,
+      nilai: a ? 5 : 1,
+    }
+  }
 
-  const rubrik = [
-    { aspek: 'Struktur (STAR)', nilai: struktur },
-    { aspek: 'Relevansi', nilai: relevansi },
-    { aspek: 'Kejelasan', nilai: kejelasan },
-    { aspek: 'Bukti & Angka', nilai: bukti },
-    { aspek: 'Profesionalisme', nilai: profesional },
+  const rubrik: DimensiRubrik[] = [
+    dim('Situation', 'Konteks disebut pada kalimat ke-{n}.', 'Belum ada konteks: kapan dan di mana kejadiannya.'),
+    dim('Task', 'Tanggung jawabmu terlihat pada kalimat ke-{n}.', 'Sebutkan apa yang menjadi tugas atau targetmu.'),
+    dim('Action', 'Langkah yang kamu ambil dijelaskan pada kalimat ke-{n}.', 'Jelaskan langkah yang kamu lakukan sendiri, pakai kata "saya".'),
+    {
+      ...dim('Result', 'Hasil disebut pada kalimat ke-{n}.', 'Belum ada hasil atau dampak dari tindakanmu.'),
+      ...(ada('Result') && !adaAngka ? { status: 'perlu-diperjelas' as const, catatan: 'Hasil disebut, tapi belum terukur. Tambahkan angka bila ada.', nilai: 3 } : {}),
+    },
+    {
+      aspek: 'Relevansi',
+      status: relevan >= 2 ? 'ditemukan' : relevan === 1 ? 'perlu-diperjelas' : 'belum-disebutkan',
+      catatan: relevan >= 2 ? 'Jawaban menyinggung hal yang ditanyakan.' : 'Hubungkan jawaban lebih langsung ke pertanyaan atau posisi.',
+      nilai: relevan >= 2 ? 5 : relevan === 1 ? 3 : 1,
+    },
+    {
+      aspek: 'Kejelasan',
+      status: pengisi === 0 && kata <= 160 ? 'ditemukan' : 'perlu-diperjelas',
+      catatan: pengisi > 0 ? `Ada ${pengisi} kata pengisi (misalnya "kayak", "gitu").` : kata > 160 ? 'Jawaban cukup panjang; ringkas ke poin utama.' : 'Kalimat mudah diikuti.',
+      nilai: pengisi === 0 && kata <= 160 ? 5 : 3,
+    },
   ]
-  const skor = Math.round((rubrik.reduce((a, r) => a + r.nilai, 0) / (rubrik.length * 5)) * 100)
 
-  const kelebihan: string[] = []
-  const saran: string[] = []
-  if (struktur >= 4) kelebihan.push('Alur ceritamu runtut: ada situasi, aksi, dan hasil.')
-  else saran.push('Pakai pola STAR: Situasi → Tugas → Aksi → Hasil.')
-  if (adaAngka) kelebihan.push('Kamu menyertakan angka. Ini membuat jawaban lebih meyakinkan.')
-  else saran.push('Tambahkan hasil terukur, misal "naik 30%" atau "10 peserta".')
-  if (kata < 25) saran.push('Jawaban terlalu singkat. Kembangkan jadi 3–5 kalimat.')
-  else if (kata > 160) saran.push('Jawaban agak panjang. Ringkas ke poin terpenting.')
-  else kelebihan.push('Panjang jawaban pas, tidak bertele-tele.')
-  if (pengisi > 0) saran.push('Kurangi kata pengisi seperti "kayak", "gitu", "sih".')
-  if (hitung(t, ['saya', 'aku']) > 0) kelebihan.push('Kamu menonjolkan peranmu sendiri ("saya").')
-  if (!kelebihan.length) kelebihan.push('Kamu berani menjawab. Itu langkah pertama!')
+  const cukupBukti = kata >= 15 && kalimat.length >= 2
+  const skor = cukupBukti ? Math.round((rubrik.reduce((a, r) => a + r.nilai, 0) / (rubrik.length * 5)) * 100) : null
 
-  return { skor, rubrik, kelebihan, saran: saran.slice(0, 3) }
+  const observasi: string[] = []
+  for (const r of rubrik) if (r.status === 'ditemukan' && ['Situation', 'Task', 'Action', 'Result'].includes(r.aspek)) observasi.push(`${r.aspek}: ${r.catatan}`)
+  if (adaAngka) observasi.push('Jawaban memuat angka, sehingga hasilnya bisa diperiksa.')
+
+  const kurang = rubrik.find((r) => r.status === 'belum-disebutkan') ?? rubrik.find((r) => r.status === 'perlu-diperjelas')
+  const langkahPrioritas = !cukupBukti
+    ? 'Kembangkan jawaban menjadi minimal 3 kalimat: konteks, tindakanmu, lalu hasilnya.'
+    : kurang
+      ? kurang.catatan
+      : 'Struktur sudah lengkap. Latih penyampaian agar tetap di bawah 2 menit.'
+
+  return { cukupBukti, skor, rubrik, kalimat, observasi, langkahPrioritas }
 }
-
-/** Simulasi latensi jaringan/AI */
-export const tunggu = (ms: number) => new Promise((r) => setTimeout(r, ms))

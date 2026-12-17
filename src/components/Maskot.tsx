@@ -15,10 +15,10 @@ interface Props {
 
 const INK = '#231F20'
 
-export function Maskot({ ekspresi = 'normal', ukuran = 140, animasi = 'melayang', className = '' }: Props) {
+export function Maskot({ ekspresi = 'normal', ukuran = 140, animasi = 'diam', className = '' }: Props) {
   const anim = {
-    melayang: 'animate-melayang',
-    lompat: 'animate-lompat',
+    melayang: '',
+    lompat: 'animate-masuk',
     goyang: 'animate-goyang',
     diam: '',
   }[animasi]
@@ -149,15 +149,15 @@ function Mulut({ ekspresi }: { ekspresi: Ekspresi }) {
   }
 }
 
-/** Gelembung bicara brutal untuk maskot */
+/** Gelembung bicara maskot */
 export function Gelembung({ children, arah = 'kiri', className = '' }: { children: React.ReactNode; arah?: 'kiri' | 'bawah'; className?: string }) {
   return (
-    <div className={`relative brutal-sm bg-white px-4 py-3 font-bold animate-muncul ${className}`}>
+    <div className={`relative rounded-2xl border border-garis bg-surface px-4 py-3 font-medium animate-masuk ${className}`}>
       {children}
       {arah === 'kiri' ? (
-        <span className="absolute -left-[11px] top-5 h-4 w-4 rotate-45 border-b-[2.5px] border-l-[2.5px] border-ink bg-white" />
+        <span className="absolute -left-[7px] top-5 h-3 w-3 rotate-45 border-b border-l border-garis bg-surface" />
       ) : (
-        <span className="absolute -bottom-[11px] left-8 h-4 w-4 rotate-45 border-b-[2.5px] border-r-[2.5px] border-ink bg-white" />
+        <span className="absolute -bottom-[7px] left-8 h-3 w-3 rotate-45 border-b border-r border-garis bg-surface" />
       )}
     </div>
   )
