@@ -64,7 +64,7 @@ export default function Pelajaran() {
       const akurasi = Math.round((jumlahBenarPertama / total) * 100)
       const bintang = akurasi >= 90 ? 3 : akurasi >= 60 ? 2 : 1
       const { streakNaik } = selesaikanNode(node.id, { xp, bintang, jenis: 'pelajaran' })
-      nav('/hasil', { replace: true, state: { xp, akurasi, detik: Math.round((Date.now() - mulaiPada.current) / 1000), streakNaik, judul: node.judul } })
+      nav('/pelajaran-hasil', { replace: true, state: { xp, akurasi, detik: Math.round((Date.now() - mulaiPada.current) / 1000), streakNaik, judul: node.judul } })
       return
     }
     setHasil(null)

@@ -113,6 +113,97 @@ h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0
     background: var(--color-secondary); color: var(--color-teks);
   }
   .label-kecil { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-muted); }
+
+  /* ============================================================
+     LANDING PAGE ONLY: Neo-Brutalism + Playful Brutalism + Gamified UI
+     Tetap 100% memakai palet design-system-ui-ux-specification.md
+     ============================================================ */
+  .nb-card {
+    background: var(--color-surface);
+    border: 2px solid var(--color-primary);
+    border-radius: 16px;
+    box-shadow: 4px 4px 0 0 var(--color-primary);
+  }
+  .nb-card-lg {
+    background: var(--color-surface);
+    border: 2.5px solid var(--color-primary);
+    border-radius: 20px;
+    box-shadow: 6px 6px 0 0 var(--color-primary);
+  }
+  .nb-card-secondary {
+    background: var(--color-secondary);
+    border: 2px solid var(--color-primary);
+    border-radius: 16px;
+    box-shadow: 4px 4px 0 0 var(--color-primary);
+  }
+  .nb-card-accent {
+    background: var(--color-accent-soft);
+    border: 2px solid var(--color-primary);
+    border-radius: 16px;
+    box-shadow: 4px 4px 0 0 var(--color-primary);
+  }
+  .nb-card-primary {
+    background: var(--color-primary);
+    color: var(--color-background);
+    border: 2px solid var(--color-teks);
+    border-radius: 16px;
+    box-shadow: 5px 5px 0 0 var(--color-accent);
+  }
+
+  .nb-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+    min-height: 44px; padding: 0.6rem 1.2rem;
+    border-radius: 12px; border: 2px solid var(--color-primary);
+    font-weight: 700; font-size: 14px; letter-spacing: 0.01em; line-height: 1.2;
+    box-shadow: 3px 3px 0 0 var(--color-primary);
+    transition: transform 120ms var(--ease-cepat), box-shadow 120ms var(--ease-cepat), background-color 150ms var(--ease-cepat);
+    cursor: pointer; user-select: none;
+  }
+  .nb-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 0 var(--color-primary);
+  }
+  .nb-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 0 var(--color-primary);
+  }
+  .nb-btn:disabled {
+    cursor: not-allowed; opacity: 0.55;
+  }
+  .nb-btn-primary {
+    background: var(--color-primary);
+    color: var(--color-background);
+    box-shadow: 3px 3px 0 0 var(--color-accent);
+  }
+  .nb-btn-primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+    box-shadow: 4px 4px 0 0 var(--color-accent);
+  }
+  .nb-btn-primary:active:not(:disabled) {
+    box-shadow: 1px 1px 0 0 var(--color-accent);
+  }
+  .nb-btn-accent {
+    background: var(--color-accent);
+    color: var(--color-teks);
+  }
+  .nb-btn-accent:hover:not(:disabled) {
+    background: #e28315;
+  }
+  .nb-btn-secondary {
+    background: var(--color-surface);
+    color: var(--color-teks);
+  }
+  .nb-btn-secondary:hover:not(:disabled) {
+    background: var(--color-secondary);
+  }
+
+  .nb-pill {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    border-radius: 9999px; padding: 0.25rem 0.75rem;
+    border: 2px solid var(--color-primary);
+    font-weight: 700; font-size: 12px; line-height: 1.3;
+    background: var(--color-surface); color: var(--color-teks);
+  }
 }
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -120,4 +211,30 @@ h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- Preferensi aksesibilitas per akun (GET/PATCH /api/v1/settings) ---------- */
+html[data-ukuran="small"] body { zoom: 0.9; }
+html[data-ukuran="large"] body { zoom: 1.12; }
+html[data-ukuran="xlarge"] body { zoom: 1.25; }
+html[data-kontras="high"] {
+  --color-muted: #27272a;
+  --color-garis: #71717a;
+  --color-garis-kuat: #3f3f46;
+  --color-accent-dark: #7c2d12;
+}
+html[data-kurangi-gerak="true"] *,
+html[data-kurangi-gerak="true"] *::before,
+html[data-kurangi-gerak="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ---------- Cetak rapor ---------- */
+@media print {
+  aside, nav, header.sticky { display: none !important; }
+  body { background: #fff; }
+  .kartu { box-shadow: none !important; }
 }

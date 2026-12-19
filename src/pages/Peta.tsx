@@ -133,7 +133,9 @@ function BlokUnit({ unit, selesai, aktifRef }: { unit: Unit; selesai: Record<str
           <p className="my-3 flex items-center gap-2 font-display text-[32px] font-bold">
             <Ikon src="/assets/koin.svg" ukuran={36} /> +{peti} koin
           </p>
+          {/* Belum ada di BE / dokumen sinkronisasi — dinonaktifkan sementara
           <p className="mb-5 text-[14px] text-muted">Koin bisa ditukar dengan isi ulang energi atau sesi wawancara tambahan di Toko.</p>
+          */}
           <Tombol besar penuh onClick={() => setPeti(null)}>Tutup</Tombol>
         </div>
       </Modal>

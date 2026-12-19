@@ -1,0 +1,139 @@
+/**
+ * API client INKARIER.
+ * - Sukses BE: { data, meta: { request_id } }
+ * - Error BE:  { error: { code, message, retryable, details? }, request_id }
+ * - Error Better Auth (/api/auth/*): { code?, message? }
+ * Auth memakai cookie sesi Better Auth (credentials: 'include').
+ */
+
+const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? ''
+
+export class ApiError extends Error {
+  readonly status: number
+  readonly code: string
+  readonly retryable: boolean
+  readonly details?: unknown
+  readonly requestId?: string
+
+  constructor(opts: { status: number; code: string; message: string; retryable?: boolean; details?: unknown; requestId?: string }) {
+    super(opts.message)
+    this.name = 'ApiError'
+    this.status = opts.status
+    this.code = opts.code
+    this.retryable = opts.retryable ?? false
+    this.details = opts.details
+    this.requestId = opts.requestId
+  }
+}
+
+type Metode = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+
+export type OpsiRequest = {
+  body?: unknown
+  query?: Record<string, string | number | boolean | null | undefined>
+  /** Wajib untuk POST /interview/attempts/:id/submit */
+  idempotencyKey?: string
+  signal?: AbortSignal
+}
+
+function buatUrl(path: string, query?: OpsiRequest['query']) {
+  const url = new URL(BASE + path, location.origin)
+  for (const [k, v] of Object.entries(query ?? {})) {
+    if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v))
+  }
+  return BASE ? url.toString() : url.pathname + url.search
+}
+
+/** Request mentah; mengembalikan JSON utuh (tanpa membuka `data`). */
+export async function requestRaw<T = unknown>(metode: Metode, path: string, opsi: OpsiRequest = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (opsi.body !== undefined) headers['Content-Type'] = 'application/json'
+  if (opsi.idempotencyKey) headers['Idempotency-Key'] = opsi.idempotencyKey
+
+  let res: Response
+  try {
+    res = await fetch(buatUrl(path, opsi.query), {
+      method: metode,
+      headers,
+      credentials: 'include',
+      body: opsi.body !== undefined ? JSON.stringify(opsi.body) : undefined,
+      signal: opsi.signal,
+    })
+  } catch (e) {
+    if ((e as Error).name === 'AbortError') throw e
+    throw new ApiError({
+      status: 0,
+      code: 'NETWORK_ERROR',
+      message: navigator.onLine ? 'Server tidak dapat dihubungi. Coba lagi sebentar lagi.' : 'Kamu sedang offline. Periksa koneksi internet.',
+      retryable: true,
+    })
+  }
+
+  const teks = await res.text()
+  let json: unknown = null
+  if (teks) {
+    try {
+      json = JSON.parse(teks)
+    } catch {
+      json = null
+    }
+  }
+
+  if (!res.ok) {
+    const j = (json ?? {}) as { error?: { code?: string; message?: string; retryable?: boolean; details?: unknown }; code?: string; message?: string; request_id?: string }
+    throw new ApiError({
+      status: res.status,
+      code: j.error?.code ?? j.code ?? `HTTP_${res.status}`,
+      message: j.error?.message ?? j.message ?? res.statusText ?? 'Terjadi kesalahan.',
+      retryable: j.error?.retryable ?? (res.status >= 500 || res.status === 429),
+      details: j.error?.details,
+      requestId: j.request_id ?? res.headers.get('X-Request-Id') ?? undefined,
+    })
+  }
+  return json as T
+}
+
+/** Request ke /api/v1/* dan membuka amplop `{ data }`. */
+async function request<T>(metode: Metode, path: string, opsi?: OpsiRequest): Promise<T> {
+  const json = await requestRaw<{ data: T }>(metode, path, opsi)
+  return json?.data as T
+}
+
+export const api = {
+  get: <T>(path: string, opsi?: Omit<OpsiRequest, 'body'>) => request<T>('GET', path, opsi),
+  post: <T>(path: string, body?: unknown, opsi?: Omit<OpsiRequest, 'body'>) => request<T>('POST', path, { ...opsi, body: body ?? {} }),
+  put: <T>(path: string, body?: unknown, opsi?: Omit<OpsiRequest, 'body'>) => request<T>('PUT', path, { ...opsi, body }),
+  patch: <T>(path: string, body?: unknown, opsi?: Omit<OpsiRequest, 'body'>) => request<T>('PATCH', path, { ...opsi, body }),
+  del: <T>(path: string, opsi?: Omit<OpsiRequest, 'body'>) => request<T>('DELETE', path, opsi),
+}
+
+/** Kunci idempotensi unik untuk satu aksi submit. */
+export function buatIdempotencyKey(prefix = 'fe') {
+  return `${prefix}-${crypto.randomUUID()}`
+}
+
+const PESAN_KODE: Record<string, string> = {
+  UNAUTHORIZED: 'Sesi kamu sudah berakhir. Silakan masuk lagi.',
+  FORBIDDEN: 'Kamu tidak punya akses ke halaman ini.',
+  RATE_LIMITED: 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.',
+  USER_ALREADY_EXISTS: 'Email ini sudah terdaftar. Silakan masuk.',
+  USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'Email ini sudah terdaftar. Silakan masuk.',
+  INVALID_EMAIL_OR_PASSWORD: 'Email atau password salah.',
+  INVALID_EMAIL: 'Format email tidak valid.',
+  PASSWORD_TOO_SHORT: 'Password minimal 8 karakter.',
+  PASSWORD_TOO_LONG: 'Password terlalu panjang.',
+  EMAIL_NOT_VERIFIED: 'Email belum diverifikasi. Cek kotak masuk email kamu.',
+  AI_SERVICE_UNREACHABLE: 'Layanan evaluasi sedang tidak tersedia. Jawabanmu tetap tersimpan; coba lagi nanti.',
+  IDEMPOTENCY_CONFLICT: 'Jawaban berubah sejak pengiriman sebelumnya. Kirim ulang untuk dinilai.',
+}
+
+/** Pesan yang bisa dipahami pengguna untuk error apa pun. */
+export function pesanError(e: unknown): string {
+  if (e instanceof ApiError) {
+    if (PESAN_KODE[e.code]) return PESAN_KODE[e.code]
+    if (e.status === 0) return e.message
+    if (e.status >= 500) return 'Server sedang bermasalah. Coba lagi sebentar lagi.'
+    return e.message
+  }
+  return 'Terjadi kesalahan yang tidak terduga.'
+}
