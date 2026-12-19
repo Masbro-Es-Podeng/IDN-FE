@@ -55,11 +55,13 @@ export default function Wawancara() {
           <Tombol besar penuh varian="accent" disabled={kuota === 0} onClick={() => nav(`/wawancara/sesi?karier=${karier}`)}>
             {kuota === 0 ? 'Kuota hari ini sudah terpakai' : 'Mulai simulasi'}
           </Tombol>
+          {/* Belum ada di BE / dokumen sinkronisasi — dinonaktifkan sementara
           {kuota === 0 && (
             <Tombol penuh varian="ghost" className="mt-2" onClick={() => nav('/toko')}>
               Tambah sesi di Toko
             </Tombol>
           )}
+          */}
           <p className="mt-3 text-[13px] text-muted">Mikrofon bersifat opsional. Rekaman suara tidak disimpan; hanya transkrip yang kamu kirim yang dinilai.</p>
         </div>
       </section>
