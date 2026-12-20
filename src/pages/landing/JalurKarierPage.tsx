@@ -16,18 +16,18 @@ export default function JalurKarierPage() {
       <section className="border-b-2 border-primary bg-background">
         <div className="mx-auto max-w-[1120px] px-5 py-12 sm:py-16">
           <p className="font-mono text-[12px] font-bold uppercase tracking-wider text-accent-dark">
-            Eksplorasi Jalur Karier
+            Contoh Skenario Latihan
           </p>
-          <h1 className="mt-3 max-w-[18ch] font-display text-[34px] font-bold leading-[1.08] sm:text-[48px]">
-            4 Jalur Latihan untuk Bidang Pemula.
+          <h1 className="mt-3 max-w-[20ch] font-display text-[34px] font-bold leading-[1.08] sm:text-[48px]">
+            Latihan untuk Target Pekerjaan Apa Pun.
           </h1>
           <p className="mt-4 max-w-[58ch] text-[16px] text-muted sm:text-[18px]">
-            Saring jalur di bawah untuk melihat kompetensi inti, contoh pertanyaan wawancara, dan fokus bukti STAR di tiap bidang.
+            INKARIER tidak membatasi daftar profesi. Contoh di bawah membantu kamu membayangkan jenis pertanyaan wawancara dan fokus bukti STAR di berbagai bidang.
           </p>
 
           <div className="mt-7 flex flex-wrap gap-2">
             {[
-              ['semua', 'Semua Jalur (4)'],
+              ['semua', 'Semua Contoh'],
               ['it', 'IT & Programmer'],
               ['desain', 'Desain & Multimedia'],
               ['perbankan', 'Perbankan & Keuangan'],
@@ -66,7 +66,7 @@ export default function JalurKarierPage() {
                       <h2 className="font-display text-[22px] font-bold">{t.judul}</h2>
                     </div>
                   </div>
-                  <span className="font-mono text-[12px] font-bold text-muted">+{t.xpPerUnit} XP</span>
+                  <span className="font-mono text-[12px] font-bold text-muted">{t.tipeSesi}</span>
                 </div>
 
                 <p className="mt-4 text-[15px] text-muted">{t.ringkasan}</p>
@@ -87,8 +87,8 @@ export default function JalurKarierPage() {
 
               <div className="mt-5 flex items-center justify-between gap-3 border-t-2 border-garis pt-4 text-[12px] text-muted">
                 <span>Fokus: {t.fokusStar}</span>
-                <Link to="/mulai" onClick={() => sfx.klik()} className="nb-btn nb-btn-accent shrink-0 px-4 py-2 text-[12px]">
-                  Pilih jalur
+                <Link to="/latihan" onClick={() => sfx.klik()} className="nb-btn nb-btn-accent shrink-0 px-4 py-2 text-[12px]">
+                  Mulai latihan
                 </Link>
               </div>
             </article>
@@ -97,7 +97,7 @@ export default function JalurKarierPage() {
       </section>
 
       <section className="mx-auto max-w-[1120px] px-5 pt-14">
-        <h2 className="mb-5 font-display text-[26px] font-bold sm:text-[32px]">Peta Koordinat Minat</h2>
+        <h2 className="mb-5 font-display text-[26px] font-bold sm:text-[32px]">Dimensi Evaluasi Jawaban STAR</h2>
         <RadarExplorer />
       </section>
     </LandingLayout>

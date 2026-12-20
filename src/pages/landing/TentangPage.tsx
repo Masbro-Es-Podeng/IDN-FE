@@ -21,8 +21,8 @@ const PRINSIP = [
   },
   {
     nomor: '04',
-    judul: 'Offline-Ready Clarity',
-    isi: 'Progres latihan, XP, dan koin tersimpan lokal di browser sehingga tetap aman dan dapat diakses dengan cepat.',
+    judul: 'Privasi & Kendali Data',
+    isi: 'Rekaman suara mentah tidak disimpan di server. Kamu dapat mengekspor data akun, menghapus sesi latihan, atau menghapus akun kapan saja.',
   },
 ]
 

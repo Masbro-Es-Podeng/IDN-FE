@@ -24,7 +24,7 @@ export function TrackCarousel() {
         <div className="flex flex-col justify-between border-b-2 border-primary bg-accent-soft p-6 md:border-r-2 md:border-b-0 sm:p-8">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[12px] font-bold text-teks">{track.kode}</span>
-            <span className="font-mono text-[12px] font-bold text-accent-dark">+{track.xpPerUnit} XP / Unit</span>
+            <span className="font-mono text-[12px] font-bold text-accent-dark">{track.tipeSesi}</span>
           </div>
 
           <AnimatePresence mode="wait">
@@ -100,7 +100,7 @@ export function TrackCarousel() {
               transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
             >
               <p className="font-mono text-[12px] font-bold uppercase tracking-wider text-accent-dark">
-                Katalog Jalur Latihan
+                Contoh Skenario Lintas Bidang
               </p>
               <h3 className="mt-2 font-display text-[26px] font-bold sm:text-[32px]">{track.tagline}</h3>
               <p className="mt-3 text-[15px] text-muted sm:text-[16px]">{track.ringkasan}</p>
@@ -130,10 +130,10 @@ export function TrackCarousel() {
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t-2 border-garis pt-4">
             <Link to="/jalur-karier" onClick={() => sfx.klik()} className="nb-btn nb-btn-secondary">
-              Lihat semua jalur
+              Lihat contoh lainnya
             </Link>
-            <Link to="/mulai" onClick={() => sfx.klik()} className="nb-btn nb-btn-primary">
-              Latih jalur ini
+            <Link to="/latihan" onClick={() => sfx.klik()} className="nb-btn nb-btn-primary">
+              Mulai latihan
             </Link>
           </div>
         </div>

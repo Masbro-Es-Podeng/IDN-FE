@@ -4,44 +4,38 @@ import { LandingLayout } from '../components/landing/LandingLayout'
 import { TrackCarousel } from '../components/landing/TrackCarousel'
 import { HowItWorksStage } from '../components/landing/HowItWorksStage'
 import { RadarExplorer } from '../components/landing/RadarExplorer'
-import { useGame } from '../store/useGame'
+import { useAuth } from '../auth/AuthProvider'
 import { sfx } from '../lib/efek'
 
-const TRACK_HERO = [
-  { ikon: '/assets/karier-it.svg', nama: 'IT & Programmer', sub: 'Web dev, IT support, QA' },
-  { ikon: '/assets/karier-desain.svg', nama: 'Desain & Multimedia', sub: 'UI/UX, grafis, video' },
-  { ikon: '/assets/karier-perbankan.svg', nama: 'Perbankan & Keuangan', sub: 'Teller, admin, akuntansi' },
-  { ikon: '/assets/karier-konten.svg', nama: 'Marketing & Konten', sub: 'Sosmed, konten, sales' },
+const FITUR_HERO = [
+  { ikon: '/assets/kamera.svg', nama: 'Simulasi Wawancara', sub: 'Target bebas, suara atau teks' },
+  { ikon: '/assets/materi.svg', nama: 'Learning Path', sub: 'Materi universal lintas posisi' },
+  { ikon: '/assets/rapor.svg', nama: 'Laporan Berbasis Bukti', sub: 'Evaluasi AI & kutipan transkrip' },
+  { ikon: '/assets/streak.svg', nama: 'Progres Nyata', sub: 'Riwayat sesi & streak pribadi' },
 ] as const
 
 const MEKANIK_LATIHAN = [
   {
+    ikon: '/assets/kamera.svg',
+    judul: 'Target pekerjaan bebas',
+    isi: 'Masukkan posisi apa saja, nama perusahaan, dan deskripsi pekerjaan opsional tanpa dibatasi katalog tetap.',
+  },
+  {
+    ikon: '/assets/materi.svg',
+    judul: 'Learning Path terpisah',
+    isi: 'Pelajari materi persiapan wawancara kapan saja. Kamu bisa langsung latihan tanpa wajib menyelesaikan materi lebih dulu.',
+  },
+  {
     ikon: '/assets/streak.svg',
-    judul: 'Streak harian 5 menit',
-    isi: 'Menjaga ritme latihan singkat setiap hari tanpa target yang memberatkan.',
+    judul: 'Streak pribadi tanpa peringkat',
+    isi: 'Catat hari aktif latihanmu secara pribadi. Tidak ada papan peringkat, XP, koin, atau hukuman saat terputus.',
   },
-  /* Belum ada di BE / dokumen sinkronisasi — dinonaktifkan sementara
-  {
-    ikon: '/assets/misi.svg',
-    judul: 'Misi unit & simulasi',
-    isi: 'Target terukur per minggu: selesaikan materi CV ATS dan 1 sesi wawancara Rina.',
-  },
-  {
-    ikon: '/assets/koin.svg',
-    judul: 'Koin dari jawaban selesai',
-    isi: 'Setiap unit yang tuntas memberi koin untuk membuka item pendukung di toko aplikasi.',
-  },
-  {
-    ikon: '/assets/piala.svg',
-    judul: 'Liga mingguan tanpa penalti',
-    isi: 'Memantau konsistensi belajar bersama peserta lain tanpa warna merah yang menghakimi.',
-  },
-  */
 ] as const
 
 export default function Sambut() {
   const nav = useNavigate()
-  const sudah = useGame((s) => s.sudahOnboarding)
+  const { status } = useAuth()
+  const sudah = status === 'masuk'
   const [modeRapor, setModeRapor] = useState<'lengkap' | 'kurang'>('lengkap')
 
   return (
@@ -65,11 +59,11 @@ export default function Sambut() {
                 type="button"
                 onClick={() => {
                   sfx.klik()
-                  nav(sudah ? '/belajar' : '/mulai')
+                  nav(sudah ? '/latihan' : '/mulai')
                 }}
                 className="nb-btn nb-btn-primary min-h-[52px] px-6 text-[15px]"
               >
-                {sudah ? 'Lanjutkan latihan' : 'Mulai latihan'}
+                {sudah ? 'Mulai latihan' : 'Mulai latihan'}
               </button>
               <Link
                 to="/fitur"
@@ -81,13 +75,13 @@ export default function Sambut() {
             </div>
           </div>
 
-          {/* 4 Kartu Jalur Nyata dalam Bingkai Playful Brutalist */}
+          {/* 4 Pilar Platform INKARIER */}
           <div className="nb-card-secondary p-4 sm:p-5">
             <div className="grid grid-cols-2 gap-3">
-              {TRACK_HERO.map((t) => (
+              {FITUR_HERO.map((t) => (
                 <Link
                   key={t.nama}
-                  to="/jalur-karier"
+                  to="/fitur"
                   onClick={() => sfx.klik()}
                   className="nb-card flex flex-col items-start gap-2.5 bg-surface p-4 transition-transform hover:-translate-y-0.5"
                 >
@@ -103,14 +97,14 @@ export default function Sambut() {
         </div>
       </section>
 
-      {/* CAROUSEL JALUR KARIER */}
+      {/* CONTOH SKENARIO LINTAS POSISI */}
       <section className="mx-auto max-w-[1120px] px-5 pt-14">
         <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <h2 className="font-display text-[28px] font-bold sm:text-[34px]">
-            Katalog jalur latihan
+            Latihan untuk posisi apa pun
           </h2>
-          <p className="max-w-[42ch] text-[14px] text-muted">
-            Pilih jalur untuk melihat kompetensi inti dan contoh pertanyaan wawancara di bidang terkait.
+          <p className="max-w-[44ch] text-[14px] text-muted">
+            Contoh di bawah hanya ilustrasi. Kamu bebas mengetik target pekerjaan sendiri saat memulai sesi wawancara.
           </p>
         </div>
 
@@ -131,16 +125,16 @@ export default function Sambut() {
         <HowItWorksStage />
       </section>
 
-      {/* MEKANIK GAMIFIKASI (Editorial Split, bukan 4-card SaaS grid) */}
+      {/* PRINSIP PROGRES NYATA */}
       <section className="mx-auto max-w-[1120px] px-5 pt-16">
         <div className="nb-card-lg grid overflow-hidden bg-surface md:grid-cols-[0.9fr_1.1fr]">
           <div className="flex flex-col justify-between border-b-2 border-primary bg-secondary p-6 md:border-r-2 md:border-b-0 sm:p-8">
             <div>
               <h2 className="font-display text-[28px] font-bold leading-tight sm:text-[32px]">
-                Ritme latihan harian yang terukur
+                Progres interview dan belajar yang terpisah
               </h2>
               <p className="mt-3 text-[15px] text-muted">
-                Progres dicatat berdasarkan unit yang diselesaikan dan kelengkapan bukti wawancara, bukan angka persentase acak.
+                Semua angka berasal dari aktivitas nyata akunmu di server backend — tanpa skor palsu, XP, atau data buatan.
               </p>
             </div>
             <div className="mt-6">
@@ -166,14 +160,14 @@ export default function Sambut() {
         </div>
       </section>
 
-      {/* PETA RADAR KOORDINAT MINAT */}
+      {/* PETA DIMENSI EVALUASI STAR */}
       <section className="mx-auto max-w-[1120px] px-5 pt-16">
         <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <h2 className="font-display text-[28px] font-bold sm:text-[34px]">
-            Peta eksplorasi minat awal
+            Dimensi evaluasi jawaban STAR
           </h2>
-          <p className="max-w-[42ch] text-[14px] text-muted">
-            Klik pin koordinat pada radar untuk melihat pola minat, contoh peran pemula, dan fokus bukti STAR.
+          <p className="max-w-[44ch] text-[14px] text-muted">
+            Klik pin S, T, A, atau R untuk melihat unsur bukti yang diperiksa dari transkrip jawabanmu.
           </p>
         </div>
 
@@ -292,10 +286,10 @@ export default function Sambut() {
         <div className="nb-card-primary flex flex-col items-start justify-between gap-6 p-6 sm:p-10 md:flex-row md:items-center">
           <div>
             <h2 className="font-display text-[28px] font-bold text-background sm:text-[34px]">
-              Siap mencoba satu unit latihan?
+              Siap mencoba satu sesi latihan?
             </h2>
             <p className="mt-2 max-w-[52ch] text-[15px] text-background/80">
-              Pilih jalur kariermu, jawab kuis singkat, dan tinjau jawaban wawancara bersama Rina langsung dari browser.
+              Masukkan target pekerjaanmu, jawab pertanyaan bersama Rina, dan periksa umpan balik berbasis bukti langsung dari browser.
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3">
@@ -303,11 +297,11 @@ export default function Sambut() {
               type="button"
               onClick={() => {
                 sfx.klik()
-                nav(sudah ? '/belajar' : '/mulai')
+                nav(sudah ? '/latihan' : '/mulai')
               }}
               className="nb-btn nb-btn-accent min-h-[52px] px-6 text-[15px]"
             >
-              {sudah ? 'Lanjutkan latihan' : 'Mulai latihan'}
+              {sudah ? 'Mulai latihan' : 'Mulai latihan'}
             </button>
             <Link
               to="/tentang"

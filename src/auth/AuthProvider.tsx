@@ -12,6 +12,7 @@ type NilaiAuth = {
   errorMuat: ApiError | null
   muatUlang: () => Promise<Me | null>
   masuk: (email: string, password: string) => Promise<Me | null>
+  masukGoogle: (callbackPath?: string) => Promise<void>
   daftar: (nama: string, email: string, password: string) => Promise<Me | null>
   keluar: () => Promise<void>
 }
@@ -63,6 +64,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [muatUlang],
   )
 
+  const masukGoogle = useCallback(async (callbackPath = '/beranda') => {
+    const origin = window.location.origin
+    const safePath = callbackPath.startsWith('/') && !callbackPath.startsWith('//') ? callbackPath : '/beranda'
+    const res = await requestRaw<{ url?: string; redirect?: boolean }>('POST', '/api/auth/sign-in/social', {
+      body: {
+        provider: 'google',
+        callbackURL: `${origin}${safePath}`,
+        newUserCallbackURL: `${origin}/onboarding`,
+        errorCallbackURL: `${origin}/login`,
+      },
+    })
+    if (!res?.url) {
+      throw new ApiError({
+        status: 500,
+        code: 'OAUTH_URL_MISSING',
+        message: 'Server tidak mengembalikan URL login Google.',
+      })
+    }
+    window.location.assign(res.url)
+  }, [])
+
   const daftar = useCallback(
     async (nama: string, email: string, password: string) => {
       bersihkanDataLokal()
@@ -82,7 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const nilai = useMemo(() => ({ status, me, errorMuat, muatUlang, masuk, daftar, keluar }), [status, me, errorMuat, muatUlang, masuk, daftar, keluar])
+  const nilai = useMemo(() => ({ status, me, errorMuat, muatUlang, masuk, masukGoogle, daftar, keluar }), [status, me, errorMuat, muatUlang, masuk, masukGoogle, daftar, keluar])
   return <AuthContext.Provider value={nilai}>{children}</AuthContext.Provider>
 }
 

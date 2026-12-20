@@ -13,10 +13,10 @@ export function RadarExplorer() {
       <div className="relative flex flex-col items-center justify-center border-b-2 border-primary bg-primary p-6 text-background md:border-r-2 md:border-b-0 sm:p-8">
         <div className="mb-4 flex w-full items-center justify-between">
           <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-accent-soft">
-            PETA KOORDINAT MINAT
+            PETA DIMENSI EVALUASI
           </span>
           <span className="rounded-full border border-background/30 px-2.5 py-0.5 font-mono text-[11px] text-background/80">
-            Klik pin koordinat
+            Klik pin dimensi
           </span>
         </div>
 
@@ -60,7 +60,7 @@ export function RadarExplorer() {
         </div>
 
         <p className="mt-4 text-center font-mono text-[11px] text-background/70">
-          Panduan eksplorasi awal • Bukan tes psikologi klinis
+          Evaluasi AI berbasis bukti transkrip • Bukan keputusan seleksi HRD
         </p>
       </div>
 
@@ -68,7 +68,7 @@ export function RadarExplorer() {
       <div className="flex flex-col justify-between bg-background p-6 sm:p-8">
         <div>
           <p className="font-mono text-[12px] font-bold uppercase tracking-wider text-muted">
-            Detail Koordinat Terpilih
+            Detail Dimensi Terpilih
           </p>
 
           <AnimatePresence mode="wait">
@@ -90,7 +90,7 @@ export function RadarExplorer() {
 
               <div className="mt-4 border-t-2 border-primary/20 pt-3">
                 <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-teks/75">
-                  Contoh Peran Awal:
+                  Elemen yang Dicari:
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {node.peranContoh.map((peran) => (
@@ -105,7 +105,7 @@ export function RadarExplorer() {
               </div>
 
               <div className="mt-4 rounded-xl border-2 border-primary bg-surface p-3">
-                <p className="font-mono text-[11px] font-bold uppercase text-accent-dark">Bukti STAR yang Dicari</p>
+                <p className="font-mono text-[11px] font-bold uppercase text-accent-dark">Tips Bukti di Transkrip</p>
                 <p className="mt-1 text-[13px] font-medium text-teks">{node.buktiKunci}</p>
               </div>
             </motion.div>

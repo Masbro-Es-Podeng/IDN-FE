@@ -70,6 +70,7 @@ export const ALASAN_KECUKUPAN: Record<string, string> = {
   RUBRIC_SCORING_DISABLED_PENDING_APPROVAL: 'Rubrik penilaian belum disetujui, jadi skor belum diaktifkan.',
   TRANSCRIPT_TOO_SHORT: 'Jawaban terlalu singkat untuk dinilai.',
   AI_EXTRACTION_REPORTED_INSUFFICIENT: 'Bukti STAR yang ditemukan belum cukup.',
+  AI_REPORTED_INSUFFICIENT_EVIDENCE: 'Bukti STAR yang ditemukan belum cukup.',
   UNVERIFIED_AI_QUOTES_REJECTED: 'Sebagian kutipan tidak cocok persis dengan jawabanmu sehingga ditolak.',
   INSUFFICIENT_VERIFIED_DIMENSIONS: 'Belum cukup dimensi STAR yang terbukti dari jawabanmu.',
 }
@@ -79,7 +80,12 @@ export function alasanKecukupan(kode: string) {
     const d = kode.replace('MISSING_CORE_DIMENSION_', '') as DimensiStar
     return `Bagian ${DIMENSI_STAR[d]?.nama ?? d} (${DIMENSI_STAR[d]?.ket.toLowerCase() ?? 'inti'}) belum terbukti dari jawabanmu.`
   }
-  if (kode.startsWith('AI_FALLBACK_')) return 'Layanan evaluasi sedang bermasalah, jadi penilaian belum bisa dilakukan.'
+  if (kode === 'AI_UNAVAILABLE_AI_SERVICE_NOT_CONFIGURED' || kode === 'FAILED_AI_SERVICE_NOT_CONFIGURED') {
+    return 'Layanan AI belum dikonfigurasi pada server sehingga evaluasi belum tersedia.'
+  }
+  if (kode.startsWith('AI_UNAVAILABLE_') || kode.startsWith('AI_FALLBACK_') || kode.startsWith('FAILED_AI_SERVICE_')) {
+    return 'Layanan evaluasi sedang tidak tersedia, jadi penilaian belum bisa dilakukan.'
+  }
   return kode
 }
 export const STATUS_SKILL: Record<StatusSkill, string> = { unknown: 'Belum diisi', todo: 'Belum mulai', learning: 'Sedang dipelajari', done: 'Sudah dikuasai' }

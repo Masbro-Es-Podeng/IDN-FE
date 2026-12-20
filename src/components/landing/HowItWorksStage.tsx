@@ -14,7 +14,7 @@ export function HowItWorksStage() {
         <div className="relative flex min-h-[340px] flex-col items-center justify-between border-b-2 border-primary bg-secondary p-6 md:border-r-2 md:border-b-0">
           <div className="flex w-full items-center justify-between">
             <span className="font-mono text-[12px] font-bold text-teks">Langkah 0{step} / 04</span>
-            <span className="font-mono text-[12px] font-bold text-accent-dark">{aktif.xp}</span>
+            <span className="font-mono text-[12px] font-bold text-accent-dark">{aktif.badge}</span>
           </div>
 
           {/* Item yang sedang masuk */}

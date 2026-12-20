@@ -41,11 +41,11 @@ const RINA_STATES = [
   },
 ] as const
 
-const TIPE_SOAL = [
-  { nama: 'Pilihan Ganda', ket: 'Pahami konsep CV ramah ATS dan etika dasar wawancara.' },
-  { nama: 'Jodohkan Skill', ket: 'Hubungkan pengalaman organisasi atau jualan dengan skill yang dicari.' },
-  { nama: 'Susun Urutan', ket: 'Rangkai alur cerita atau struktur CV fresh graduate secara runtut.' },
-  { nama: 'Mana Lebih Baik', ket: 'Bandingkan kalimat pasif dengan kalimat aktif yang menyertakan angka.' },
+const PILAR_FITUR = [
+  { nama: 'Target Wawancara Bebas', ket: 'Masukkan posisi, perusahaan, deskripsi pekerjaan (JD), level pengalaman, jenis, dan bahasa wawancara.' },
+  { nama: 'Simulasi Suara & Teks', ket: 'Jawab pertanyaan bersama Rina dengan suara atau ketik teks. Sunting transkrip sebelum dikirim.' },
+  { nama: 'Learning Path Universal', ket: 'Materi persiapan wawancara yang berlaku lintas posisi. Tidak wajib diselesaikan sebelum latihan.' },
+  { nama: 'Laporan & Progres Nyata', ket: 'Ringkasan kekuatan, area perbaikan, kutipan bukti terverifikasi, tren skor AI, dan streak pribadi.' },
 ]
 
 export default function FiturPage() {
@@ -60,7 +60,7 @@ export default function FiturPage() {
             Fitur &amp; Mekanik Latihan
           </p>
           <h1 className="mt-3 max-w-[18ch] font-display text-[34px] font-bold leading-[1.08] sm:text-[48px]">
-            Alur latihan yang jelas dari kuis mikro hingga simulasi Rina.
+            Alur latihan wawancara yang jelas dari target hingga laporan.
           </h1>
           <p className="mt-4 max-w-[58ch] text-[16px] text-muted sm:text-[18px]">
             Setiap komponen di INKARIER memisahkan fakta transkrip dari saran perbaikan agar kamu tahu langkah konkret berikutnya.
@@ -112,7 +112,7 @@ export default function FiturPage() {
             <div className="nb-card flex flex-col justify-between bg-surface p-4">
               <p className="font-mono text-[11px] font-bold uppercase text-muted">Kontrol Utama Pengguna</p>
               <p className="mt-2 font-display text-[18px] font-bold text-teks">{aktif.aksi}</p>
-              <Link to="/mulai" onClick={() => sfx.klik()} className="nb-btn nb-btn-accent mt-4 w-full">
+              <Link to="/latihan" onClick={() => sfx.klik()} className="nb-btn nb-btn-accent mt-4 w-full">
                 Coba simulasi
               </Link>
             </div>
@@ -120,21 +120,21 @@ export default function FiturPage() {
         </div>
       </section>
 
-      {/* 4 Format Soal sebagai Daftar Editorial Terstruktur */}
+      {/* 4 Pilar Platform sebagai Daftar Editorial Terstruktur */}
       <section className="mx-auto max-w-[1120px] px-5 pt-14">
         <div className="nb-card overflow-hidden bg-surface">
           <div className="border-b-2 border-primary bg-secondary p-6">
-            <h2 className="font-display text-[26px] font-bold sm:text-[30px]">4 Format Soal Latihan Mikro</h2>
+            <h2 className="font-display text-[26px] font-bold sm:text-[30px]">4 Pilar Platform INKARIER</h2>
           </div>
           <div className="divide-y-2 divide-garis sm:grid sm:grid-cols-2 sm:divide-y-0">
-            {TIPE_SOAL.map((t, idx) => (
+            {PILAR_FITUR.map((t, idx) => (
               <div
                 key={t.nama}
                 className={`p-6 ${idx < 2 ? 'sm:border-b-2 sm:border-garis' : ''} ${
                   idx % 2 === 0 ? 'sm:border-r-2 sm:border-garis' : ''
                 }`}
               >
-                <span className="font-mono text-[12px] font-bold text-accent-dark">FORMAT 0{idx + 1}</span>
+                <span className="font-mono text-[12px] font-bold text-accent-dark">PILAR 0{idx + 1}</span>
                 <h3 className="mt-1 font-display text-[20px] font-bold">{t.nama}</h3>
                 <p className="mt-2 text-[14px] text-muted">{t.ket}</p>
               </div>

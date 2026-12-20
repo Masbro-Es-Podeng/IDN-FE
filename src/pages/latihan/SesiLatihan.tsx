@@ -6,7 +6,7 @@ import { BarProgres, Tombol } from '../../components/ui'
 import { KotakError, Memuat, PesanError, kelasInput, useMuat } from '../../components/data/Muat'
 import { api, ApiError, buatIdempotencyKey, pesanError } from '../../lib/api'
 import { bicara, dukungan, hentikanBicara, mulaiRekam, PESAN_ERROR_MIC, type Perekam } from '../../lib/suara'
-import type { AttemptWawancara, DetailSesi, Evaluasi, GiliranWawancara, HasilSubmit, Pengaturan, StatusEvaluasiAttempt } from '../../lib/tipeApi'
+import type { AttemptWawancara, DetailSesi, Evaluasi, GiliranWawancara, HasilRetry, HasilSubmit, MulaiSesi, Pengaturan, StatusEvaluasiAttempt } from '../../lib/tipeApi'
 
 /**
  * State machine suara (FE_INTEGRATION_CONTRACT §3):
@@ -55,6 +55,7 @@ export default function SesiLatihan() {
   const [selesaiSaatDibuka, setSelesaiSaatDibuka] = useState<'completed' | 'cancelled' | 'failed' | null>(null)
   const [konfirm, setKonfirm] = useState<'complete' | 'cancel' | null>(null)
   const [sibuk, setSibuk] = useState(false)
+  const [aiBelumSiap, setAiBelumSiap] = useState(false)
   const perekam = useRef<Perekam | null>(null)
   const kunciSubmit = useRef<Record<string, string>>({})
 
@@ -155,10 +156,15 @@ export default function SesiLatihan() {
       // created → in_progress. Bila belum ada pertanyaan (question_source deferred/kurang), minta ke AI/ML.
       if (st === 'created' || d.turns.length === 0) {
         try {
-          const s = await api.post<DetailSesi>(`/api/v1/interview/sessions/${id}/start`, { request_ai_questions: d.turns.length === 0 })
+          const s = await api.post<MulaiSesi>(`/api/v1/interview/sessions/${id}/start`, { request_ai_questions: d.turns.length === 0 })
           d = { ...d, session: s.session, turns: s.turns.length ? s.turns : d.turns }
+          if (s.question_generation_status === 'pending_ai' && d.turns.length === 0) {
+            setSesi(d)
+            return setFase('TANPA_SOAL')
+          }
         } catch (e) {
           setSesi(d)
+          setAiBelumSiap(e instanceof ApiError && e.code === 'AI_SERVICE_NOT_CONFIGURED')
           setError(pesanError(e))
           return setFase('TANPA_SOAL')
         }
@@ -263,7 +269,7 @@ export default function SesiLatihan() {
     try {
       const kunciRetry = `retry:${attempt.id}:${attempt.transcript_version}`
       kunciSubmit.current[kunciRetry] ??= buatIdempotencyKey('retry')
-      const r = await api.post<HasilSubmit>(`/api/v1/interview/attempts/${attempt.id}/retry`, {}, { idempotencyKey: kunciSubmit.current[kunciRetry] })
+      const r = await api.post<HasilRetry>(`/api/v1/interview/attempts/${attempt.id}/retry`, {}, { idempotencyKey: kunciSubmit.current[kunciRetry] })
       setEvaluasi(r.evaluation)
       setFase('FEEDBACK')
       void segarkan()
@@ -316,12 +322,15 @@ export default function SesiLatihan() {
   async function mintaSoal() {
     setSibuk(true)
     setError(null)
+    setAiBelumSiap(false)
     try {
-      const s = await api.post<DetailSesi>(`/api/v1/interview/sessions/${id}/start`, { request_ai_questions: true })
+      const s = await api.post<MulaiSesi>(`/api/v1/interview/sessions/${id}/start`, { request_ai_questions: true })
       const d = await api.get<DetailSesi>(`/api/v1/interview/sessions/${id}`)
-      setSesi(d.turns.length ? d : { ...d, turns: s.turns })
-      if ((d.turns.length || s.turns.length) > 0) siapkanGiliran(d.turns.length ? d : { ...d, turns: s.turns }, 0, true)
+      const merged = d.turns.length ? d : { ...d, turns: s.turns }
+      setSesi(merged)
+      if (merged.turns.length > 0) siapkanGiliran(merged, 0, true)
     } catch (e) {
+      setAiBelumSiap(e instanceof ApiError && e.code === 'AI_SERVICE_NOT_CONFIGURED')
       setError(pesanError(e))
     } finally {
       setSibuk(false)
@@ -404,11 +413,20 @@ export default function SesiLatihan() {
       {fase === 'TANPA_SOAL' ? (
         <section className="my-auto py-10 text-center">
           <Maskot ekspresi="mikir" ukuran={96} className="mx-auto" />
-          <h1 className="mt-3 font-display text-[22px] font-bold">Pertanyaan belum tersedia</h1>
-          <p className="mt-1 text-[15px] text-muted">Pertanyaan untuk sesi ini diminta dari layanan AI. Coba lagi bila belum berhasil.</p>
+          <h1 className="mt-3 font-display text-[22px] font-bold">
+            {aiBelumSiap ? 'Layanan AI belum tersedia' : 'Pertanyaan belum tersedia'}
+          </h1>
+          <p className="mt-1 text-[15px] text-muted">
+            {aiBelumSiap
+              ? 'Server belum terhubung ke layanan AI/ML sehingga pertanyaan belum bisa dibuat. Tidak ada pertanyaan simulasi palsu yang ditampilkan.'
+              : 'Pertanyaan untuk sesi ini menunggu layanan AI dari backend. Coba lagi setelah layanan siap.'}
+          </p>
           <div className="mx-auto mt-5 flex max-w-xs flex-col gap-2">
-            <Tombol besar penuh disabled={sibuk} onClick={() => void mintaSoal()}>{sibuk ? 'Meminta pertanyaan…' : 'Minta pertanyaan'}</Tombol>
+            {!aiBelumSiap && (
+              <Tombol besar penuh disabled={sibuk} onClick={() => void mintaSoal()}>{sibuk ? 'Meminta pertanyaan…' : 'Minta pertanyaan'}</Tombol>
+            )}
             <Link to="/latihan" className="btn btn-secondary">Kembali ke pengaturan</Link>
+            <Link to="/belajar" className="btn btn-ghost">Buka materi belajar</Link>
           </div>
           {error && <div className="mt-3"><PesanError>{error}</PesanError></div>}
         </section>

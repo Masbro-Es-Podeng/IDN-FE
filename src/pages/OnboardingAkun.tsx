@@ -84,8 +84,8 @@ export default function OnboardingAkun() {
 
   const indeksAwal = Math.max(0, LANGKAH.indexOf((p?.onboarding_step ?? 'kategori') as Langkah))
   const [langkah, setLangkah] = useState(indeksAwal)
-  const [kategori, setKategori] = useState<KategoriPengguna | null>((p?.user_category as KategoriPengguna) ?? null)
-  const [pengalaman, setPengalaman] = useState<TingkatPengalaman | null>((p?.experience_level as TingkatPengalaman) ?? null)
+  const [kategori, setKategori] = useState<KategoriPengguna | null>(p?.user_category ?? null)
+  const [pengalaman, setPengalaman] = useState<TingkatPengalaman | null>(p?.experience_level ?? null)
   const [pendidikan, setPendidikan] = useState(p?.education_context ?? '')
   const [jurusan, setJurusan] = useState(p?.major ?? '')
   const [bidang, setBidang] = useState<string[]>(p?.highlighted_skills ?? [])
