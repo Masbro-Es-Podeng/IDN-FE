@@ -297,18 +297,19 @@ export type GiliranWawancara = {
   competency_tags: string[]; question_type: JenisPertanyaan | string; level: LevelPertanyaan | string; integration_metadata?: Record<string, unknown>
   error_code?: string | null; status: StatusGiliran; created_at?: string; completed_at?: string | null; attempts?: AttemptWawancara[]
 }
+export type ModeWawancara = 'adaptive' | 'legacy_batch'
 export type StatusSesi = 'created' | 'in_progress' | 'paused' | 'completed' | 'cancelled' | 'failed'
 export type SesiWawancara = {
   id: string; interview_target_id: string | null; target_role: string; company_name: string | null; job_description: string | null
   experience_level: TingkatPengalaman | string; locale: string; interview_language: string; interview_type: JenisInterview; additional_context: string | null
-  modality: 'voice' | 'text'; total_questions: number; rubric_version: string | null; model_manifest_version: string | null; status: StatusSesi
+  modality: 'voice' | 'text'; total_questions: number; interview_mode?: ModeWawancara; rubric_version: string | null; model_manifest_version: string | null; status: StatusSesi
   started_at: string | null; paused_at: string | null; completed_at: string | null; cancelled_at: string | null
   failed_at: string | null; failure_reason: string | null; created_at: string; updated_at: string
 }
 /** Status generasi pertanyaan pada response POST /interview/sessions (201). */
-export type StatusGenerasiPertanyaanBuat = 'populated' | 'pending'
+export type StatusGenerasiPertanyaanBuat = 'populated' | 'pending' | 'pending_adaptive'
 /** Status generasi pertanyaan pada response POST /interview/sessions/:id/start. */
-export type StatusGenerasiPertanyaanMulai = 'populated' | 'pending_ai'
+export type StatusGenerasiPertanyaanMulai = 'populated' | 'pending_ai' | 'pending_adaptive'
 export type DetailSesi = {
   session: SesiWawancara
   turns: GiliranWawancara[]
@@ -317,6 +318,7 @@ export type DetailSesi = {
 export type SesiBaru = {
   session: SesiWawancara
   turns: GiliranWawancara[]
+  interview_mode?: ModeWawancara
   question_generation_status?: StatusGenerasiPertanyaanBuat
   idempotent_replay?: boolean
   voice_contract?: { auto_open_mic: boolean; store_raw_audio: boolean; text_fallback_supported: boolean }
@@ -324,8 +326,18 @@ export type SesiBaru = {
 export type MulaiSesi = {
   session: SesiWawancara
   turns: GiliranWawancara[]
+  interview_mode?: ModeWawancara
   question_generation_status: StatusGenerasiPertanyaanMulai
   auto_open_mic: boolean
+}
+export type HasilPertanyaanBerikutnya = {
+  completed: boolean
+  reason: 'MAX_QUESTIONS_REACHED' | null
+  turn: GiliranWawancara | null
+  question_count: number
+  max_questions: number
+  remaining_questions: number
+  idempotent_replay?: boolean
 }
 export type SesiAktif = { session: SesiWawancara | null; turns: GiliranWawancara[] }
 export type HasilSubmit = { evaluation: Evaluasi; idempotent_replay?: boolean }
@@ -348,7 +360,7 @@ export type Rapor = {
     strengths: string[]; weaknesses: string[]; improvement_suggestions: string[]; summary_text: string | null
     star_analysis: Record<string, unknown> | null; evaluation_version: string | null; weak_turn_ids: string[]
   }
-  turns: { turn_id: string; turn_order: number; speaker?: string; is_follow_up?: boolean; question_version: string | null; question_text: string; question_type: string; status: string; retry_count: number; latest_attempt: RingkasAttemptRapor | null; attempt_history: RingkasAttemptRapor[] }[]
+  turns: { turn_id: string; turn_order: number; speaker?: string; is_follow_up?: boolean; parent_turn_id?: string | null; question_version: string | null; question_text: string; question_type: string; status: string; retry_count: number; latest_attempt: RingkasAttemptRapor | null; attempt_history: RingkasAttemptRapor[] }[]
   evaluation_limits: string
 }
 export type RingkasLaporan = {

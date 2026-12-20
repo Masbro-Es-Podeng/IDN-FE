@@ -137,6 +137,8 @@ const PESAN_KODE: Record<string, string> = {
   INVALID_SESSION_TRANSITION: 'Status sesi tidak memungkinkan aksi ini.',
   INVALID_SESSION_STATE: 'Status sesi tidak memungkinkan perubahan ini.',
   DUPLICATE_TURN_ORDER: 'Urutan pertanyaan sudah ada di sesi ini.',
+  PREVIOUS_TURN_NOT_EVALUATED: 'Jawaban sebelumnya harus disimpan dan dievaluasi terlebih dahulu sebelum meminta pertanyaan berikutnya.',
+  QUESTION_GENERATION_IN_PROGRESS: 'Pertanyaan berikutnya sedang dibuat. Tunggu sebentar lalu coba lagi.',
   TURN_NOT_FOUND: 'Pertanyaan wawancara tidak ditemukan.',
   ATTEMPT_NOT_FOUND: 'Jawaban wawancara tidak ditemukan.',
   ATTEMPT_ALREADY_EVALUATED: 'Jawaban ini sudah dievaluasi. Buat percobaan baru untuk mengulang.',
