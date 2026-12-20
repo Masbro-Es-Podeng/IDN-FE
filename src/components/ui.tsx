@@ -1,5 +1,4 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
 import { sfx } from '../lib/efek'
 
 const VARIAN = {
@@ -9,7 +8,7 @@ const VARIAN = {
   ghost: 'btn-ghost',
 } as const
 
-export type Varian = keyof typeof VARIAN
+type Varian = keyof typeof VARIAN
 
 export function Tombol({
   varian = 'primary',
@@ -43,45 +42,6 @@ export function BarProgres({ nilai, warna = 'bg-accent', tinggi = 'h-2', classNa
   return (
     <div className={`${tinggi} w-full overflow-hidden rounded-full bg-secondary ${className}`} role="progressbar" aria-valuenow={Math.round(p)} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
       <div className={`h-full rounded-full ${warna} transition-[width] duration-300 ease-[cubic-bezier(0.2,0,0,1)]`} style={{ width: `${p}%` }} />
-    </div>
-  )
-}
-
-export function Modal({ buka, children, onTutup }: { buka: boolean; children: ReactNode; onTutup?: () => void }) {
-  return (
-    <AnimatePresence>
-      {buka && (
-        <motion.div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-teks/40 p-4 sm:items-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          onClick={onTutup}
-          role="dialog"
-          aria-modal="true"
-        >
-          <motion.div
-            className="kartu w-full max-w-md p-6"
-            initial={{ y: 16, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 16, opacity: 0 }}
-            transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {children}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  )
-}
-
-export function Judul({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
-  return (
-    <div className="mb-6">
-      <h1 className="font-display text-[28px] font-bold sm:text-[36px]">{children}</h1>
-      {sub && <p className="mt-1 text-[15px] text-muted">{sub}</p>}
     </div>
   )
 }

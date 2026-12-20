@@ -30,7 +30,7 @@ function useOnline() {
   return on
 }
 
-export function PilStatusJaringan() {
+function PilStatusJaringan() {
   const on = useOnline()
   return on ? null : (
     <span className="pill bg-accent-soft text-peringatan" role="status">

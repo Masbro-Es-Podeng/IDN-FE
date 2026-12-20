@@ -1,7 +1,5 @@
 /* ============================================================
-   MASKOT DUMMY "Inko": tetesan tinta biru berdasi.
-   Placeholder sampai desain maskot final siap: cukup ganti
-   isi komponen ini dengan <img src="/assets/maskot-{ekspresi}.svg">.
+   Maskot "Inko": tetesan tinta biru berdasi.
    ============================================================ */
 
 export type Ekspresi = 'normal' | 'senang' | 'sedih' | 'mikir' | 'heboh' | 'lambai'

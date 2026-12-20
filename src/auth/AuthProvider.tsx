@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, ApiError, requestRaw } from '../lib/api'
 import type { Me } from '../lib/tipeApi'
-import { useGame } from '../store/useGame'
 
 type StatusAuth = 'memuat' | 'masuk' | 'tamu' | 'error'
 
@@ -21,7 +20,6 @@ const AuthContext = createContext<NilaiAuth | null>(null)
 
 /** Hapus state/cache pribadi di browser (wajib saat logout, perangkat bersama). */
 function bersihkanDataLokal() {
-  useGame.getState().reset()
   localStorage.removeItem('inkarier-v1')
   localStorage.removeItem('inkarier-riasec-draft')
   sessionStorage.clear()
