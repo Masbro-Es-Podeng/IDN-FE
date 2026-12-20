@@ -11,7 +11,7 @@ function LayarTengah({ children }: { children: ReactNode }) {
   return <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">{children}</div>
 }
 
-export function LayarMemuat({ pesan = 'Memeriksa sesi akun…' }: { pesan?: string }) {
+function LayarMemuat({ pesan = 'Memeriksa sesi akun…' }: { pesan?: string }) {
   return (
     <LayarTengah>
       <div className="h-8 w-8 animate-spin rounded-full border-2 border-garis-kuat border-t-accent" aria-hidden />

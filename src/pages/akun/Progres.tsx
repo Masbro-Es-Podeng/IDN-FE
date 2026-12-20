@@ -65,7 +65,7 @@ export default function ProgresPage() {
           ['Sesi selesai', `${d.interview_stats.completed_sessions}/${d.interview_stats.total_sessions}`],
           ['Rata-rata skor', d.interview_stats.average_score === null ? '–' : String(Math.round(d.interview_stats.average_score))],
           ['Laporan', String(d.interview_stats.total_reports)],
-          ['Lesson selesai', `${d.learning_stats.lessons_completed}/${d.learning_stats.available_lessons}`],
+          ['Lesson selesai', `${d.learning_stats.lessons_completed}/${d.learning_stats.total_lessons ?? d.learning_stats.available_lessons}`],
         ].map(([k, v]) => (
           <div key={k} className="kartu p-3 text-center">
             <p className="text-[12px] text-muted">{k}</p>

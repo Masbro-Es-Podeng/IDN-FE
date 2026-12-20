@@ -28,7 +28,7 @@ export class ApiError extends Error {
 
 type Metode = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
-export type OpsiRequest = {
+type OpsiRequest = {
   body?: unknown
   query?: Record<string, string | number | boolean | null | undefined>
   /** Wajib untuk POST /interview/attempts/:id/submit */
@@ -137,13 +137,23 @@ const PESAN_KODE: Record<string, string> = {
   INVALID_SESSION_TRANSITION: 'Status sesi tidak memungkinkan aksi ini.',
   INVALID_SESSION_STATE: 'Status sesi tidak memungkinkan perubahan ini.',
   DUPLICATE_TURN_ORDER: 'Urutan pertanyaan sudah ada di sesi ini.',
+  PREVIOUS_TURN_NOT_EVALUATED: 'Jawaban sebelumnya harus disimpan dan dievaluasi terlebih dahulu sebelum meminta pertanyaan berikutnya.',
+  QUESTION_GENERATION_IN_PROGRESS: 'Pertanyaan berikutnya sedang dibuat. Tunggu sebentar lalu coba lagi.',
   TURN_NOT_FOUND: 'Pertanyaan wawancara tidak ditemukan.',
   ATTEMPT_NOT_FOUND: 'Jawaban wawancara tidak ditemukan.',
   ATTEMPT_ALREADY_EVALUATED: 'Jawaban ini sudah dievaluasi. Buat percobaan baru untuk mengulang.',
   ATTEMPT_EVALUATING: 'Jawaban sedang dievaluasi dan belum dapat diubah.',
   EVALUATION_IN_PROGRESS: 'Evaluasi untuk jawaban ini sedang diproses.',
   LEARNING_UNIT_NOT_FOUND: 'Unit materi belajar tidak ditemukan.',
+  WORLD_NOT_FOUND: 'Dunia belajar tidak ditemukan.',
   LESSON_NOT_FOUND: 'Pelajaran tidak ditemukan.',
+  LESSON_LOCKED: 'Lesson ini masih terkunci. Selesaikan lesson sebelumnya terlebih dahulu.',
+  LESSON_RESULT_NOT_FOUND: 'Lesson ini belum memiliki hasil. Selesaikan lesson terlebih dahulu.',
+  ACTIVITY_NOT_FOUND: 'Aktivitas tidak ditemukan pada lesson ini.',
+  ACTIVITIES_INCOMPLETE: 'Selesaikan semua aktivitas lesson sebelum menandai selesai.',
+  RUN_NOT_FOUND: 'Sesi belajar tidak ditemukan.',
+  RUN_COMPLETED: 'Sesi belajar ini sudah selesai. Ulangi lesson untuk mencoba lagi.',
+  RUN_NOT_COMPLETED: 'Selesaikan lesson terlebih dahulu untuk melihat hasilnya.',
   RESOURCE_NOT_FOUND: 'Sumber belajar tidak ditemukan.',
   CONSENT_NOT_FOUND: 'Catatan izin tidak ditemukan.',
   IDEMPOTENCY_CONFLICT: 'Jawaban berubah sejak pengiriman sebelumnya. Kirim ulang untuk dinilai.',

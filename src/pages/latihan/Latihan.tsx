@@ -8,13 +8,6 @@ import { JENIS_INTERVIEW, STATUS_SESI, TINGKAT_PENGALAMAN, tanggalID } from '../
 import { dukungan } from '../../lib/suara'
 import type { InputTarget, Pengaturan, SesiAktif, SesiBaru, TargetWawancara } from '../../lib/tipeApi'
 
-type SumberSoal = 'auto' | 'ai' | 'deferred'
-const SUMBER: { id: SumberSoal; label: string; ket: string }[] = [
-  { id: 'auto', label: 'Otomatis', ket: 'Bank soal terkurasi; bila kurang, disiapkan saat sesi dimulai' },
-  { id: 'ai', label: 'AI', ket: 'Disusun AI sesuai target, JD, dan profilmu' },
-  { id: 'deferred', label: 'Saat mulai', ket: 'Pertanyaan diminta ke AI ketika sesi dimulai' },
-]
-
 /** Uji mikrofon lokal: level input nyata dari AnalyserNode; audio tidak direkam/dikirim. */
 function UjiMic({ onHasil }: { onHasil: (ok: boolean, pesan?: string) => void }) {
   const [level, setLevel] = useState(0)
@@ -106,7 +99,6 @@ export default function Latihan() {
   const [sumberTarget, setSumberTarget] = useState<'pilih' | 'baru' | null>(null)
   const [targetId, setTargetId] = useState(params.get('target') ?? '')
   const [jumlah, setJumlah] = useState(5)
-  const [sumberSoal, setSumberSoal] = useState<SumberSoal>('auto')
   const [mode, setMode] = useState<'voice' | 'text' | null>(null)
   const [mic, setMic] = useState<{ ok: boolean; pesan?: string } | null>(null)
   const [sibuk, setSibuk] = useState(false)
@@ -151,7 +143,7 @@ export default function Latihan() {
       const isian = 'interview_target_id' in input ? input : { ...sisa, interview_language, locale: interview_language }
       const d = await api.post<SesiBaru>(
         '/api/v1/interview/sessions',
-        { ...isian, modality: modeAktif, total_questions: jumlah, question_source: sumberSoal },
+        { ...isian, modality: modeAktif, total_questions: jumlah },
         { idempotencyKey: kunci.current },
       )
       nav(`/latihan/sesi/${d.session.id}`)
@@ -166,7 +158,7 @@ export default function Latihan() {
 
   return (
     <div className="space-y-5 pb-8">
-      <JudulHalaman judul="Latihan wawancara" sub="Simulasi tanya-jawab bersama Rina, dinilai AI berdasarkan bukti dari jawabanmu." />
+      <JudulHalaman judul="Latihan wawancara" sub="Simulasi wawancara kerja adaptif bersama Rina. Pertanyaan disusun AI berdasarkan target pekerjaan dan profilmu, lalu berkembang mengikuti jawabanmu." />
 
       {aiBelumSiap && (
         <section className="kartu border-peringatan/40 bg-accent-soft p-4 text-[14px]" role="status">
@@ -204,20 +196,9 @@ export default function Latihan() {
             </div>
           </fieldset>
         </div>
-        <fieldset>
-          <legend className="text-[13px] text-muted">Sumber pertanyaan</legend>
-          <div className="mt-1 grid gap-2 sm:grid-cols-3">
-            {SUMBER.map((x) => (
-              <label key={x.id} data-dipilih={sumberSoal === x.id} className="opsi flex cursor-pointer items-start gap-2 px-3 py-2.5">
-                <input type="radio" name="sumber" className="mt-1 accent-[var(--color-primary)]" checked={sumberSoal === x.id} onChange={() => ubah(setSumberSoal)(x.id)} />
-                <span>
-                  <span className="block text-[14px] font-semibold">{x.label}</span>
-                  <span className="block text-[12px] text-muted">{x.ket}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <p className="rounded-xl border border-garis bg-secondary/60 px-3.5 py-2.5 text-[13px] text-muted">
+          Semua pertanyaan dibuat secara adaptif oleh AI berdasarkan target pekerjaan, deskripsi lowongan (bila ada), profilmu, dan jawaban sebelumnya. Pertanyaan lanjutan sudah dihitung di dalam batas {jumlah} pertanyaan.
+        </p>
       </section>
 
       {/* Device check */}

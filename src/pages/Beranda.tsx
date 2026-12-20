@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { Ikon } from '../components/ui'
 import { KotakError, Memuat, useMuat } from '../components/data/Muat'
+import { LanjutkanBelajar } from '../components/belajar/LanjutkanBelajar'
+import { AktivitasTerbaru } from '../components/belajar/AktivitasTerbaru'
 import { api } from '../lib/api'
 import { JENIS_INTERVIEW, STATUS_SESI, tanggalID } from '../lib/label'
 import type { Dashboard, SesiAktif } from '../lib/tipeApi'
@@ -34,9 +36,23 @@ export default function Beranda() {
         </p>
       </header>
 
-      {/* Sesi berjalan / mulai latihan */}
+      {/* Akses cepat belajar + ringkasan progres (bukan katalog kedua) */}
+      <LanjutkanBelajar
+        info={d.learning_continue ?? null}
+        stats={{
+          completed_lessons: d.learning_stats.lessons_completed,
+          total_lessons: d.learning_stats.total_lessons ?? d.learning_stats.available_lessons,
+          worlds_completed: d.learning_stats.worlds_completed ?? 0,
+          total_worlds: d.learning_stats.total_worlds ?? d.learning_stats.available_units,
+          progress_percent: d.learning_stats.progress_percent ?? 0,
+        }}
+      />
+
+      {/* Sesi berjalan / mulai latihan bersama Rina */}
       <section className="rounded-2xl bg-primary p-5 text-background">
-        <h2 className="font-display text-[19px] font-bold">{sesiAktif ? 'Lanjutkan latihan' : 'Latihan wawancara'}</h2>
+        <h2 className="font-display text-[19px] font-bold">
+          {sesiAktif ? 'Lanjutkan latihan bersama Rina' : 'Latihan wawancara bersama Rina'}
+        </h2>
         <p className="mt-1 mb-4 text-[14px] opacity-80">
           {sesiAktif
             ? `${sesiAktif.target_role}${sesiAktif.company_name ? ` · ${sesiAktif.company_name}` : ''} · ${STATUS_SESI[sesiAktif.status] ?? sesiAktif.status}`
@@ -45,7 +61,7 @@ export default function Beranda() {
               : 'Belum ada target pekerjaan. Tentukan posisi yang ingin kamu latih, atau isi langsung saat memulai sesi.'}
         </p>
         <Link to={sesiAktif ? `/latihan/sesi/${sesiAktif.id}` : '/latihan'} className="btn btn-accent w-full">
-          {sesiAktif ? 'Lanjutkan sesi' : 'Mulai latihan'}
+          {sesiAktif ? 'Lanjutkan sesi' : 'Mulai latihan bersama Rina'}
         </Link>
       </section>
 
@@ -93,7 +109,7 @@ export default function Beranda() {
           ['Sesi selesai', `${st.completed_sessions}/${st.total_sessions}`],
           ['Rata-rata skor', st.average_score === null ? '–' : String(Math.round(st.average_score))],
           ['Laporan', String(st.total_reports)],
-          ['Lesson selesai', `${d.learning_stats.lessons_completed}/${d.learning_stats.available_lessons}`],
+          ['Lesson selesai', `${d.learning_stats.lessons_completed}/${d.learning_stats.total_lessons ?? d.learning_stats.available_lessons}`],
         ].map(([k, v]) => (
           <div key={k} className="kartu p-3 text-center">
             <p className="text-[12px] text-muted">{k}</p>
@@ -125,6 +141,9 @@ export default function Beranda() {
           </ul>
         </section>
       )}
+
+      {/* Aktivitas belajar terbaru dari sesi nyata */}
+      <AktivitasTerbaru items={d.recent_learning_activity ?? []} />
 
       {/* Streak pribadi */}
       <section className="kartu flex items-center gap-3 p-4">
