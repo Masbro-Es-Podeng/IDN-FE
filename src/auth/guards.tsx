@@ -42,14 +42,11 @@ export function WajibMasuk({ children }: { children: ReactNode }) {
   return children
 }
 
-/**
- * Halaman utama aplikasi (beranda, karier, latihan, ...) hanya terbuka bila
- * onboarding → RIASEC → persiapan sudah selesai. Selain itu diarahkan ke langkah berikutnya.
- */
+/** Halaman utama aplikasi hanya terbuka bila onboarding selesai (routing.next_step === 'dashboard'). */
 export function WajibAlurSelesai({ children }: { children: ReactNode }) {
   const { me } = useAuth()
   const langkah = me?.routing.next_step
-  if (langkah && langkah !== 'dashboard') return <Navigate to={RUTE_LANGKAH[langkah]} replace />
+  if (langkah && langkah !== 'dashboard') return <Navigate to={RUTE_LANGKAH[langkah] ?? '/onboarding'} replace />
   return children
 }
 
@@ -57,18 +54,6 @@ export function WajibAlurSelesai({ children }: { children: ReactNode }) {
 export function HanyaTamu({ children }: { children: ReactNode }) {
   const { status, me } = useAuth()
   if (status === 'memuat') return <LayarMemuat />
-  if (status === 'masuk' && me) return <Navigate to={RUTE_LANGKAH[me.routing.next_step]} replace />
-  return children
-}
-
-/**
- * Halaman tahap aktivasi butuh tahap sebelumnya selesai (sama dengan requireStage di BE):
- * /asesmen butuh onboarding; /hasil & /persiapan butuh RIASEC.
- */
-export function WajibTahap({ tahap, children }: { tahap: 'onboarding' | 'riasec'; children: ReactNode }) {
-  const { me } = useAuth()
-  const r = me?.routing
-  const ok = tahap === 'onboarding' ? r?.onboarding_done : r?.onboarding_done && r?.riasec_done
-  if (r && !ok) return <Navigate to={RUTE_LANGKAH[r.next_step]} replace />
+  if (status === 'masuk' && me) return <Navigate to={RUTE_LANGKAH[me.routing.next_step] ?? '/beranda'} replace />
   return children
 }

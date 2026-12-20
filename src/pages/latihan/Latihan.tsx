@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../auth/AuthProvider'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { FormTarget } from '../../components/FormTarget'
 import { Tombol } from '../../components/ui'
-import { JudulHalaman, Kosong, PesanError, kelasInput, useMuat } from '../../components/data/Muat'
-import { api, pesanError } from '../../lib/api'
-import { STATUS_SESI, tanggalID } from '../../lib/label'
+import { JudulHalaman, PesanError, kelasInput, useMuat } from '../../components/data/Muat'
+import { api, ApiError, buatIdempotencyKey, pesanError } from '../../lib/api'
+import { JENIS_INTERVIEW, STATUS_SESI, TINGKAT_PENGALAMAN, tanggalID } from '../../lib/label'
 import { dukungan } from '../../lib/suara'
-import type { DaftarKarier, DetailSesi, Pengaturan, ProfilSkill, SesiWawancara, TingkatPengalaman } from '../../lib/tipeApi'
+import type { InputTarget, Pengaturan, SesiAktif, SesiBaru, TargetWawancara } from '../../lib/tipeApi'
 
-const PENGALAMAN: { id: TingkatPengalaman; label: string }[] = [
-  { id: 'none', label: 'Belum ada' },
-  { id: 'beginner', label: 'Pemula' },
-  { id: 'intermediate', label: 'Menengah' },
-  { id: 'advanced', label: 'Berpengalaman' },
+type SumberSoal = 'auto' | 'ai' | 'deferred'
+const SUMBER: { id: SumberSoal; label: string; ket: string }[] = [
+  { id: 'auto', label: 'Otomatis', ket: 'Bank soal terkurasi; bila kurang, disiapkan saat sesi dimulai' },
+  { id: 'ai', label: 'AI', ket: 'Disusun AI sesuai target, JD, dan profilmu' },
+  { id: 'deferred', label: 'Saat mulai', ket: 'Pertanyaan diminta ke AI ketika sesi dimulai' },
 ]
 
 /** Uji mikrofon lokal: level input nyata dari AnalyserNode; audio tidak direkam/dikirim. */
@@ -98,127 +98,108 @@ function PratinjauKamera() {
 
 export default function Latihan() {
   const nav = useNavigate()
-  const { me } = useAuth()
-  const profil = useMuat(() => api.get<ProfilSkill>('/api/v1/skill-profile'))
-  const katalog = useMuat(() => api.get<DaftarKarier>('/api/v1/careers'))
-  const sesi = useMuat(() => api.get<{ sessions: SesiWawancara[] }>('/api/v1/interview/sessions'))
+  const [params] = useSearchParams()
+  const daftarTarget = useMuat(() => api.get<{ targets: TargetWawancara[]; total: number }>('/api/v1/interview-targets'))
+  const aktif = useMuat(() => api.get<SesiAktif>('/api/v1/interview/sessions/active'))
   const setelan = useMuat(() => api.get<Pengaturan>('/api/v1/settings'))
 
-  const [karier, setKarier] = useState('')
-  const [peran, setPeran] = useState('')
-  const [pengalaman, setPengalaman] = useState<TingkatPengalaman>((me?.profile.experience_level as TingkatPengalaman) ?? 'beginner')
-  const [jumlah, setJumlah] = useState<3 | 5>(3)
+  const [sumberTarget, setSumberTarget] = useState<'pilih' | 'baru' | null>(null)
+  const [targetId, setTargetId] = useState(params.get('target') ?? '')
+  const [jumlah, setJumlah] = useState(5)
+  const [sumberSoal, setSumberSoal] = useState<SumberSoal>('auto')
   const [mode, setMode] = useState<'voice' | 'text' | null>(null)
   const [mic, setMic] = useState<{ ok: boolean; pesan?: string } | null>(null)
   const [sibuk, setSibuk] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Satu Idempotency-Key per isian form: klik ganda / retry jaringan tidak membuat sesi ganda.
+  const kunci = useRef<string | null>(null)
 
-  const targets = profil.data?.target_careers ?? []
-  const pilihanKarier = [...targets.map((t) => ({ slug: t.slug, title: t.title })), ...(katalog.data?.careers ?? []).filter((c) => !targets.some((t) => t.slug === c.slug))]
-  const karierAktif = karier || targets.find((t) => t.is_primary)?.slug || pilihanKarier[0]?.slug || ''
-  const judulKarier = pilihanKarier.find((c) => c.slug === karierAktif)?.title ?? ''
+  const targets = daftarTarget.data?.targets ?? []
+  const targetAktif = targetId || targets.find((t) => t.is_default)?.id || targets[0]?.id || ''
+  const sumber = sumberTarget ?? (targets.length ? 'pilih' : 'baru')
   const modeAktif = mode ?? setelan.data?.input_method ?? 'text'
   const suaraDidukung = dukungan.stt && dukungan.tts && dukungan.mic
+  const t = targets.find((x) => x.id === targetAktif)
 
-  async function catatIzinMic(ok: boolean, pesan?: string) {
-    setMic({ ok, pesan })
-    if (ok) {
-      try {
-        await api.post('/api/v1/consents', { consent_type: 'microphone', granted: true, policy_version: 'v1' })
-      } catch {
-        /* consent gagal dicatat tidak menghalangi uji lokal */
-      }
+  function ubah<T>(set: (v: T) => void) {
+    return (v: T) => {
+      kunci.current = null
+      set(v)
     }
   }
 
-  async function mulai() {
+  async function catatIzinMic(ok: boolean, pesan?: string) {
+    setMic({ ok, pesan })
+    if (ok) await api.post('/api/v1/consents', { consent_type: 'microphone', granted: true, policy_version: 'v1' }).catch(() => {})
+  }
+
+  async function mulai(input: { interview_target_id: string } | InputTarget) {
     setSibuk(true)
     setError(null)
     try {
       if (modeAktif === 'voice') await api.post('/api/v1/consents', { consent_type: 'microphone', granted: true, policy_version: 'v1' })
-      const d = await api.post<DetailSesi>('/api/v1/interview/sessions', {
-        career_slug: karierAktif || undefined,
-        target_role: (peran.trim() || judulKarier || me?.profile.target_role || 'Posisi umum').slice(0, 160),
-        experience_level: pengalaman,
-        locale: 'id-ID',
-        modality: modeAktif,
-        total_questions: jumlah,
-      })
+      kunci.current ??= buatIdempotencyKey('sesi')
+      const { is_default: _abaikan, interview_language, ...sisa } = input as InputTarget
+      void _abaikan
+      const isian = 'interview_target_id' in input ? input : { ...sisa, interview_language, locale: interview_language }
+      const d = await api.post<SesiBaru>(
+        '/api/v1/interview/sessions',
+        { ...isian, modality: modeAktif, total_questions: jumlah, question_source: sumberSoal },
+        { idempotencyKey: kunci.current },
+      )
       nav(`/latihan/sesi/${d.session.id}`)
     } catch (e) {
+      if (e instanceof ApiError && !e.retryable) kunci.current = null
       setError(pesanError(e))
       setSibuk(false)
     }
   }
 
-  const berjalan = (sesi.data?.sessions ?? []).filter((s) => s.status !== 'completed')
-  const selesai = (sesi.data?.sessions ?? []).filter((s) => s.status === 'completed')
+  const sesiAktif = aktif.data?.session
 
   return (
     <div className="space-y-5 pb-8">
-      <JudulHalaman judul="Latihan wawancara" sub="Simulasi tanya-jawab bersama Rina dengan umpan balik berbasis bukti STAR." />
+      <JudulHalaman judul="Latihan wawancara" sub="Simulasi tanya-jawab bersama Rina, dinilai AI berdasarkan bukti dari jawabanmu." />
 
-      {berjalan.length > 0 && (
-        <section className="kartu p-4" aria-labelledby="judul-lanjut">
-          <h2 id="judul-lanjut" className="font-display text-[17px] font-bold">Lanjutkan sesi</h2>
-          <ul className="mt-2 divide-y divide-garis">
-            {berjalan.map((s) => (
-              <li key={s.id} className="flex items-center justify-between gap-3 py-2.5">
-                <span className="text-[14px]">
-                  <span className="font-semibold">{s.target_role}</span>
-                  <span className="block text-[12px] text-muted">{s.total_questions} pertanyaan · {s.modality === 'voice' ? 'suara' : 'teks'} · {STATUS_SESI[s.status]} · {tanggalID(s.created_at)}</span>
-                </span>
-                <Link to={`/latihan/sesi/${s.id}`} className="btn btn-secondary px-4">Lanjutkan</Link>
-              </li>
-            ))}
-          </ul>
+      {sesiAktif && (
+        <section className="kartu flex items-center justify-between gap-3 p-4">
+          <span className="text-[14px]">
+            <span className="block font-display text-[17px] font-bold">Ada sesi yang belum selesai</span>
+            {sesiAktif.target_role}{sesiAktif.company_name ? ` · ${sesiAktif.company_name}` : ''} · {STATUS_SESI[sesiAktif.status]} · {tanggalID(sesiAktif.created_at)}
+          </span>
+          <Link to={`/latihan/sesi/${sesiAktif.id}`} className="btn btn-accent shrink-0 px-4">Lanjutkan</Link>
         </section>
       )}
 
       <section className="kartu space-y-4 p-5" aria-labelledby="judul-atur">
-        <h2 id="judul-atur" className="font-display text-[19px] font-bold">Atur sesi baru</h2>
-        <label className="block text-[13px]">
-          <span className="text-muted">Bidang / pekerjaan</span>
-          <select className={`${kelasInput} mt-1`} value={karierAktif} onChange={(e) => setKarier(e.target.value)}>
-            {pilihanKarier.map((c) => (
-              <option key={c.slug} value={c.slug}>{c.title}</option>
-            ))}
-          </select>
-        </label>
-        <label className="block text-[13px]">
-          <span className="text-muted">Nama posisi (opsional)</span>
-          <input className={`${kelasInput} mt-1`} value={peran} maxLength={160} onChange={(e) => setPeran(e.target.value)} placeholder={judulKarier || 'Misalnya: Staf Administrasi'} />
-        </label>
+        <h2 id="judul-atur" className="font-display text-[19px] font-bold">Pengaturan sesi</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-[13px]">
-            <span className="text-muted">Tingkat pengalaman</span>
-            <select className={`${kelasInput} mt-1`} value={pengalaman} onChange={(e) => setPengalaman(e.target.value as TingkatPengalaman)}>
-              {PENGALAMAN.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+            <span className="text-muted">Jumlah pertanyaan (1–30)</span>
+            <select className={`${kelasInput} mt-1`} value={jumlah} onChange={(e) => ubah(setJumlah)(Number(e.target.value))}>
+              {Array.from({ length: 30 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n} pertanyaan</option>)}
             </select>
           </label>
-          <label className="block text-[13px]">
-            <span className="text-muted">Bahasa</span>
-            <select className={`${kelasInput} mt-1`} value="id-ID" disabled>
-              <option value="id-ID">Bahasa Indonesia</option>
-            </select>
-            <span className="mt-1 block text-[12px] text-muted">Bahasa Inggris belum tersedia.</span>
-          </label>
+          <fieldset>
+            <legend className="text-[13px] text-muted">Cara menjawab</legend>
+            <div className="mt-1 flex gap-2">
+              <button type="button" aria-pressed={modeAktif === 'text'} onClick={() => ubah(setMode)('text')} className={`pill min-h-[44px] flex-1 px-4 ${modeAktif === 'text' ? '!bg-primary !text-background' : ''}`}>Ketik</button>
+              <button type="button" aria-pressed={modeAktif === 'voice'} disabled={!suaraDidukung} onClick={() => ubah(setMode)('voice')} className={`pill min-h-[44px] flex-1 px-4 disabled:opacity-50 ${modeAktif === 'voice' ? '!bg-primary !text-background' : ''}`}>Suara</button>
+            </div>
+          </fieldset>
         </div>
         <fieldset>
-          <legend className="text-[13px] text-muted">Jumlah pertanyaan</legend>
-          <div className="mt-1 flex gap-2">
-            {([3, 5] as const).map((n) => (
-              <button key={n} type="button" aria-pressed={jumlah === n} onClick={() => setJumlah(n)} className={`pill min-h-[40px] px-4 ${jumlah === n ? '!bg-primary !text-background' : ''}`}>
-                {n} pertanyaan
-              </button>
+          <legend className="text-[13px] text-muted">Sumber pertanyaan</legend>
+          <div className="mt-1 grid gap-2 sm:grid-cols-3">
+            {SUMBER.map((x) => (
+              <label key={x.id} data-dipilih={sumberSoal === x.id} className="opsi flex cursor-pointer items-start gap-2 px-3 py-2.5">
+                <input type="radio" name="sumber" className="mt-1 accent-[var(--color-primary)]" checked={sumberSoal === x.id} onChange={() => ubah(setSumberSoal)(x.id)} />
+                <span>
+                  <span className="block text-[14px] font-semibold">{x.label}</span>
+                  <span className="block text-[12px] text-muted">{x.ket}</span>
+                </span>
+              </label>
             ))}
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend className="text-[13px] text-muted">Cara menjawab</legend>
-          <div className="mt-1 flex gap-2">
-            <button type="button" aria-pressed={modeAktif === 'text'} onClick={() => setMode('text')} className={`pill min-h-[40px] px-4 ${modeAktif === 'text' ? '!bg-primary !text-background' : ''}`}>Ketik</button>
-            <button type="button" aria-pressed={modeAktif === 'voice'} disabled={!suaraDidukung} onClick={() => setMode('voice')} className={`pill min-h-[40px] px-4 disabled:opacity-50 ${modeAktif === 'voice' ? '!bg-primary !text-background' : ''}`}>Suara</button>
           </div>
         </fieldset>
       </section>
@@ -242,29 +223,46 @@ export default function Latihan() {
         <PratinjauKamera />
       </section>
 
-      {error && <PesanError>{error}</PesanError>}
-      <Tombol besar penuh varian="accent" disabled={sibuk || !karierAktif} onClick={() => void mulai()}>
-        {sibuk ? 'Menyiapkan sesi…' : `Mulai simulasi ${jumlah} pertanyaan`}
-      </Tombol>
+      {/* Target */}
+      <section className="kartu space-y-4 p-5" aria-labelledby="judul-target">
+        <h2 id="judul-target" className="font-display text-[19px] font-bold">Posisi yang dilatih</h2>
+        <div className="flex gap-1 rounded-xl bg-secondary p-1" role="tablist">
+          <button type="button" role="tab" aria-selected={sumber === 'pilih'} disabled={!targets.length} onClick={() => ubah(setSumberTarget)('pilih')} className={`min-h-[40px] flex-1 rounded-lg text-[14px] font-semibold disabled:opacity-50 ${sumber === 'pilih' ? 'bg-surface shadow-sm' : 'text-muted'}`}>
+            Target tersimpan ({targets.length})
+          </button>
+          <button type="button" role="tab" aria-selected={sumber === 'baru'} onClick={() => ubah(setSumberTarget)('baru')} className={`min-h-[40px] flex-1 rounded-lg text-[14px] font-semibold ${sumber === 'baru' ? 'bg-surface shadow-sm' : 'text-muted'}`}>
+            Isi langsung
+          </button>
+        </div>
 
-      <section aria-labelledby="judul-riwayat">
-        <h2 id="judul-riwayat" className="mb-2 font-display text-[19px] font-bold">Riwayat sesi</h2>
-        {selesai.length === 0 ? (
-          <Kosong>Belum ada sesi yang selesai.</Kosong>
+        {error && <PesanError>{error}</PesanError>}
+
+        {sumber === 'pilih' ? (
+          <>
+            <label className="block text-[13px]">
+              <span className="text-muted">Target</span>
+              <select className={`${kelasInput} mt-1`} value={targetAktif} onChange={(e) => ubah(setTargetId)(e.target.value)}>
+                {targets.map((x) => <option key={x.id} value={x.id}>{x.target_role}{x.company_name ? ` · ${x.company_name}` : ''}{x.is_default ? ' (utama)' : ''}</option>)}
+              </select>
+            </label>
+            {t && (
+              <p className="text-[13px] text-muted">
+                {JENIS_INTERVIEW[t.interview_type]?.nama ?? t.interview_type} · {TINGKAT_PENGALAMAN[t.experience_level] ?? t.experience_level}
+                {t.job_description ? ' · deskripsi pekerjaan terlampir' : ''} · <Link to="/target" className="underline">kelola target</Link>
+              </p>
+            )}
+            <Tombol besar penuh varian="accent" disabled={sibuk || !targetAktif} onClick={() => void mulai({ interview_target_id: targetAktif })}>
+              {sibuk ? 'Menyiapkan sesi…' : `Mulai simulasi ${jumlah} pertanyaan`}
+            </Tombol>
+          </>
         ) : (
-          <ul className="kartu divide-y divide-garis">
-            {selesai.map((s) => (
-              <li key={s.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                <span className="text-[14px]">
-                  <span className="font-semibold">{s.target_role}</span>
-                  <span className="block text-[12px] text-muted">{s.total_questions} pertanyaan · {tanggalID(s.completed_at ?? s.created_at)}</span>
-                </span>
-                <Link to={`/laporan/${s.id}`} className="text-[13px] font-semibold text-accent-dark hover:underline">Lihat rapor</Link>
-              </li>
-            ))}
-          </ul>
+          <FormTarget denganDefault={false} sibuk={sibuk} labelKirim={sibuk ? 'Menyiapkan sesi…' : `Mulai simulasi ${jumlah} pertanyaan`} onKirim={(v) => void mulai(v)} />
         )}
       </section>
+
+      <p className="text-center text-[14px]">
+        <Link to="/laporan" className="font-semibold text-accent-dark hover:underline">Lihat riwayat laporan →</Link>
+      </p>
     </div>
   )
 }

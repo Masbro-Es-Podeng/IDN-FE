@@ -6,14 +6,14 @@ import { BarProgres, Tombol } from '../../components/ui'
 import { KotakError, Memuat, PesanError, kelasInput, useMuat } from '../../components/data/Muat'
 import { api, ApiError, buatIdempotencyKey, pesanError } from '../../lib/api'
 import { bicara, dukungan, hentikanBicara, mulaiRekam, PESAN_ERROR_MIC, type Perekam } from '../../lib/suara'
-import type { AttemptWawancara, DetailSesi, Evaluasi, GiliranWawancara, Pengaturan } from '../../lib/tipeApi'
+import type { AttemptWawancara, DetailSesi, Evaluasi, GiliranWawancara, HasilSubmit, Pengaturan, StatusEvaluasiAttempt } from '../../lib/tipeApi'
 
 /**
  * State machine suara (FE_INTEGRATION_CONTRACT §3):
  * HR_SPEAKING (TTS on, mic off) → WAITING_FOR_USER → RECORDING → TRANSCRIPT_REVIEW → EVALUATING → FEEDBACK.
  * Error/pause/selesai selalu mematikan mic.
  */
-type Fase = 'HR_SPEAKING' | 'WAITING_FOR_USER' | 'RECORDING' | 'TRANSCRIPT_REVIEW' | 'EVALUATING' | 'FEEDBACK' | 'EVAL_GAGAL' | 'PAUSED'
+type Fase = 'HR_SPEAKING' | 'WAITING_FOR_USER' | 'RECORDING' | 'TRANSCRIPT_REVIEW' | 'EVALUATING' | 'FEEDBACK' | 'EVAL_GAGAL' | 'PAUSED' | 'TANPA_SOAL'
 
 const LABEL_FASE: Record<Fase, string> = {
   HR_SPEAKING: 'Rina sedang bertanya',
@@ -24,6 +24,7 @@ const LABEL_FASE: Record<Fase, string> = {
   FEEDBACK: 'Umpan balik',
   EVAL_GAGAL: 'Evaluasi gagal',
   PAUSED: 'Sesi dijeda',
+  TANPA_SOAL: 'Menyiapkan pertanyaan',
 }
 
 function giliranAktif(turns: GiliranWawancara[]) {
@@ -51,7 +52,9 @@ export default function SesiLatihan() {
   const [evaluasi, setEvaluasi] = useState<Evaluasi | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [paksaTeks, setPaksaTeks] = useState(false)
-  const [selesaiSaatDibuka, setSelesaiSaatDibuka] = useState(false)
+  const [selesaiSaatDibuka, setSelesaiSaatDibuka] = useState<'completed' | 'cancelled' | 'failed' | null>(null)
+  const [konfirm, setKonfirm] = useState<'complete' | 'cancel' | null>(null)
+  const [sibuk, setSibuk] = useState(false)
   const perekam = useRef<Perekam | null>(null)
   const kunciSubmit = useRef<Record<string, string>>({})
 
@@ -104,6 +107,12 @@ export default function SesiLatihan() {
         setTeks(a.transcript_text)
         return setFase('EVAL_GAGAL')
       }
+      if (a && a.status === 'evaluating') {
+        setAttempt(a)
+        setTeks(a.transcript_text)
+        setFase('EVALUATING')
+        return void cekEvaluasi(a.id)
+      }
       setAttempt(null)
       setTeks('')
       setTeksStt(null)
@@ -111,15 +120,51 @@ export default function SesiLatihan() {
       if (ucapkan && d.session.modality === 'voice') void tanya(t)
       else setFase('WAITING_FOR_USER')
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [tanya],
   )
+
+  /** GET /attempts/:id/evaluation — cek hasil evaluasi attempt yang sedang/pernah dinilai. */
+  async function cekEvaluasi(attemptId: string) {
+    try {
+      const r = await api.get<StatusEvaluasiAttempt>(`/api/v1/interview/attempts/${attemptId}/evaluation`)
+      if (r.latest_evaluation && r.attempt_status === 'evaluated') {
+        setEvaluasi(r.latest_evaluation)
+        setFase('FEEDBACK')
+      } else if (r.attempt_status === 'evaluation_failed') {
+        setFase('EVAL_GAGAL')
+      } else {
+        setFase('EVAL_GAGAL')
+        setError('Evaluasi masih diproses. Coba cek lagi sebentar lagi.')
+      }
+    } catch (e) {
+      setError(pesanError(e))
+      setFase('EVAL_GAGAL')
+    }
+  }
 
   const muat = useCallback(async () => {
     setErrorMuat(null)
     try {
-      const d = await api.get<DetailSesi>(`/api/v1/interview/sessions/${id}`)
+      let d = await api.get<DetailSesi>(`/api/v1/interview/sessions/${id}`)
+      const st = d.session.status
+      if (st === 'completed' || st === 'cancelled' || st === 'failed') {
+        setSesi(d)
+        return setSelesaiSaatDibuka(st)
+      }
+      // created → in_progress. Bila belum ada pertanyaan (question_source deferred/kurang), minta ke AI/ML.
+      if (st === 'created' || d.turns.length === 0) {
+        try {
+          const s = await api.post<DetailSesi>(`/api/v1/interview/sessions/${id}/start`, { request_ai_questions: d.turns.length === 0 })
+          d = { ...d, session: s.session, turns: s.turns.length ? s.turns : d.turns }
+        } catch (e) {
+          setSesi(d)
+          setError(pesanError(e))
+          return setFase('TANPA_SOAL')
+        }
+      }
       setSesi(d)
-      if (d.session.status === 'completed') return setSelesaiSaatDibuka(true)
+      if (d.turns.length === 0) return setFase('TANPA_SOAL')
       const aktif = giliranAktif(d.turns)
       const i = aktif ? d.turns.indexOf(aktif) : d.turns.length - 1
       if (d.session.status === 'paused') {
@@ -201,7 +246,7 @@ export default function SesiLatihan() {
       }
       const kunciKey = `${a.id}:${a.transcript_version}`
       kunciSubmit.current[kunciKey] ??= buatIdempotencyKey('submit')
-      const r = await api.post<{ evaluation: Evaluasi }>(`/api/v1/interview/attempts/${a.id}/submit`, {}, { idempotencyKey: kunciSubmit.current[kunciKey] })
+      const r = await api.post<HasilSubmit>(`/api/v1/interview/attempts/${a.id}/submit`, {}, { idempotencyKey: kunciSubmit.current[kunciKey] })
       setEvaluasi(r.evaluation)
       setFase('FEEDBACK')
       void segarkan()
@@ -216,11 +261,14 @@ export default function SesiLatihan() {
     setError(null)
     setFase('EVALUATING')
     try {
-      const r = await api.post<{ evaluation: Evaluasi }>(`/api/v1/interview/attempts/${attempt.id}/retry`)
+      const kunciRetry = `retry:${attempt.id}:${attempt.transcript_version}`
+      kunciSubmit.current[kunciRetry] ??= buatIdempotencyKey('retry')
+      const r = await api.post<HasilSubmit>(`/api/v1/interview/attempts/${attempt.id}/retry`, {}, { idempotencyKey: kunciSubmit.current[kunciRetry] })
       setEvaluasi(r.evaluation)
       setFase('FEEDBACK')
       void segarkan()
     } catch (e) {
+      kunciSubmit.current[`retry:${attempt.id}:${attempt.transcript_version}`] = buatIdempotencyKey('retry')
       setError(pesanError(e))
       setFase('EVAL_GAGAL')
     }
@@ -246,7 +294,38 @@ export default function SesiLatihan() {
   function berikutnya() {
     if (!sesi) return
     if (indeks + 1 < sesi.turns.length) siapkanGiliran(sesi, indeks + 1, true)
-    else nav(`/laporan/${sesi.session.id}`)
+    else void akhiri('complete')
+  }
+
+  /** complete → laporan (BE membuat record laporan `pending`); cancel → kembali ke /latihan. */
+  async function akhiri(aksi: 'complete' | 'cancel') {
+    matikanMic()
+    hentikanBicara()
+    setSibuk(true)
+    setError(null)
+    try {
+      await api.post(`/api/v1/interview/sessions/${id}/${aksi}`)
+      nav(aksi === 'complete' ? `/laporan/${id}` : '/latihan', { replace: true })
+    } catch (e) {
+      setError(pesanError(e))
+      setSibuk(false)
+      setKonfirm(null)
+    }
+  }
+
+  async function mintaSoal() {
+    setSibuk(true)
+    setError(null)
+    try {
+      const s = await api.post<DetailSesi>(`/api/v1/interview/sessions/${id}/start`, { request_ai_questions: true })
+      const d = await api.get<DetailSesi>(`/api/v1/interview/sessions/${id}`)
+      setSesi(d.turns.length ? d : { ...d, turns: s.turns })
+      if ((d.turns.length || s.turns.length) > 0) siapkanGiliran(d.turns.length ? d : { ...d, turns: s.turns }, 0, true)
+    } catch (e) {
+      setError(pesanError(e))
+    } finally {
+      setSibuk(false)
+    }
   }
 
   async function jeda() {
@@ -276,12 +355,14 @@ export default function SesiLatihan() {
   if (!sesi) return <Memuat pesan="Memuat sesi latihan…" />
 
   if (selesaiSaatDibuka) {
+    const judul = { completed: 'Sesi ini sudah selesai', cancelled: 'Sesi ini dibatalkan', failed: 'Sesi ini gagal' }[selesaiSaatDibuka]
     return (
       <div className="mx-auto flex min-h-dvh max-w-[640px] flex-col items-center justify-center gap-4 px-5 text-center">
-        <Maskot ekspresi="senang" ukuran={96} />
-        <h1 className="font-display text-[24px] font-bold">Sesi ini sudah selesai</h1>
+        <Maskot ekspresi={selesaiSaatDibuka === 'completed' ? 'senang' : 'mikir'} ukuran={96} />
+        <h1 className="font-display text-[24px] font-bold">{judul}</h1>
+        {sesi.session.failure_reason && <p className="text-[14px] text-muted">{sesi.session.failure_reason}</p>}
         <div className="flex gap-2">
-          <Link to={`/laporan/${sesi.session.id}`} className="btn btn-primary px-4">Lihat rapor</Link>
+          {selesaiSaatDibuka === 'completed' && <Link to={`/laporan/${sesi.session.id}`} className="btn btn-primary px-4">Lihat laporan</Link>}
           <Link to="/latihan" className="btn btn-secondary px-4">Sesi baru</Link>
         </div>
       </div>
@@ -295,17 +376,43 @@ export default function SesiLatihan() {
     <div className="mx-auto flex min-h-dvh max-w-[760px] flex-col px-5">
       <header className="flex h-16 items-center gap-3">
         <Link to="/latihan" onClick={() => { matikanMic(); hentikanBicara() }} className="btn btn-ghost h-11 !px-3 text-[14px]">Keluar</Link>
-        <BarProgres nilai={(selesaiCount / turns.length) * 100} label={`${selesaiCount} dari ${turns.length} pertanyaan dinilai`} />
+        <BarProgres nilai={turns.length ? (selesaiCount / turns.length) * 100 : 0} label={`${selesaiCount} dari ${turns.length} pertanyaan dinilai`} />
         <span className="shrink-0 font-mono text-[13px] text-muted">{indeks + 1}/{turns.length}</span>
-        {fase !== 'PAUSED' && <Tombol varian="ghost" onClick={() => void jeda()}>Jeda</Tombol>}
+        {fase !== 'PAUSED' && fase !== 'TANPA_SOAL' && <Tombol varian="ghost" onClick={() => void jeda()}>Jeda</Tombol>}
+        <Tombol varian="ghost" onClick={() => setKonfirm(konfirm ? null : 'complete')} aria-expanded={!!konfirm}>Akhiri</Tombol>
       </header>
+
+      {konfirm && (
+        <div className="kartu mb-3 space-y-3 p-4" role="dialog" aria-label="Akhiri sesi">
+          <p className="text-[14px]">
+            <strong>Selesaikan sesi</strong> membuat laporan dari jawaban yang sudah dinilai ({turns.filter((t) => t.status === 'evaluated').length}/{turns.length}).{' '}
+            <strong>Batalkan sesi</strong> menghentikan sesi tanpa laporan.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Tombol disabled={sibuk} onClick={() => void akhiri('complete')}>Selesaikan & lihat laporan</Tombol>
+            <Tombol varian="secondary" disabled={sibuk} onClick={() => void akhiri('cancel')}>Batalkan sesi</Tombol>
+            <Tombol varian="ghost" onClick={() => setKonfirm(null)}>Kembali</Tombol>
+          </div>
+        </div>
+      )}
 
       <p className="text-[12px] text-muted" aria-live="polite">
         {sesi.session.target_role} · {LABEL_FASE[fase]}
         {fase === 'RECORDING' && ' · mic aktif'}
       </p>
 
-      {fase === 'PAUSED' ? (
+      {fase === 'TANPA_SOAL' ? (
+        <section className="my-auto py-10 text-center">
+          <Maskot ekspresi="mikir" ukuran={96} className="mx-auto" />
+          <h1 className="mt-3 font-display text-[22px] font-bold">Pertanyaan belum tersedia</h1>
+          <p className="mt-1 text-[15px] text-muted">Pertanyaan untuk sesi ini diminta dari layanan AI. Coba lagi bila belum berhasil.</p>
+          <div className="mx-auto mt-5 flex max-w-xs flex-col gap-2">
+            <Tombol besar penuh disabled={sibuk} onClick={() => void mintaSoal()}>{sibuk ? 'Meminta pertanyaan…' : 'Minta pertanyaan'}</Tombol>
+            <Link to="/latihan" className="btn btn-secondary">Kembali ke pengaturan</Link>
+          </div>
+          {error && <div className="mt-3"><PesanError>{error}</PesanError></div>}
+        </section>
+      ) : fase === 'PAUSED' ? (
         <section className="my-auto py-10 text-center">
           <Maskot ekspresi="normal" ukuran={96} className="mx-auto" />
           <h1 className="mt-3 font-display text-[22px] font-bold">Sesi dijeda</h1>
@@ -349,7 +456,7 @@ export default function SesiLatihan() {
                   )}
                   <label className="block">
                     <span className="label-kecil">{voice ? 'Atau ketik jawabanmu' : 'Ketik jawabanmu'}</span>
-                    <textarea className={`${kelasInput} mt-2 min-h-[160px] resize-y`} value={teks} maxLength={10000} onChange={(e) => setTeks(e.target.value)} placeholder="Ceritakan situasinya, tugasmu, apa yang kamu lakukan, dan hasilnya." />
+                    <textarea className={`${kelasInput} mt-2 min-h-[160px] resize-y`} value={teks} maxLength={15000} onChange={(e) => setTeks(e.target.value)} placeholder="Ceritakan situasinya, tugasmu, apa yang kamu lakukan, dan hasilnya." />
                   </label>
                   <Tombol besar penuh disabled={!teks.trim()} onClick={lanjutKeReview}>Periksa jawaban</Tombol>
                   {turn.probes.length > 0 && <p className="text-[13px] text-muted">Petunjuk: {turn.probes.join(' ')}</p>}
@@ -367,7 +474,7 @@ export default function SesiLatihan() {
                 <div className="space-y-3">
                   <label className="block">
                     <span className="label-kecil">Transkrip jawaban · {sumber === 'voice' ? 'dari suara' : 'diketik'}{teksStt !== null && teks !== teksStt ? ' · diedit' : ''}</span>
-                    <textarea className={`${kelasInput} mt-2 min-h-[180px] resize-y`} value={teks} maxLength={10000} onChange={(e) => setTeks(e.target.value)} />
+                    <textarea className={`${kelasInput} mt-2 min-h-[180px] resize-y`} value={teks} maxLength={15000} onChange={(e) => setTeks(e.target.value)} />
                   </label>
                   <p className="text-[13px] text-muted">Periksa dan perbaiki bila ada kata yang salah tangkap. Hanya teks ini yang dikirim untuk dinilai.</p>
                   <div className="flex flex-col gap-2 sm:flex-row">
@@ -380,7 +487,7 @@ export default function SesiLatihan() {
               {fase === 'EVALUATING' && (
                 <p className="flex items-center gap-3 text-[15px] text-muted" role="status">
                   <span className="h-5 w-5 animate-spin rounded-full border-2 border-garis-kuat border-t-accent" aria-hidden />
-                  Mencocokkan bukti dari jawabanmu dengan rubrik STAR…
+                  AI sedang menilai jawabanmu dan server memverifikasi kutipan bukti…
                 </p>
               )}
 
@@ -388,6 +495,7 @@ export default function SesiLatihan() {
                 <div className="space-y-3">
                   <p className="text-[15px]">Jawabanmu sudah tersimpan, tetapi evaluasi belum berhasil.</p>
                   <Tombol besar penuh onClick={() => void ulangEvaluasi()}>Coba evaluasi lagi</Tombol>
+                  {attempt && <Tombol varian="ghost" onClick={() => void cekEvaluasi(attempt.id)}>Cek status evaluasi</Tombol>}
                 </div>
               )}
 
@@ -396,7 +504,7 @@ export default function SesiLatihan() {
                   <EvaluasiKartu ev={evaluasi} />
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <Tombol varian="secondary" onClick={jawabUlang}>Coba jawab ulang</Tombol>
-                    <Tombol besar penuh varian="accent" onClick={berikutnya}>{terakhir ? 'Lihat rapor sesi' : 'Pertanyaan berikutnya'}</Tombol>
+                    <Tombol besar penuh varian="accent" onClick={berikutnya}>{terakhir ? 'Selesai & lihat laporan' : 'Pertanyaan berikutnya'}</Tombol>
                   </div>
                 </div>
               )}

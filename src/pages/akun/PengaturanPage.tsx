@@ -5,7 +5,10 @@ import { terapkanPengaturan } from '../../auth/PenerapPengaturan'
 import { Tombol } from '../../components/ui'
 import { JudulHalaman, KotakError, Memuat, PesanError, kelasInput, useMuat } from '../../components/data/Muat'
 import { api, pesanError } from '../../lib/api'
+import { TINGKAT_PENGALAMAN } from '../../lib/label'
 import type { Pengaturan, Profil } from '../../lib/tipeApi'
+
+const KATEGORI: Record<string, string> = { fresh_graduate: 'Baru lulus', job_seeker: 'Sedang mencari kerja', beginner_no_experience: 'Belum punya pengalaman kerja formal', other: 'Lainnya' }
 
 function Baris({ label, ket, children }: { label: string; ket?: string; children: React.ReactNode }) {
   return (
@@ -25,9 +28,18 @@ export default function PengaturanPage() {
   const s = useMuat(() => api.get<Pengaturan>('/api/v1/settings'))
   const [status, setStatus] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [peran, setPeran] = useState(me?.profile.target_role ?? '')
-  const [tujuan, setTujuan] = useState(me?.profile.career_goals ?? '')
-  const [konfirmUlang, setKonfirmUlang] = useState(false)
+  const p0 = me?.profile
+  const [profil, setProfil] = useState({
+    user_category: p0?.user_category ?? 'other',
+    experience_level: p0?.experience_level ?? 'none',
+    education_context: p0?.education_context ?? '',
+    major: p0?.major ?? '',
+    work_experience: p0?.work_experience ?? '',
+    organization_experience: p0?.organization_experience ?? '',
+    project_experience: p0?.project_experience ?? '',
+    skills: (p0?.highlighted_skills ?? []).join(', '),
+  })
+  const ubahProfil = (k: keyof typeof profil) => (e: { target: { value: string } }) => setProfil((x) => ({ ...x, [k]: e.target.value }))
 
   async function ubah(patch: Partial<Pengaturan>) {
     setError(null)
@@ -51,19 +63,19 @@ export default function PengaturanPage() {
   async function simpanProfil() {
     setError(null)
     try {
-      await api.patch<{ profile: Profil }>('/api/v1/profile', { target_role: peran.trim() || null, career_goals: tujuan.trim() || null })
+      const kosong = (v: string) => v.trim() || null
+      await api.patch<{ profile: Profil }>('/api/v1/profile', {
+        user_category: profil.user_category,
+        experience_level: profil.experience_level,
+        education_context: kosong(profil.education_context),
+        major: kosong(profil.major),
+        work_experience: kosong(profil.work_experience),
+        organization_experience: kosong(profil.organization_experience),
+        project_experience: kosong(profil.project_experience),
+        highlighted_skills: profil.skills.split(',').map((x) => x.trim().slice(0, 80)).filter(Boolean).slice(0, 30),
+      })
       await muatUlang()
       setStatus('Profil tersimpan')
-    } catch (e) {
-      setError(pesanError(e))
-    }
-  }
-
-  async function ulangiAsesmen() {
-    setError(null)
-    try {
-      await api.post('/api/v1/assessments/riasec/retake')
-      nav('/asesmen')
     } catch (e) {
       setError(pesanError(e))
     }
@@ -119,27 +131,49 @@ export default function PengaturanPage() {
       </section>
 
       <section className="kartu space-y-3 p-5">
-        <h2 className="font-display text-[18px] font-bold">Profil & tujuan</h2>
+        <h2 className="font-display text-[18px] font-bold">Profil persiapan interview</h2>
+        <p className="text-[13px] text-muted">Dipakai AI untuk menyesuaikan pertanyaan dengan latar belakangmu.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="block text-[13px]">
+            <span className="text-muted">Kategori</span>
+            <select className={`${kelasInput} mt-1`} value={profil.user_category} onChange={ubahProfil('user_category')}>
+              {Object.entries(KATEGORI).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+          </label>
+          <label className="block text-[13px]">
+            <span className="text-muted">Tingkat pengalaman</span>
+            <select className={`${kelasInput} mt-1`} value={profil.experience_level} onChange={ubahProfil('experience_level')}>
+              {Object.entries(TINGKAT_PENGALAMAN).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            </select>
+          </label>
+          <label className="block text-[13px]">
+            <span className="text-muted">Pendidikan</span>
+            <input className={`${kelasInput} mt-1`} maxLength={500} value={profil.education_context} onChange={ubahProfil('education_context')} />
+          </label>
+          <label className="block text-[13px]">
+            <span className="text-muted">Jurusan</span>
+            <input className={`${kelasInput} mt-1`} maxLength={150} value={profil.major} onChange={ubahProfil('major')} />
+          </label>
+        </div>
+        {(
+          [
+            ['work_experience', 'Pengalaman kerja / magang / PKL'],
+            ['organization_experience', 'Pengalaman organisasi'],
+            ['project_experience', 'Proyek'],
+          ] as const
+        ).map(([k, l]) => (
+          <label key={k} className="block text-[13px]">
+            <span className="text-muted">{l}</span>
+            <textarea className={`${kelasInput} mt-1 min-h-[80px]`} maxLength={4000} value={profil[k]} onChange={ubahProfil(k)} />
+          </label>
+        ))}
         <label className="block text-[13px]">
-          <span className="text-muted">Posisi yang diincar</span>
-          <input className={`${kelasInput} mt-1`} value={peran} maxLength={150} onChange={(e) => setPeran(e.target.value)} />
+          <span className="text-muted">Skill yang ditonjolkan (pisahkan dengan koma)</span>
+          <input className={`${kelasInput} mt-1`} value={profil.skills} onChange={ubahProfil('skills')} placeholder="Komunikasi, Excel, SQL" />
         </label>
-        <label className="block text-[13px]">
-          <span className="text-muted">Tujuan karier</span>
-          <textarea className={`${kelasInput} mt-1 min-h-[90px]`} value={tujuan} maxLength={1000} onChange={(e) => setTujuan(e.target.value)} />
-        </label>
-        <Tombol varian="secondary" onClick={() => void simpanProfil()}>Simpan profil</Tombol>
-        <div className="border-t border-garis pt-3">
-          <p className="text-[15px] font-semibold">Asesmen minat</p>
-          <p className="text-[13px] text-muted">Mengulang membuat hasil baru; hasil lama tetap tersimpan.</p>
-          {konfirmUlang ? (
-            <div className="mt-2 flex gap-2">
-              <Tombol onClick={() => void ulangiAsesmen()}>Ya, ulangi</Tombol>
-              <Tombol varian="ghost" onClick={() => setKonfirmUlang(false)}>Batal</Tombol>
-            </div>
-          ) : (
-            <Tombol className="mt-2" varian="secondary" onClick={() => setKonfirmUlang(true)}>Ulangi asesmen minat</Tombol>
-          )}
+        <div className="flex flex-wrap gap-2">
+          <Tombol varian="secondary" onClick={() => void simpanProfil()}>Simpan profil</Tombol>
+          <Link to="/target" className="btn btn-ghost px-4">Kelola target pekerjaan</Link>
         </div>
       </section>
 

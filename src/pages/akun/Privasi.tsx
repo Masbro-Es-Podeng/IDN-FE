@@ -5,7 +5,7 @@ import { Tombol } from '../../components/ui'
 import { JudulHalaman, KotakError, Kosong, Memuat, PesanError, kelasInput, useMuat } from '../../components/data/Muat'
 import { api, pesanError } from '../../lib/api'
 import { STATUS_SESI, tanggalID } from '../../lib/label'
-import type { DaftarConsent, JenisConsent, SesiWawancara } from '../../lib/tipeApi'
+import type { DaftarConsent, InfoPrivasi, JenisConsent, SesiWawancara } from '../../lib/tipeApi'
 
 const JENIS: Record<JenisConsent, { judul: string; ket: string }> = {
   microphone: { judul: 'Mikrofon', ket: 'Dipakai hanya saat kamu menekan “Mulai menjawab” di latihan suara.' },
@@ -18,6 +18,7 @@ const JENIS: Record<JenisConsent, { judul: string; ket: string }> = {
 export default function Privasi() {
   const nav = useNavigate()
   const { keluar } = useAuth()
+  const info0 = useMuat(() => api.get<InfoPrivasi>('/api/v1/privacy'))
   const consent = useMuat(() => api.get<DaftarConsent>('/api/v1/consents'))
   const sesi = useMuat(() => api.get<{ sessions: SesiWawancara[] }>('/api/v1/interview/sessions'))
   const [error, setError] = useState<string | null>(null)
@@ -64,7 +65,7 @@ export default function Privasi() {
       await api.del(`/api/v1/interview/sessions/${id}`)
       setHapusSesi(null)
       await sesi.muat()
-      setInfo('Sesi beserta transkrip dan evaluasinya sudah dihapus.')
+      setInfo('Sesi beserta transkrip, evaluasi, dan laporannya sudah dihapus.')
     } catch (e) {
       setError(pesanError(e))
     }
@@ -92,12 +93,17 @@ export default function Privasi() {
       <section className="kartu space-y-2 p-5 text-[14px]">
         <h2 className="font-display text-[18px] font-bold">Data apa yang diproses</h2>
         <ul className="list-disc space-y-1 pl-5">
-          <li>Profil, jawaban asesmen minat, target karier, progres skill & belajar disimpan per akun di server INKARIER.</li>
-          <li>Latihan wawancara: server hanya menerima <strong>teks transkrip</strong> yang sudah kamu periksa. Rekaman suara tidak disimpan.</li>
+          <li>Profil persiapan, target pekerjaan, sesi latihan, laporan, dan progres belajar disimpan per akun di server INKARIER{info0.data ? (info0.data.data_storage_policy.cross_account_access ? '.' : ' dan tidak bisa diakses akun lain.') : '.'}</li>
+          <li>
+            Latihan wawancara: server hanya menerima <strong>teks transkrip</strong> yang sudah kamu periksa.
+            {info0.data && ` Rekaman suara ${info0.data.data_storage_policy.raw_audio_stored ? 'disimpan' : 'tidak disimpan'}; video ${info0.data.data_storage_policy.raw_video_stored ? 'disimpan' : 'tidak disimpan'}.`}
+          </li>
           <li>Pengenalan suara dijalankan oleh browser (pada Chrome/Edge audio diproses layanan vendor browser). Mode ketik selalu tersedia.</li>
-          <li>Evaluasi jawaban memakai layanan AI internal untuk mengekstrak kutipan bukti; skor dihitung aturan tetap di server, bukan oleh AI.</li>
+          <li>Evaluasi, skor, dan laporan dibuat oleh layanan AI/ML. Server memverifikasi bahwa kutipan bukti benar-benar ada di transkripmu dan menyimpan hasilnya apa adanya, tanpa membuat angka sendiri.</li>
+          {info0.data?.data_storage_policy.transcripts_redacted_in_logs && <li>Isi transkrip disamarkan di log server.</li>}
           <li>Tanpa internet kamu tidak bisa mengirim jawaban untuk dinilai atau membuka materi dari situs luar.</li>
         </ul>
+        {info0.data?.backup_retention_note && <p className="text-[13px] text-muted">{info0.data.backup_retention_note}</p>}
       </section>
 
       <section className="kartu p-5" aria-labelledby="judul-izin">
@@ -170,7 +176,7 @@ export default function Privasi() {
 
       <section className="rounded-2xl border border-garis-kuat p-5">
         <h2 className="font-display text-[18px] font-bold">Hapus akun</h2>
-        <p className="mt-1 text-[14px] text-muted">Akun dan seluruh data turunannya (asesmen, latihan, progres) dihapus permanen dari database utama. Tindakan ini tidak bisa dibatalkan.</p>
+        <p className="mt-1 text-[14px] text-muted">Akun dan seluruh data turunannya (profil, target, latihan, laporan, progres) dihapus permanen dari database utama. Tindakan ini tidak bisa dibatalkan.</p>
         <label className="mt-3 block text-[13px]">
           <span className="text-muted">Ketik <strong>HAPUS</strong> untuk konfirmasi</span>
           <input className={`${kelasInput} mt-1`} value={teksHapus} onChange={(e) => setTeksHapus(e.target.value)} />

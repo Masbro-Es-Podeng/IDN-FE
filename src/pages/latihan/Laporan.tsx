@@ -1,17 +1,54 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { EvaluasiKartu } from '../../components/EvaluasiKartu'
 import { Tombol } from '../../components/ui'
-import { KotakError, Memuat, useMuat } from '../../components/data/Muat'
-import { api } from '../../lib/api'
-import { DIMENSI_STAR, STATUS_SESI, URUTAN_STAR, tanggalID } from '../../lib/label'
-import type { Rapor } from '../../lib/tipeApi'
+import { KotakError, Memuat, PesanError, useMuat } from '../../components/data/Muat'
+import { api, ApiError, pesanError } from '../../lib/api'
+import { DIMENSI_STAR, JENIS_INTERVIEW, STATUS_LAPORAN, STATUS_SESI, URUTAN_STAR, tanggalID } from '../../lib/label'
+import type { HasilEvaluasiSesi, Rapor } from '../../lib/tipeApi'
 
 export default function Laporan() {
   const { id = '' } = useParams()
-  const r = useMuat(() => api.get<Rapor>(`/api/v1/interview/sessions/${id}/report`), [id])
+  // GET /reports/:id menerima report_id atau session_id
+  const r = useMuat(
+    () =>
+      api.get<Rapor>(`/api/v1/reports/${id}`).catch((e) => {
+        // Laporan belum punya record → ambil laporan sesi langsung
+        if (e instanceof ApiError && e.status === 404) return api.get<Rapor>(`/api/v1/interview/sessions/${id}/report`)
+        throw e
+      }),
+    [id],
+  )
+  const [membuat, setMembuat] = useState(false)
+  const [errorBuat, setErrorBuat] = useState<string | null>(null)
+  const sudahMinta = useRef(false)
 
-  if (r.memuat) return <Memuat pesan="Memuat rapor…" />
-  if (r.error || !r.data) return <KotakError pesan={r.error ?? 'Rapor tidak ditemukan.'} onUlang={() => void r.muat()} />
+  /** POST /interview/sessions/:id/evaluate — minta laporan sesi ke AI/ML, lalu muat ulang. */
+  async function buatLaporan(sessionId: string) {
+    setMembuat(true)
+    setErrorBuat(null)
+    try {
+      await api.post<HasilEvaluasiSesi>(`/api/v1/interview/sessions/${sessionId}/evaluate`, {})
+      await r.muat()
+    } catch (e) {
+      setErrorBuat(pesanError(e))
+    } finally {
+      setMembuat(false)
+    }
+  }
+
+  // Sesi selesai tapi laporan AI belum dibuat → minta sekali secara otomatis.
+  const perluDibuat = !!r.data && r.data.session.status === 'completed' && (!r.data.report_id || r.data.summary.evaluation_status === 'pending') && r.data.summary.evaluated_turns > 0
+  useEffect(() => {
+    if (perluDibuat && r.data && !sudahMinta.current) {
+      sudahMinta.current = true
+      void buatLaporan(r.data.session.id)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [perluDibuat])
+
+  if (r.memuat) return <Memuat pesan="Memuat laporan…" />
+  if (r.error || !r.data) return <KotakError pesan={r.error ?? 'Laporan tidak ditemukan.'} onUlang={() => void r.muat()} />
   const { session: s, summary: sum, turns } = r.data
   const cukup = sum.overall_score !== null
   const lemah = turns.filter((t) => sum.weak_turn_ids.includes(t.turn_id))
@@ -24,17 +61,33 @@ export default function Laporan() {
   return (
     <article className="space-y-5 pb-10 print:pb-0">
       <div className="flex items-center justify-between print:hidden">
-        <Link to="/latihan" className="text-[14px] font-semibold text-muted hover:underline">← Latihan</Link>
+        <Link to="/laporan" className="text-[14px] font-semibold text-muted hover:underline">← Semua laporan</Link>
         <Tombol varian="secondary" onClick={() => window.print()}>Cetak / simpan PDF</Tombol>
       </div>
 
       <header>
-        <span className="label-kecil">Rapor latihan wawancara · {tanggalID(s.completed_at ?? s.started_at ?? s.created_at)}</span>
-        <h1 className="mt-1 font-display text-[26px] font-bold leading-tight">{s.target_role}</h1>
+        <span className="label-kecil">Laporan latihan wawancara · {tanggalID(s.completed_at ?? s.started_at)}</span>
+        <h1 className="mt-1 font-display text-[26px] font-bold leading-tight">{s.target_role}{s.company_name ? ` · ${s.company_name}` : ''}</h1>
         <p className="text-[14px] text-muted">
-          {s.total_questions} pertanyaan · {s.modality === 'voice' ? 'suara' : 'teks'} · {STATUS_SESI[s.status] ?? s.status} · {sum.sufficient_turns}/{sum.total_turns} jawaban cukup bukti
+          {JENIS_INTERVIEW[s.interview_type]?.nama ?? s.interview_type} · {s.total_questions} pertanyaan · {s.modality === 'voice' ? 'suara' : 'teks'} · {STATUS_SESI[s.status] ?? s.status} · {sum.evaluated_turns}/{sum.total_turns} dinilai · {STATUS_LAPORAN[sum.evaluation_status] ?? sum.evaluation_status}
         </p>
       </header>
+
+      {(membuat || errorBuat || (s.status === 'completed' && sum.evaluation_status !== 'completed' && sum.evaluated_turns > 0)) && (
+        <section className="kartu space-y-2 p-4 print:hidden" aria-live="polite">
+          {membuat ? (
+            <p className="flex items-center gap-3 text-[14px] text-muted">
+              <span className="h-5 w-5 animate-spin rounded-full border-2 border-garis-kuat border-t-accent" aria-hidden />
+              Meminta AI menyusun laporan sesi…
+            </p>
+          ) : (
+            <>
+              {errorBuat && <PesanError>{errorBuat}</PesanError>}
+              <Tombol varian="secondary" onClick={() => void buatLaporan(s.id)}>{errorBuat ? 'Coba buat laporan lagi' : 'Buat ulang laporan AI'}</Tombol>
+            </>
+          )}
+        </section>
+      )}
 
       <section className={`rounded-2xl p-5 ${cukup ? 'bg-secondary' : 'border border-dashed border-garis-kuat'}`}>
         {cukup ? (
@@ -47,11 +100,31 @@ export default function Laporan() {
           </>
         ) : (
           <>
-            <p className="font-display text-[20px] font-bold">Belum cukup bukti untuk skor keseluruhan</p>
-            <p className="mt-1 text-[14px] text-muted">Skor keseluruhan hanya muncul bila semua pertanyaan dijawab dengan bukti STAR yang cukup. Lihat rincian per pertanyaan di bawah.</p>
+            <p className="font-display text-[20px] font-bold">Skor keseluruhan belum tersedia dari AI</p>
+            <p className="mt-1 text-[14px] text-muted">Skor muncul bila evaluasi AI selesai dan bukti dari jawabanmu cukup. Lihat rincian per pertanyaan di bawah.</p>
           </>
         )}
+        {sum.summary_text && <p className="mt-3 text-[15px]">{sum.summary_text}</p>}
       </section>
+
+      {(sum.strengths.length > 0 || sum.weaknesses.length > 0 || sum.improvement_suggestions.length > 0) && (
+        <section className="grid gap-3 sm:grid-cols-3">
+          {(
+            [
+              ['Kekuatan', sum.strengths],
+              ['Kelemahan', sum.weaknesses],
+              ['Saran perbaikan', sum.improvement_suggestions],
+            ] as const
+          ).map(([judul, isi]) =>
+            isi.length ? (
+              <div key={judul} className="kartu p-4">
+                <h2 className="mb-1 font-display text-[16px] font-bold">{judul}</h2>
+                <ul className="list-disc space-y-1 pl-5 text-[14px]">{isi.map((t) => <li key={t}>{t}</li>)}</ul>
+              </div>
+            ) : null,
+          )}
+        </section>
+      )}
 
       <section className="kartu p-5" aria-labelledby="judul-dimensi">
         <h2 id="judul-dimensi" className="font-display text-[18px] font-bold">Enam dimensi</h2>
@@ -74,7 +147,7 @@ export default function Laporan() {
         </ul>
       </section>
 
-      {prioritas.length > 0 && (
+      {prioritas.length > 0 && sum.improvement_suggestions.length === 0 && (
         <section className="kartu p-5">
           <h2 className="font-display text-[18px] font-bold">Prioritas perbaikan</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px]">
@@ -109,7 +182,7 @@ export default function Laporan() {
       </section>
 
       <div className="flex flex-col gap-2 sm:flex-row print:hidden">
-        {s.status !== 'completed' ? (
+        {s.status === 'in_progress' || s.status === 'paused' || s.status === 'created' ? (
           <Link to={`/latihan/sesi/${s.id}`} className="btn btn-accent flex-1">Lanjutkan sesi</Link>
         ) : (
           <Link to="/latihan" className="btn btn-accent flex-1">{lemah.length ? 'Latihan ulang' : 'Latihan lagi'}</Link>
@@ -119,7 +192,7 @@ export default function Laporan() {
       </div>
 
       <p className="text-[12px] text-muted">
-        {r.data.evaluation_limits} Ini simulasi latihan, bukan penilaian resmi atau prediksi hasil rekrutmen. Rubrik {s.rubric_version} · model {s.model_manifest_version}.
+        {r.data.evaluation_limits} Ini simulasi latihan, bukan penilaian resmi atau prediksi hasil rekrutmen. {sum.evaluation_version ? `Evaluasi ${sum.evaluation_version} · ` : ''}Rubrik {s.rubric_version} · model {s.model_manifest_version}.
       </p>
     </article>
   )

@@ -4,22 +4,15 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useAuth } from '../auth/AuthProvider'
 import { Ikon } from './ui'
 
-// Navigasi global sesuai dokumen sinkronisasi (maks. 5 menu).
-// Versi lama (Belajar/Wawancara/Liga/Misi/Toko/Profil + koin, energi, panel misi/liga)
-// disimpan di riwayat git; tidak ada di BE/dokumen.
+// Navigasi global sesuai FE_SITEMAP_AND_SYNC v2: Beranda, Target, Latihan, Belajar, Progres, Pengaturan.
+// (Versi v1 dengan Eksplorasi/karier/roadmap dinonaktifkan karena route BE sudah di-unmount.)
 const NAV: { ke: string; label: string; ikon: string; cocok: string[] }[] = [
   { ke: '/beranda', label: 'Beranda', ikon: '/assets/mulai.svg', cocok: ['/beranda'] },
-  { ke: '/karier', label: 'Eksplorasi', ikon: '/assets/materi.svg', cocok: ['/karier', '/roadmap', '/belajar', '/hasil'] },
+  { ke: '/target', label: 'Target', ikon: '/assets/bendera.svg', cocok: ['/target'] },
   { ke: '/latihan', label: 'Latihan', ikon: '/assets/kamera.svg', cocok: ['/latihan', '/laporan'] },
+  { ke: '/belajar', label: 'Belajar', ikon: '/assets/materi.svg', cocok: ['/belajar'] },
   { ke: '/progres', label: 'Progres', ikon: '/assets/rapor.svg', cocok: ['/progres'] },
   { ke: '/pengaturan', label: 'Pengaturan', ikon: '/assets/pengaturan.svg', cocok: ['/pengaturan', '/privasi'] },
-]
-
-const SUB_EKSPLORASI = [
-  { ke: '/karier', label: 'Karier' },
-  { ke: '/roadmap', label: 'Skill & roadmap' },
-  { ke: '/belajar', label: 'Learning Hub' },
-  { ke: '/hasil', label: 'Hasil minat' },
 ]
 
 function useOnline() {
@@ -71,7 +64,6 @@ function aktif(pathname: string, cocok: string[]) {
 export function AppShell() {
   const lokasi = useLocation()
   const { me } = useAuth()
-  const diEksplorasi = aktif(lokasi.pathname, NAV[1].cocok)
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-[1240px]">
@@ -111,15 +103,6 @@ export function AppShell() {
               <TombolKeluar />
             </div>
           </div>
-          {diEksplorasi && (
-            <nav className="mx-auto flex max-w-[760px] gap-1 overflow-x-auto px-4 pb-2 no-scrollbar" aria-label="Eksplorasi">
-              {SUB_EKSPLORASI.map((s) => (
-                <NavLink key={s.ke} to={s.ke} className={({ isActive }) => `pill min-h-[34px] shrink-0 px-3 text-[13px] ${isActive ? '!bg-primary !text-background' : ''}`}>
-                  {s.label}
-                </NavLink>
-              ))}
-            </nav>
-          )}
         </header>
         <AnimatePresence mode="wait">
           <motion.div
@@ -145,7 +128,7 @@ export function AppShell() {
                 key={n.ke}
                 to={n.ke}
                 aria-current={on ? 'page' : undefined}
-                className={`relative flex min-h-[60px] flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition-colors ${on ? 'text-teks' : 'text-muted'}`}
+                className={`relative flex min-h-[60px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition-colors ${on ? 'text-teks' : 'text-muted'}`}
               >
                 {on && <span className="absolute top-0 h-[3px] w-8 rounded-b bg-accent" />}
                 <Ikon src={n.ikon} ukuran={28} className={on ? '' : 'opacity-70'} />

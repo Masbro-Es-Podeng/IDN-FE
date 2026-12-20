@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthProvider'
-import { HanyaTamu, WajibAlurSelesai, WajibMasuk, WajibTahap } from './auth/guards'
+import { HanyaTamu, WajibAlurSelesai, WajibMasuk } from './auth/guards'
 import { PenerapPengaturan } from './auth/PenerapPengaturan'
 import { AppShell } from './components/AppShell'
 import Sambut from './pages/Sambut'
@@ -11,17 +11,23 @@ import PanduanStarPage from './pages/landing/PanduanStarPage'
 import TentangPage from './pages/landing/TentangPage'
 import { FormAuth } from './pages/auth/FormAuth'
 import OnboardingAkun from './pages/OnboardingAkun'
-import Asesmen from './pages/Asesmen'
-import HasilRiasec from './pages/HasilRiasec'
-import Persiapan from './pages/Persiapan'
 import Beranda from './pages/Beranda'
-import Karier from './pages/karier/Karier'
-import DetailKarier from './pages/karier/DetailKarier'
-import RoadmapPage from './pages/karier/Roadmap'
-import Belajar from './pages/karier/Belajar'
+import Target from './pages/target/Target'
+import Belajar from './pages/belajar/Belajar'
+import Unit from './pages/belajar/Unit'
 import Latihan from './pages/latihan/Latihan'
 import SesiLatihan from './pages/latihan/SesiLatihan'
+import DaftarLaporan from './pages/latihan/DaftarLaporan'
 import Laporan from './pages/latihan/Laporan'
+// BE v2 (restrukturisasi): route RIASEC, personalization, careers, skill-profile, roadmap sudah di-unmount (404).
+// Halaman terkait dinonaktifkan sesuai FE_SITEMAP_AND_SYNC v2 (file tetap disimpan):
+// import Asesmen from './pages/Asesmen'                 // /asesmen
+// import HasilRiasec from './pages/HasilRiasec'         // /hasil
+// import Persiapan from './pages/Persiapan'             // /persiapan
+// import Karier from './pages/karier/Karier'            // /karier
+// import DetailKarier from './pages/karier/DetailKarier' // /karier/:slug
+// import RoadmapPage from './pages/karier/Roadmap'      // /roadmap
+// import BelajarLama from './pages/karier/Belajar'      // diganti pages/belajar (unit & lesson)
 import ProgresPage from './pages/akun/Progres'
 import PengaturanPage from './pages/akun/PengaturanPage'
 import Privasi from './pages/akun/Privasi'
@@ -37,7 +43,7 @@ import Privasi from './pages/akun/Privasi'
 // import Misi from './pages/Misi'
 // import Toko from './pages/Toko'
 
-/** Wajib login + alur onboarding → RIASEC → persiapan sudah selesai. */
+/** Wajib login + onboarding selesai (routing.next_step === 'dashboard'). */
 function Aplikasi({ children }: { children: ReactNode }) {
   return (
     <WajibMasuk>
@@ -64,21 +70,20 @@ export default function App() {
             <Route path="/login" element={<HanyaTamu><FormAuth mode="masuk" /></HanyaTamu>} />
             <Route path="/mulai" element={<Navigate to="/register" replace />} />
 
-            {/* Aktivasi akun: urutan dari GET /api/v1/me → routing.next_step */}
+            {/* Aktivasi akun: GET /api/v1/me → routing.next_step (onboarding | dashboard) */}
             <Route path="/onboarding" element={<WajibMasuk><OnboardingAkun /></WajibMasuk>} />
-            <Route path="/asesmen" element={<WajibMasuk><WajibTahap tahap="onboarding"><Asesmen /></WajibTahap></WajibMasuk>} />
-            <Route path="/hasil" element={<WajibMasuk><WajibTahap tahap="riasec"><HasilRiasec /></WajibTahap></WajibMasuk>} />
-            <Route path="/persiapan" element={<WajibMasuk><WajibTahap tahap="riasec"><Persiapan /></WajibTahap></WajibMasuk>} />
+            {/* <Route path="/asesmen" … /> <Route path="/hasil" … /> <Route path="/persiapan" … /> — dihapus di BE v2 */}
 
             {/* Aplikasi utama */}
             <Route element={<Aplikasi><AppShell /></Aplikasi>}>
               <Route path="/beranda" element={<Beranda />} />
-              <Route path="/karier" element={<Karier />} />
-              <Route path="/karier/:slug" element={<DetailKarier />} />
-              <Route path="/roadmap" element={<RoadmapPage />} />
+              <Route path="/target" element={<Target />} />
               <Route path="/belajar" element={<Belajar />} />
+              <Route path="/belajar/:unitSlug" element={<Unit />} />
               <Route path="/latihan" element={<Latihan />} />
+              <Route path="/laporan" element={<DaftarLaporan />} />
               <Route path="/laporan/:id" element={<Laporan />} />
+              {/* <Route path="/karier" … /> <Route path="/karier/:slug" … /> <Route path="/roadmap" … /> — dihapus di BE v2 */}
               <Route path="/progres" element={<ProgresPage />} />
               <Route path="/pengaturan" element={<PengaturanPage />} />
               <Route path="/privasi" element={<Privasi />} />
@@ -89,6 +94,9 @@ export default function App() {
             {/* Alamat lama → padanan baru */}
             <Route path="/wawancara" element={<Navigate to="/latihan" replace />} />
             <Route path="/profil" element={<Navigate to="/pengaturan" replace />} />
+            {['/asesmen', '/hasil', '/persiapan', '/karier', '/karier/:slug', '/roadmap'].map((p) => (
+              <Route key={p} path={p} element={<Navigate to="/beranda" replace />} />
+            ))}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>

@@ -25,16 +25,16 @@ const PENGALAMAN: { id: TingkatPengalaman; label: string; ket: string }[] = [
   { id: 'advanced', label: 'Berpengalaman', ket: 'Lebih dari 3 tahun pengalaman' },
 ]
 
-const BIDANG = ['Teknologi informasi', 'Desain & kreatif', 'Konten & pemasaran', 'Perbankan & keuangan', 'Administrasi & perkantoran', 'Pendidikan', 'Kesehatan', 'Penjualan & layanan pelanggan']
+const SKILL_UMUM = ['Komunikasi', 'Kerja sama tim', 'Microsoft Office', 'Desain grafis', 'Pemrograman', 'Analisis data', 'Media sosial', 'Pelayanan pelanggan', 'Bahasa Inggris']
 
-const LANGKAH = ['kategori', 'pengalaman', 'latar', 'tujuan', 'privasi'] as const
+const LANGKAH = ['kategori', 'pengalaman', 'latar', 'cerita', 'privasi'] as const
 type Langkah = (typeof LANGKAH)[number]
 
 const KALIMAT: Record<Langkah, [string, Ekspresi]> = {
   kategori: ['Halo! Supaya latihannya relevan, ceritakan sedikit tentang dirimu. Saat ini kamu…', 'lambai'],
   pengalaman: ['Seberapa banyak pengalaman kerja yang sudah kamu punya?', 'mikir'],
-  latar: ['Pendidikan dan bidang apa yang menarik buatmu? Bagian ini boleh dilewati.', 'normal'],
-  tujuan: ['Apa tujuan kariermu dalam waktu dekat?', 'mikir'],
+  latar: ['Pendidikan dan skill apa yang ingin kamu tonjolkan saat wawancara? Boleh dilewati.', 'normal'],
+  cerita: ['Ceritakan pengalaman yang bisa jadi bahan jawaban wawancara. Semua opsional.', 'mikir'],
   privasi: ['Terakhir, pilih data apa yang boleh kami pakai. Semuanya opsional.', 'senang'],
 }
 
@@ -87,10 +87,12 @@ export default function OnboardingAkun() {
   const [kategori, setKategori] = useState<KategoriPengguna | null>((p?.user_category as KategoriPengguna) ?? null)
   const [pengalaman, setPengalaman] = useState<TingkatPengalaman | null>((p?.experience_level as TingkatPengalaman) ?? null)
   const [pendidikan, setPendidikan] = useState(p?.education_context ?? '')
-  const [bidang, setBidang] = useState<string[]>(p?.field_of_interest ?? [])
+  const [jurusan, setJurusan] = useState(p?.major ?? '')
+  const [bidang, setBidang] = useState<string[]>(p?.highlighted_skills ?? [])
   const [bidangLain, setBidangLain] = useState('')
-  const [targetRole, setTargetRole] = useState(p?.target_role ?? '')
-  const [tujuan, setTujuan] = useState(p?.career_goals ?? '')
+  const [kerja, setKerja] = useState(p?.work_experience ?? '')
+  const [organisasi, setOrganisasi] = useState(p?.organization_experience ?? '')
+  const [proyek, setProyek] = useState(p?.project_experience ?? '')
   const [analytics, setAnalytics] = useState(false)
   const [research, setResearch] = useState(false)
 
@@ -114,7 +116,7 @@ export default function OnboardingAkun() {
     kategori: !!kategori,
     pengalaman: !!pengalaman,
     latar: true,
-    tujuan: tujuan.trim().length >= 3,
+    cerita: true,
     privasi: true,
   }[kunci]
 
@@ -125,9 +127,9 @@ export default function OnboardingAkun() {
       case 'pengalaman':
         return { experience_level: pengalaman }
       case 'latar':
-        return { education_context: pendidikan.trim() || null, field_of_interest: bidang, target_role: targetRole.trim() || null }
-      case 'tujuan':
-        return { career_goals: tujuan.trim() }
+        return { education_context: pendidikan.trim() || null, major: jurusan.trim() || null, highlighted_skills: bidang }
+      case 'cerita':
+        return { work_experience: kerja.trim() || null, organization_experience: organisasi.trim() || null, project_experience: proyek.trim() || null }
       case 'privasi':
         return {}
     }
@@ -161,7 +163,7 @@ export default function OnboardingAkun() {
     } catch (e) {
       if (e instanceof ApiError && e.code === 'ONBOARDING_INCOMPLETE') {
         const kurang = ((e.details as { missing_fields?: string[] })?.missing_fields ?? [])[0]
-        const ke = { user_category: 0, experience_level: 1, career_goals: 3 }[kurang ?? ''] ?? 0
+        const ke = { user_category: 0, experience_level: 1 }[kurang ?? ''] ?? 0
         setLangkah(ke)
         setError('Masih ada jawaban wajib yang belum diisi.')
       } else {
@@ -173,7 +175,7 @@ export default function OnboardingAkun() {
   }
 
   function toggleBidang(b: string) {
-    setBidang((s) => (s.includes(b) ? s.filter((x) => x !== b) : s.length >= 20 ? s : [...s, b]))
+    setBidang((s) => (s.includes(b) ? s.filter((x) => x !== b) : s.length >= 30 ? s : [...s, b]))
   }
 
   function tambahBidangLain() {
@@ -216,12 +218,16 @@ export default function OnboardingAkun() {
               <div className="space-y-6">
                 <label className="block">
                   <span className="label-kecil">Pendidikan terakhir / saat ini</span>
-                  <input className={`${kelasInput} mt-2`} value={pendidikan} maxLength={500} onChange={(e) => setPendidikan(e.target.value)} placeholder="Misalnya: SMK Rekayasa Perangkat Lunak" />
+                  <input className={`${kelasInput} mt-2`} value={pendidikan} maxLength={500} onChange={(e) => setPendidikan(e.target.value)} placeholder="Misalnya: S1, semester akhir" />
+                </label>
+                <label className="block">
+                  <span className="label-kecil">Jurusan</span>
+                  <input className={`${kelasInput} mt-2`} value={jurusan} maxLength={150} onChange={(e) => setJurusan(e.target.value)} placeholder="Misalnya: Rekayasa Perangkat Lunak" />
                 </label>
                 <fieldset>
-                  <legend className="label-kecil mb-2">Bidang yang menarik (boleh lebih dari satu)</legend>
+                  <legend className="label-kecil mb-2">Skill yang ingin ditonjolkan (boleh lebih dari satu)</legend>
                   <div className="flex flex-wrap gap-2">
-                    {[...BIDANG, ...bidang.filter((b) => !BIDANG.includes(b))].map((b) => (
+                    {[...SKILL_UMUM, ...bidang.filter((b) => !SKILL_UMUM.includes(b))].map((b) => (
                       <button key={b} type="button" aria-pressed={bidang.includes(b)} onClick={() => toggleBidang(b)} className={`pill min-h-[40px] px-3.5 text-[14px] ${bidang.includes(b) ? '!bg-primary !text-background' : ''}`}>
                         {b}
                       </button>
@@ -234,33 +240,33 @@ export default function OnboardingAkun() {
                       maxLength={80}
                       onChange={(e) => setBidangLain(e.target.value)}
                       onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), tambahBidangLain())}
-                      placeholder="Bidang lain…"
-                      aria-label="Tambah bidang lain"
+                      placeholder="Skill lain…"
+                      aria-label="Tambah skill lain"
                     />
                     <Tombol type="button" varian="secondary" onClick={tambahBidangLain} disabled={!bidangLain.trim()}>
                       Tambah
                     </Tombol>
                   </div>
                 </fieldset>
-                <label className="block">
-                  <span className="label-kecil">Posisi yang diincar (opsional)</span>
-                  <input className={`${kelasInput} mt-2`} value={targetRole} maxLength={150} onChange={(e) => setTargetRole(e.target.value)} placeholder="Misalnya: Backend Developer" />
-                </label>
               </div>
             )}
 
-            {kunci === 'tujuan' && (
-              <label className="block">
-                <span className="label-kecil">Tujuan karier</span>
-                <textarea
-                  className={`${kelasInput} mt-2 min-h-[140px] resize-y`}
-                  value={tujuan}
-                  maxLength={1000}
-                  onChange={(e) => setTujuan(e.target.value)}
-                  placeholder="Misalnya: Ingin siap menghadapi wawancara kerja pertama sebagai staf administrasi."
-                />
-                <span className="mt-1 block text-right text-[12px] tabular-nums text-muted">{tujuan.length}/1000</span>
-              </label>
+            {kunci === 'cerita' && (
+              <div className="space-y-5">
+                {(
+                  [
+                    ['Pengalaman kerja / magang / PKL', kerja, setKerja, 'Misalnya: PKL 3 bulan di bagian IT, membantu input data inventaris.'],
+                    ['Pengalaman organisasi', organisasi, setOrganisasi, 'Misalnya: Bendahara OSIS, mengelola kas acara pentas seni.'],
+                    ['Proyek', proyek, setProyek, 'Misalnya: Tugas akhir membuat aplikasi absensi berbasis web.'],
+                  ] as const
+                ).map(([label, nilai, ubah, contoh]) => (
+                  <label key={label} className="block">
+                    <span className="label-kecil">{label}</span>
+                    <textarea className={`${kelasInput} mt-2 min-h-[96px] resize-y`} value={nilai} maxLength={4000} onChange={(e) => ubah(e.target.value)} placeholder={contoh} />
+                  </label>
+                ))}
+                <p className="text-[13px] text-muted">Konteks ini dikirim ke AI saat menyusun pertanyaan agar lebih relevan denganmu.</p>
+              </div>
             )}
 
             {kunci === 'privasi' && (
@@ -287,7 +293,7 @@ export default function OnboardingAkun() {
           {menyimpan ? 'Menyimpan…' : tersimpan ? 'Jawaban tersimpan di akunmu' : ''}
         </p>
         <Tombol besar penuh varian={kunci === 'privasi' ? 'accent' : 'primary'} disabled={!bisaLanjut || menyimpan} onClick={() => void lanjut()}>
-          {kunci === 'privasi' ? 'Simpan & lanjut ke asesmen minat' : kunci === 'latar' && !pendidikan && !bidang.length && !targetRole ? 'Lewati' : 'Lanjut'}
+          {kunci === 'privasi' ? 'Simpan & mulai' : (kunci === 'latar' && !pendidikan && !jurusan && !bidang.length) || (kunci === 'cerita' && !kerja && !organisasi && !proyek) ? 'Lewati' : 'Lanjut'}
         </Tombol>
       </div>
     </div>

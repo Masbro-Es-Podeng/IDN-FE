@@ -70,7 +70,7 @@ export default function HasilRiasecPage() {
   const urut = [...URUTAN_DIMENSI].sort((a, b) => skor[b].normalized - skor[a].normalized)
   const seri = hasil.tie_indicators
   const atas = seri?.top_dimensions?.length ? seri.top_dimensions : urut.slice(0, 2)
-  const perluPersiapan = me?.routing.next_step === 'preparation'
+  const perluPersiapan = (me?.routing.next_step as string) === 'preparation' // legacy
 
   return (
     <div className="mx-auto max-w-[760px] px-5 py-8">

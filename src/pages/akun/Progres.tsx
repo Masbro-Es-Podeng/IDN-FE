@@ -64,8 +64,8 @@ export default function ProgresPage() {
         {[
           ['Sesi selesai', `${d.interview_stats.completed_sessions}/${d.interview_stats.total_sessions}`],
           ['Rata-rata skor', d.interview_stats.average_score === null ? '–' : String(Math.round(d.interview_stats.average_score))],
-          ['Skill dikuasai', `${d.skill_stats.done}/${d.skill_stats.tracked}`],
-          ['Materi selesai', String(d.learning_stats.completed)],
+          ['Laporan', String(d.interview_stats.total_reports)],
+          ['Lesson selesai', `${d.learning_stats.lessons_completed}/${d.learning_stats.available_lessons}`],
         ].map(([k, v]) => (
           <div key={k} className="kartu p-3 text-center">
             <p className="text-[12px] text-muted">{k}</p>
@@ -73,10 +73,10 @@ export default function ProgresPage() {
           </div>
         ))}
       </section>
-      {d.interview_stats.average_score === null && <p className="-mt-3 text-[12px] text-muted">Rata-rata skor muncul setelah ada sesi dengan bukti yang cukup.</p>}
+      {d.interview_stats.average_score === null && <p className="-mt-3 text-[12px] text-muted">Rata-rata skor muncul setelah ada laporan yang dinilai AI.</p>}
 
       <section className="kartu p-5">
-        <h2 className="mb-2 font-display text-[18px] font-bold">Tren skor sesi</h2>
+        <h2 className="mb-2 font-display text-[18px] font-bold">Tren skor dari evaluasi AI</h2>
         <GrafikTren data={tren} />
       </section>
 
@@ -106,12 +106,12 @@ export default function ProgresPage() {
             {riwayat.map((h) => (
               <li key={h.session_id} className="flex items-center justify-between gap-3 px-4 py-3">
                 <span className="text-[14px]">
-                  <span className="font-semibold">{h.target_role}</span>
+                  <span className="font-semibold">{h.target_role}{h.company_name ? ` · ${h.company_name}` : ""}</span>
                   <span className="block text-[12px] text-muted">
                     {tanggalID(h.created_at)} · {h.total_questions} pertanyaan · {STATUS_SESI[h.status] ?? h.status} · {h.overall_score === null ? 'belum ada skor' : `skor ${Math.round(h.overall_score)}`}
                   </span>
                 </span>
-                <Link to={`/laporan/${h.session_id}`} className="shrink-0 text-[13px] font-semibold text-accent-dark hover:underline">Rapor</Link>
+                <Link to={`/laporan/${h.session_id}`} className="shrink-0 text-[13px] font-semibold text-accent-dark hover:underline">Laporan</Link>
               </li>
             ))}
           </ul>

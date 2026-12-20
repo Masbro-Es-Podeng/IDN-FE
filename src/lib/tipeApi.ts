@@ -1,11 +1,11 @@
 // Tipe response BE (Incarrier-Be-IDNFEST). Sumber: src/modules/identity/service.ts & services/routing-state.ts
 
-export type LangkahRouting = 'onboarding' | 'riasec' | 'preparation' | 'dashboard'
+export type LangkahRouting = 'onboarding' | 'dashboard'
 
 export type Routing = {
   onboarding_done: boolean
-  riasec_done: boolean
-  preparation_done: boolean
+  has_interview_target: boolean
+  has_interview_session: boolean
   next_step: LangkahRouting
 }
 
@@ -14,6 +14,11 @@ export type Profil = {
   user_category: string | null
   experience_level: string | null
   education_context: string | null
+  major: string | null
+  work_experience: string | null
+  organization_experience: string | null
+  project_experience: string | null
+  highlighted_skills: string[]
   field_of_interest: string[]
   target_role: string | null
   career_goals: string | null
@@ -57,6 +62,11 @@ export type DaftarConsent = {
   revocable_types: JenisConsent[]
 }
 
+// =====================================================================
+// LEGACY: route BE berikut sudah di-unmount (404) sejak restrukturisasi v2:
+// /assessments/riasec/*, /personalization/*, /careers*, /skill-profile, /roadmap*.
+// Tipe dipertahankan hanya agar halaman lama (dinonaktifkan) tetap bisa di-compile.
+// =====================================================================
 // ---------- RIASEC (modules/riasec) ----------
 export type DimensiRiasec = 'R' | 'I' | 'A' | 'S' | 'E' | 'C'
 
@@ -194,22 +204,6 @@ export type RunPersiapan = {
   retried?: boolean
 }
 
-export type Dashboard = {
-  routing: Routing
-  profile_summary: { user_category: string | null; experience_level: string | null; target_role: string | null; preferred_locale: string }
-  riasec_summary: { attempt_id: string; instrument_version: string; top_code: string | null; submitted_at: string | null; exploratory: true } | null
-  target_careers: { career_id: string; slug: string; title: string; field: string; is_primary: boolean }[]
-  recommendations: { id: string; career_slug: string; career_title: string; field: string; rank: number; relevance_score: number; reason_codes: string[]; unknowns: string[] }[]
-  skill_summary: { total_tracked: number; todo: number; learning: number; done: number }
-  interview_summary: {
-    total_sessions: number
-    completed_sessions: number
-    recent_sessions: { id: string; career_slug: string | null; target_role: string | null; modality: string; total_questions: number; status: string; created_at: string; completed_at: string | null }[]
-  }
-  private_activity: { active_days_count: number; current_streak_days: number }
-  is_empty_state: boolean
-}
-
 // ---------- Career detail / compare ----------
 export type SkillKarier = {
   id: string; slug: string; name: string; category: string; description: string | null
@@ -251,10 +245,27 @@ export type Roadmap = {
 export type MateriBelajar = {
   id: string; title: string; provider: string; url: string; external_domain: string; requires_internet: boolean
   format: string; level: string; locale: string; duration_minutes: number | null; description: string | null
-  license_note: string | null; terms_url: string | null; is_free: boolean; skill_id: string | null; career_id: string | null
+  license_note: string | null; terms_url: string | null; is_free: boolean; skill_id?: string | null; career_id?: string | null
   last_checked_at: string; source: string; source_version: string | null
   user_state: { is_bookmarked: boolean; is_completed: boolean; progress_percent: number; completed_at: string | null }
 }
+
+// =====================================================================
+// AKTIF (BE v2: AI-Powered Interview Preparation)
+// =====================================================================
+
+// ---------- Interview targets (modules/interview-targets) ----------
+export type JenisInterview = 'general' | 'hr' | 'behavioral' | 'technical' | 'case_study' | 'mixed'
+export type TargetWawancara = {
+  id: string; user_id: string; target_role: string; company_name: string | null; job_description: string | null
+  experience_level: TingkatPengalaman; interview_language: string; interview_type: JenisInterview
+  additional_context: string | null; is_default: boolean; created_at: string; updated_at: string
+}
+export type InputTarget = {
+  target_role: string; company_name?: string | null; job_description?: string | null; experience_level: TingkatPengalaman
+  interview_language: string; interview_type: JenisInterview; additional_context?: string | null; is_default?: boolean
+}
+export type RingkasTarget = Pick<TargetWawancara, 'id' | 'target_role' | 'company_name' | 'experience_level' | 'interview_language' | 'interview_type' | 'is_default'>
 
 // ---------- Interview ----------
 export type DimensiStar = 'SITUATION' | 'TASK' | 'ACTION' | 'RESULT' | 'RELEVANCE' | 'COMMUNICATION_CLARITY'
@@ -262,50 +273,106 @@ export type StatusBukti = 'EVIDENCE_FOUND' | 'NOT_MENTIONED' | 'AMBIGUOUS' | 'NO
 export type HasilDimensi = { level: number | null; weight: number; max_score: number; evidence_count: number; evidence_status: StatusBukti }
 export type KutipanBukti = { quote: string; dimension: DimensiStar; rationale: string | null; confidence: number | null; start_offset: number; end_offset: number }
 export type Evaluasi = {
-  id: string; attempt_id: string; turn_id: string; evaluation_number: number
-  status: 'SUFFICIENT' | 'INSUFFICIENT_EVIDENCE'; overall_score: number | null
+  id: string; attempt_id?: string; turn_id?: string; evaluation_number: number
+  status: 'SUFFICIENT' | 'INSUFFICIENT_EVIDENCE' | string; overall_score: number | null
   dimension_results: Partial<Record<DimensiStar, HasilDimensi>>; evidence_quotes: KutipanBukti[]; rejected_evidence_count?: number
-  missing_aspects: string[]; improvement_tips: string[]; improved_example: string | null
-  feedback?: { summary: string | null; evaluation_limits: string | null }
-  sufficiency_reasons: string[]; evaluator_source: string; rubric_version: string; model_manifest_version: string; prompt_version?: string; created_at: string
+  missing_aspects: string[]; strengths?: string[]; weaknesses?: string[]; improvement_tips: string[]; improved_example: string | null
+  feedback?: { summary: string | null; evaluation_limits: string | null } | null
+  star_analysis?: Record<string, unknown> | null
+  sufficiency_reasons: string[]; evaluator_source: string; extraction_status?: string; evaluation_version?: string
+  rubric_version: string; model_manifest_version: string; prompt_version?: string | null; created_at: string
 }
+export type StatusAttempt = 'draft' | 'evaluating' | 'evaluated' | 'evaluation_failed'
 export type AttemptWawancara = {
-  id: string; attempt_number: number; status: 'draft' | 'evaluating' | 'evaluated' | 'evaluation_failed'
+  id: string; turn_id?: string; session_id?: string; attempt_number: number; status: StatusAttempt
   transcript_text: string; transcript_version: number; transcript_source: 'voice' | 'text'; transcript_edited: boolean
-  stt_confidence: number | null; submitted_at?: string | null; evaluated_at?: string | null; evaluations?: Evaluasi[]
+  stt_confidence: number | null; last_error_code?: string | null; submitted_at?: string | null; evaluated_at?: string | null; evaluations?: Evaluasi[]
 }
 export type GiliranWawancara = {
-  id: string; turn_order: number; question_id: string; question_version: string; question_text: string; probes: string[]
-  competency_tags: string[]; question_type: string; level: string; status: 'pending' | 'evaluating' | 'evaluated'; attempts?: AttemptWawancara[]
+  id: string; turn_order: number; speaker?: string; is_follow_up?: boolean; parent_turn_id?: string | null
+  question_id: string | null; question_version: string | null; question_text: string; probes: string[]
+  competency_tags: string[]; question_type: string; level: string; integration_metadata?: Record<string, unknown>
+  error_code?: string | null; status: 'pending' | 'evaluating' | 'evaluated' | string; attempts?: AttemptWawancara[]
 }
+export type StatusSesi = 'created' | 'in_progress' | 'paused' | 'completed' | 'cancelled' | 'failed'
 export type SesiWawancara = {
-  id: string; career_slug: string | null; target_role: string; experience_level: string; locale: string; modality: 'voice' | 'text'
-  total_questions: number; rubric_version: string; model_manifest_version: string; status: 'created' | 'in_progress' | 'paused' | 'completed'
-  started_at?: string | null; paused_at?: string | null; completed_at?: string | null; created_at: string
+  id: string; interview_target_id: string | null; target_role: string; company_name: string | null; job_description: string | null
+  experience_level: string; locale: string; interview_language: string; interview_type: JenisInterview; additional_context: string | null
+  modality: 'voice' | 'text'; total_questions: number; rubric_version: string; model_manifest_version: string; status: StatusSesi
+  started_at: string | null; paused_at: string | null; completed_at: string | null; cancelled_at: string | null
+  failed_at: string | null; failure_reason: string | null; created_at: string; updated_at: string
 }
-export type DetailSesi = { session: SesiWawancara; turns: GiliranWawancara[]; voice_contract: { auto_open_mic: boolean; store_raw_audio: boolean; text_fallback_supported?: boolean } }
+export type DetailSesi = { session: SesiWawancara; turns: GiliranWawancara[]; voice_contract?: { auto_open_mic: boolean; store_raw_audio: boolean; text_fallback_supported?: boolean } }
+export type SesiBaru = DetailSesi & { question_generation_status: 'populated' | 'deferred' | string }
+export type SesiAktif = { session: SesiWawancara | null; turns: GiliranWawancara[] }
+export type HasilSubmit = { evaluation: Evaluasi; idempotent_replay?: boolean }
+export type StatusEvaluasiAttempt = { attempt_id: string; attempt_status: StatusAttempt; last_error_code: string | null; evaluation_count: number; latest_evaluation: Evaluasi | null; evaluations: Evaluasi[] }
 
+// ---------- Reports ----------
+export type StatusLaporan = 'pending' | 'processing' | 'completed' | 'failed' | string
 export type RingkasAttemptRapor = {
   attempt_id: string; attempt_number: number; status: string; transcript_source: string; transcript_edited: boolean; transcript_version: number
   submitted_at: string | null; evaluation_count: number; latest_evaluation: Evaluasi | null
 }
 export type Rapor = {
-  session: SesiWawancara
-  summary: { status: 'SUFFICIENT' | 'INSUFFICIENT_EVIDENCE' | string; overall_score: number | null; sufficient_turns: number; total_turns: number; dimension_scores: Partial<Record<DimensiStar, number | null>>; weak_turn_ids: string[] }
-  turns: { turn_id: string; turn_order: number; question_version: string; question_text: string; question_type: string; status: string; retry_count: number; latest_attempt: RingkasAttemptRapor | null; attempt_history: RingkasAttemptRapor[] }[]
+  report_id: string | null
+  session: Pick<SesiWawancara, 'id' | 'interview_target_id' | 'target_role' | 'company_name' | 'interview_type' | 'experience_level' | 'locale' | 'modality' | 'total_questions' | 'status' | 'rubric_version' | 'model_manifest_version' | 'started_at' | 'completed_at'>
+  summary: {
+    evaluation_status: StatusLaporan; status: 'SUFFICIENT' | 'INSUFFICIENT_EVIDENCE' | string; overall_score: number | null
+    sufficient_turns: number; evaluated_turns: number; total_turns: number
+    dimension_scores: Partial<Record<DimensiStar, number | null>>
+    strengths: string[]; weaknesses: string[]; improvement_suggestions: string[]; summary_text: string | null
+    star_analysis: Record<string, unknown> | null; evaluation_version: string | null; weak_turn_ids: string[]
+  }
+  turns: { turn_id: string; turn_order: number; speaker?: string; is_follow_up?: boolean; question_version: string | null; question_text: string; question_type: string; status: string; retry_count: number; latest_attempt: RingkasAttemptRapor | null; attempt_history: RingkasAttemptRapor[] }[]
   evaluation_limits: string
 }
-
-// ---------- Progress, settings ----------
-export type Progres = {
-  interview_stats: { total_sessions: number; completed_sessions: number; total_evaluations: number; average_score: number | null }
-  score_trend: { session_id?: string; date?: string; created_at?: string; overall_score: number | null }[]
-  interview_history: { session_id: string; career_slug: string | null; target_role: string; modality: string; total_questions: number; status: string; overall_score: number | null; rubric_version: string; created_at: string; completed_at: string | null }[]
-  private_streak: { current_streak_days: number; active_days_total: number; recent_activity_days: { date: string; activity_count: number }[] }
-  skill_stats: { tracked: number; todo: number; learning: number; done: number }
-  learning_stats: { bookmarked: number; completed: number }
+export type RingkasLaporan = {
+  report_id: string | null; session_id: string; target_role: string; company_name: string | null; interview_type: JenisInterview; modality: string
+  session_status: StatusSesi; evaluation_status: StatusLaporan; overall_score: number | null; evaluation_version: string | null
+  generated_at: string | null; created_at: string; completed_at: string | null
 }
+export type HasilEvaluasiSesi = { report_id: string; session_id: string; status: StatusLaporan; overall_score: number | null; generated_at: string | null }
+
+// ---------- Learning (units, lessons, resources) ----------
+export type ProgresPengguna = { is_completed: boolean; progress_percent: number; completed_at: string | null }
+export type UnitBelajar = {
+  id: string; slug: string; title: string; description: string | null; category: string; level: string; locale: string
+  order_index: number; estimated_minutes: number | null; total_lessons?: number; completed_lessons?: number; progress_percent?: number
+}
+export type RingkasLesson = { id: string; unit_id: string; slug: string; title: string; summary: string | null; order_index: number; estimated_minutes: number | null; user_progress: ProgresPengguna }
+export type DetailUnit = { unit: UnitBelajar; lessons: RingkasLesson[]; total_lessons: number }
+export type DetailLesson = { lesson: Omit<RingkasLesson, 'user_progress'> & { content_markdown: string }; user_progress: ProgresPengguna }
+export type ProgresBelajar = { lessons: { total_available: number; completed: number; in_progress: number }; resources: { total_available: number; bookmarked: number; completed: number } }
+
+// ---------- Dashboard & progress (modules/progress) ----------
+export type RiwayatSesi = {
+  session_id: string; interview_target_id: string | null; target_role: string; company_name: string | null; interview_type: JenisInterview
+  modality: string; total_questions: number; status: StatusSesi; overall_score: number | null; rubric_version: string; created_at: string; completed_at: string | null
+}
+export type StreakPribadi = { current_streak_days: number; active_days_total: number; recent_activity_days: { date: string; activity_count: number }[] }
+export type Dashboard = {
+  routing: Routing
+  profile_summary: { user_category: string | null; experience_level: string | null; target_role: string | null; preferred_locale: string }
+  interview_targets: RingkasTarget[]
+  interview_stats: { total_sessions: number; completed_sessions: number; in_progress_sessions: number; total_evaluations: number; total_reports: number; average_score: number | null }
+  score_trend: { session_id: string; date: string; overall_score: number | null; target_role: string }[]
+  interview_history: RiwayatSesi[]
+  recent_sessions: RiwayatSesi[]
+  learning_stats: { available_units: number; available_lessons: number; lessons_completed: number; lessons_in_progress: number; resources_bookmarked: number; resources_completed: number }
+  private_streak: StreakPribadi
+  is_empty_state: boolean
+}
+export type Progres = Dashboard
+
+// ---------- Settings & privacy ----------
 export type Pengaturan = {
   locale: string; subtitle_enabled: boolean; voice_rate: number; voice_volume: number; input_method: 'voice' | 'text'
   font_size: 'small' | 'medium' | 'large' | 'xlarge'; contrast_mode: 'normal' | 'high'; reduced_motion: boolean; updated_at: string | null
+}
+export type InfoPrivasi = {
+  product: string
+  data_storage_policy: { raw_audio_stored: boolean; raw_video_stored: boolean; transcripts_redacted_in_logs: boolean; cross_account_access: boolean }
+  controls: Record<string, string>
+  backup_retention_note: string
 }

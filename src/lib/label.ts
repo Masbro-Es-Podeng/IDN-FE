@@ -86,7 +86,18 @@ export const STATUS_SKILL: Record<StatusSkill, string> = { unknown: 'Belum diisi
 export const JENIS_BUKTI: Record<JenisBukti, string> = { project: 'Proyek', pkl: 'PKL / magang', organization: 'Organisasi', task: 'Tugas sekolah/kuliah', portfolio: 'Portofolio', other: 'Lainnya' }
 export const FORMAT_MATERI: Record<string, string> = { article: 'Artikel', video: 'Video', course: 'Kursus', documentation: 'Dokumentasi', tutorial: 'Tutorial', book: 'Buku', other: 'Lainnya' }
 export const LEVEL_MATERI: Record<string, string> = { beginner: 'Pemula', intermediate: 'Menengah', advanced: 'Lanjut', all: 'Semua level' }
-export const STATUS_SESI: Record<string, string> = { created: 'Belum dimulai', in_progress: 'Berlangsung', paused: 'Dijeda', completed: 'Selesai' }
+export const STATUS_SESI: Record<string, string> = { created: 'Belum dimulai', in_progress: 'Berlangsung', paused: 'Dijeda', completed: 'Selesai', cancelled: 'Dibatalkan', failed: 'Gagal' }
+export const JENIS_INTERVIEW: Record<string, { nama: string; ket: string }> = {
+  general: { nama: 'Umum', ket: 'Campuran pertanyaan dasar wawancara kerja' },
+  hr: { nama: 'HRD', ket: 'Motivasi, kepribadian, ekspektasi' },
+  behavioral: { nama: 'Perilaku (STAR)', ket: 'Cerita pengalaman nyata: situasi, tugas, aksi, hasil' },
+  technical: { nama: 'Teknis', ket: 'Pengetahuan dan cara kerja sesuai posisi' },
+  case_study: { nama: 'Studi kasus', ket: 'Memecahkan masalah dari skenario' },
+  mixed: { nama: 'Campuran', ket: 'Gabungan beberapa jenis di atas' },
+}
+export const TINGKAT_PENGALAMAN: Record<string, string> = { none: 'Belum ada pengalaman', beginner: 'Pemula', intermediate: 'Menengah', advanced: 'Berpengalaman' }
+export const BAHASA_INTERVIEW: Record<string, string> = { 'id-ID': 'Bahasa Indonesia', 'en-US': 'English' }
+export const STATUS_LAPORAN: Record<string, string> = { pending: 'Belum dievaluasi', processing: 'Sebagian dievaluasi', completed: 'Selesai dievaluasi', failed: 'Evaluasi gagal' }
 
 export function tanggalID(iso: string | null | undefined) {
   return iso ? new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'
