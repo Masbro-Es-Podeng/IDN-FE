@@ -279,8 +279,8 @@ export type Evaluasi = {
   missing_aspects: string[]; strengths?: string[]; weaknesses?: string[]; improvement_tips: string[]; improved_example: string | null
   feedback?: { summary: string | null; evaluation_limits: string | null } | null
   star_analysis?: Record<string, unknown> | null
-  sufficiency_reasons: string[]; evaluator_source: string; extraction_status?: string; evaluation_version?: string
-  rubric_version: string; model_manifest_version: string; prompt_version?: string | null; created_at: string
+  sufficiency_reasons: string[]; evaluator_source: string; extraction_status?: string; evaluation_version?: string | null
+  rubric_version: string | null; model_manifest_version: string | null; prompt_version?: string | null; created_at: string
 }
 export type StatusAttempt = 'draft' | 'evaluating' | 'evaluated' | 'evaluation_failed'
 export type AttemptWawancara = {
@@ -298,12 +298,12 @@ export type StatusSesi = 'created' | 'in_progress' | 'paused' | 'completed' | 'c
 export type SesiWawancara = {
   id: string; interview_target_id: string | null; target_role: string; company_name: string | null; job_description: string | null
   experience_level: string; locale: string; interview_language: string; interview_type: JenisInterview; additional_context: string | null
-  modality: 'voice' | 'text'; total_questions: number; rubric_version: string; model_manifest_version: string; status: StatusSesi
+  modality: 'voice' | 'text'; total_questions: number; rubric_version: string | null; model_manifest_version: string | null; status: StatusSesi
   started_at: string | null; paused_at: string | null; completed_at: string | null; cancelled_at: string | null
   failed_at: string | null; failure_reason: string | null; created_at: string; updated_at: string
 }
-export type DetailSesi = { session: SesiWawancara; turns: GiliranWawancara[]; voice_contract?: { auto_open_mic: boolean; store_raw_audio: boolean; text_fallback_supported?: boolean } }
-export type SesiBaru = DetailSesi & { question_generation_status: 'populated' | 'deferred' | string }
+export type DetailSesi = { session: SesiWawancara; turns: GiliranWawancara[]; question_generation_status?: 'populated' | 'pending' | 'pending_ai' | string; voice_contract?: { auto_open_mic: boolean; store_raw_audio: boolean; text_fallback_supported?: boolean } }
+export type SesiBaru = DetailSesi & { question_generation_status: 'populated' | 'pending' | 'pending_ai' | string }
 export type SesiAktif = { session: SesiWawancara | null; turns: GiliranWawancara[] }
 export type HasilSubmit = { evaluation: Evaluasi; idempotent_replay?: boolean }
 export type StatusEvaluasiAttempt = { attempt_id: string; attempt_status: StatusAttempt; last_error_code: string | null; evaluation_count: number; latest_evaluation: Evaluasi | null; evaluations: Evaluasi[] }
@@ -332,7 +332,7 @@ export type RingkasLaporan = {
   session_status: StatusSesi; evaluation_status: StatusLaporan; overall_score: number | null; evaluation_version: string | null
   generated_at: string | null; created_at: string; completed_at: string | null
 }
-export type HasilEvaluasiSesi = { report_id: string; session_id: string; status: StatusLaporan; overall_score: number | null; generated_at: string | null }
+export type HasilEvaluasiSesi = { report_id: string | null; session_id: string; status: StatusLaporan; overall_score: number | null; generated_at: string | null }
 
 // ---------- Learning (units, lessons, resources) ----------
 export type ProgresPengguna = { is_completed: boolean; progress_percent: number; completed_at: string | null }
@@ -348,7 +348,7 @@ export type ProgresBelajar = { lessons: { total_available: number; completed: nu
 // ---------- Dashboard & progress (modules/progress) ----------
 export type RiwayatSesi = {
   session_id: string; interview_target_id: string | null; target_role: string; company_name: string | null; interview_type: JenisInterview
-  modality: string; total_questions: number; status: StatusSesi; overall_score: number | null; rubric_version: string; created_at: string; completed_at: string | null
+  modality: string; total_questions: number; status: StatusSesi; overall_score: number | null; rubric_version: string | null; created_at: string; completed_at: string | null
 }
 export type StreakPribadi = { current_streak_days: number; active_days_total: number; recent_activity_days: { date: string; activity_count: number }[] }
 export type Dashboard = {

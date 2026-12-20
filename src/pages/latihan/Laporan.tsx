@@ -192,7 +192,7 @@ export default function Laporan() {
       </div>
 
       <p className="text-[12px] text-muted">
-        {r.data.evaluation_limits} Ini simulasi latihan, bukan penilaian resmi atau prediksi hasil rekrutmen. {sum.evaluation_version ? `Evaluasi ${sum.evaluation_version} · ` : ''}Rubrik {s.rubric_version} · model {s.model_manifest_version}.
+        {r.data.evaluation_limits} Ini simulasi latihan, bukan penilaian resmi atau prediksi hasil rekrutmen. {sum.evaluation_version ? `Evaluasi ${sum.evaluation_version} · ` : ''}Rubrik {s.rubric_version ?? 'belum ditetapkan'} · model {s.model_manifest_version ?? 'belum ditetapkan'}.
       </p>
     </article>
   )

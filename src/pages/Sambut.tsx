@@ -4,7 +4,7 @@ import { LandingLayout } from '../components/landing/LandingLayout'
 import { TrackCarousel } from '../components/landing/TrackCarousel'
 import { HowItWorksStage } from '../components/landing/HowItWorksStage'
 import { RadarExplorer } from '../components/landing/RadarExplorer'
-import { useGame } from '../store/useGame'
+import { useAuth } from '../auth/AuthProvider'
 import { sfx } from '../lib/efek'
 
 const TRACK_HERO = [
@@ -41,7 +41,8 @@ const MEKANIK_LATIHAN = [
 
 export default function Sambut() {
   const nav = useNavigate()
-  const sudah = useGame((s) => s.sudahOnboarding)
+  const { status } = useAuth()
+  const sudah = status === 'masuk'
   const [modeRapor, setModeRapor] = useState<'lengkap' | 'kurang'>('lengkap')
 
   return (

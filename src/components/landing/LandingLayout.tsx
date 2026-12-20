@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { useGame } from '../../store/useGame'
+import { useAuth } from '../../auth/AuthProvider'
 import { sfx } from '../../lib/efek'
 
 const NAV_ITEMS = [
@@ -16,7 +16,8 @@ export function LandingLayout({ children }: { children: ReactNode }) {
   const [menuBuka, setMenuBuka] = useState(false)
   const nav = useNavigate()
   const { pathname } = useLocation()
-  const sudah = useGame((s) => s.sudahOnboarding)
+  const { status } = useAuth()
+  const sudah = status === 'masuk'
 
   const handleNav = (to: string) => {
     sfx.klik()

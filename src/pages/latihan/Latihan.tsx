@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { FormTarget } from '../../components/FormTarget'
 import { Tombol } from '../../components/ui'
 import { JudulHalaman, PesanError, kelasInput, useMuat } from '../../components/data/Muat'
-import { api, ApiError, buatIdempotencyKey, pesanError } from '../../lib/api'
+import { api, ApiError, buatIdempotencyKey, pesanError, requestRaw } from '../../lib/api'
 import { JENIS_INTERVIEW, STATUS_SESI, TINGKAT_PENGALAMAN, tanggalID } from '../../lib/label'
 import { dukungan } from '../../lib/suara'
 import type { InputTarget, Pengaturan, SesiAktif, SesiBaru, TargetWawancara } from '../../lib/tipeApi'
@@ -111,8 +111,15 @@ export default function Latihan() {
   const [mic, setMic] = useState<{ ok: boolean; pesan?: string } | null>(null)
   const [sibuk, setSibuk] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [aiBelumSiap, setAiBelumSiap] = useState(false)
   // Satu Idempotency-Key per isian form: klik ganda / retry jaringan tidak membuat sesi ganda.
   const kunci = useRef<string | null>(null)
+
+  useEffect(() => {
+    requestRaw<{ checks?: { ai_service?: string } }>('GET', '/health/ready')
+      .then((res) => setAiBelumSiap(res?.checks?.ai_service === 'not_configured'))
+      .catch(() => {})
+  }, [])
 
   const targets = daftarTarget.data?.targets ?? []
   const targetAktif = targetId || targets.find((t) => t.is_default)?.id || targets[0]?.id || ''
@@ -160,6 +167,15 @@ export default function Latihan() {
   return (
     <div className="space-y-5 pb-8">
       <JudulHalaman judul="Latihan wawancara" sub="Simulasi tanya-jawab bersama Rina, dinilai AI berdasarkan bukti dari jawabanmu." />
+
+      {aiBelumSiap && (
+        <section className="kartu border-peringatan/40 bg-accent-soft p-4 text-[14px]" role="status">
+          <p className="font-semibold">Layanan AI belum dikonfigurasi</p>
+          <p className="mt-1 text-muted">
+            Backend melaporkan layanan AI/ML belum terhubung. Pembuatan pertanyaan otomatis dan evaluasi AI belum tersedia sampai layanan AI aktif.
+          </p>
+        </section>
+      )}
 
       {sesiAktif && (
         <section className="kartu flex items-center justify-between gap-3 p-4">

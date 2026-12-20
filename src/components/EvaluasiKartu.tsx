@@ -104,7 +104,7 @@ export function EvaluasiKartu({ ev, ringkas = false }: { ev: Evaluasi; ringkas?:
       )}
 
       <p className="text-[11px] text-muted">
-        {ev.evaluation_version ? `Evaluasi ${ev.evaluation_version} · ` : ''}Rubrik {ev.rubric_version} · model {ev.model_manifest_version}
+        {ev.evaluation_version ? `Evaluasi ${ev.evaluation_version} · ` : ''}Rubrik {ev.rubric_version ?? 'belum ditetapkan'} · model {ev.model_manifest_version ?? 'belum ditetapkan'}
         {ev.feedback?.evaluation_limits ? ` · ${ev.feedback.evaluation_limits}` : ''}
       </p>
     </div>
