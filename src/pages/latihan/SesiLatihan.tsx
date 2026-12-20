@@ -6,7 +6,7 @@ import { BarProgres, Tombol } from '../../components/ui'
 import { KotakError, Memuat, PesanError, kelasInput, useMuat } from '../../components/data/Muat'
 import { api, ApiError, buatIdempotencyKey, pesanError } from '../../lib/api'
 import { bicara, dukungan, hentikanBicara, mulaiRekam, PESAN_ERROR_MIC, type Perekam } from '../../lib/suara'
-import type { AttemptWawancara, DetailSesi, Evaluasi, GiliranWawancara, HasilSubmit, Pengaturan, StatusEvaluasiAttempt } from '../../lib/tipeApi'
+import type { AttemptWawancara, DetailSesi, Evaluasi, GiliranWawancara, HasilRetry, HasilSubmit, MulaiSesi, Pengaturan, StatusEvaluasiAttempt } from '../../lib/tipeApi'
 
 /**
  * State machine suara (FE_INTEGRATION_CONTRACT §3):
@@ -156,8 +156,12 @@ export default function SesiLatihan() {
       // created → in_progress. Bila belum ada pertanyaan (question_source deferred/kurang), minta ke AI/ML.
       if (st === 'created' || d.turns.length === 0) {
         try {
-          const s = await api.post<DetailSesi>(`/api/v1/interview/sessions/${id}/start`, { request_ai_questions: d.turns.length === 0 })
-          d = { ...d, session: s.session, turns: s.turns.length ? s.turns : d.turns, question_generation_status: s.question_generation_status }
+          const s = await api.post<MulaiSesi>(`/api/v1/interview/sessions/${id}/start`, { request_ai_questions: d.turns.length === 0 })
+          d = { ...d, session: s.session, turns: s.turns.length ? s.turns : d.turns }
+          if (s.question_generation_status === 'pending_ai' && d.turns.length === 0) {
+            setSesi(d)
+            return setFase('TANPA_SOAL')
+          }
         } catch (e) {
           setSesi(d)
           setAiBelumSiap(e instanceof ApiError && e.code === 'AI_SERVICE_NOT_CONFIGURED')
@@ -265,7 +269,7 @@ export default function SesiLatihan() {
     try {
       const kunciRetry = `retry:${attempt.id}:${attempt.transcript_version}`
       kunciSubmit.current[kunciRetry] ??= buatIdempotencyKey('retry')
-      const r = await api.post<HasilSubmit>(`/api/v1/interview/attempts/${attempt.id}/retry`, {}, { idempotencyKey: kunciSubmit.current[kunciRetry] })
+      const r = await api.post<HasilRetry>(`/api/v1/interview/attempts/${attempt.id}/retry`, {}, { idempotencyKey: kunciSubmit.current[kunciRetry] })
       setEvaluasi(r.evaluation)
       setFase('FEEDBACK')
       void segarkan()
@@ -320,10 +324,11 @@ export default function SesiLatihan() {
     setError(null)
     setAiBelumSiap(false)
     try {
-      const s = await api.post<DetailSesi>(`/api/v1/interview/sessions/${id}/start`, { request_ai_questions: true })
+      const s = await api.post<MulaiSesi>(`/api/v1/interview/sessions/${id}/start`, { request_ai_questions: true })
       const d = await api.get<DetailSesi>(`/api/v1/interview/sessions/${id}`)
-      setSesi(d.turns.length ? d : { ...d, turns: s.turns, question_generation_status: s.question_generation_status })
-      if ((d.turns.length || s.turns.length) > 0) siapkanGiliran(d.turns.length ? d : { ...d, turns: s.turns }, 0, true)
+      const merged = d.turns.length ? d : { ...d, turns: s.turns }
+      setSesi(merged)
+      if (merged.turns.length > 0) siapkanGiliran(merged, 0, true)
     } catch (e) {
       setAiBelumSiap(e instanceof ApiError && e.code === 'AI_SERVICE_NOT_CONFIGURED')
       setError(pesanError(e))

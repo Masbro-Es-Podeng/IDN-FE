@@ -80,10 +80,10 @@ export function alasanKecukupan(kode: string) {
     const d = kode.replace('MISSING_CORE_DIMENSION_', '') as DimensiStar
     return `Bagian ${DIMENSI_STAR[d]?.nama ?? d} (${DIMENSI_STAR[d]?.ket.toLowerCase() ?? 'inti'}) belum terbukti dari jawabanmu.`
   }
-  if (kode === 'AI_UNAVAILABLE_AI_SERVICE_NOT_CONFIGURED') {
+  if (kode === 'AI_UNAVAILABLE_AI_SERVICE_NOT_CONFIGURED' || kode === 'FAILED_AI_SERVICE_NOT_CONFIGURED') {
     return 'Layanan AI belum dikonfigurasi pada server sehingga evaluasi belum tersedia.'
   }
-  if (kode.startsWith('AI_UNAVAILABLE_') || kode.startsWith('AI_FALLBACK_')) {
+  if (kode.startsWith('AI_UNAVAILABLE_') || kode.startsWith('AI_FALLBACK_') || kode.startsWith('FAILED_AI_SERVICE_')) {
     return 'Layanan evaluasi sedang tidak tersedia, jadi penilaian belum bisa dilakukan.'
   }
   return kode

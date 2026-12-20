@@ -6,10 +6,10 @@ import { sfx } from '../../lib/efek'
 
 const NAV_ITEMS = [
   { to: '/', label: 'Beranda', tag: '01' },
-  { to: '/fitur', label: 'Fitur & Gamifikasi', tag: '02' },
-  { to: '/jalur-karier', label: 'Jalur Karier', tag: '03' },
+  { to: '/fitur', label: 'Fitur', tag: '02' },
+  { to: '/jalur-karier', label: 'Jenis Latihan', tag: '03' },
   { to: '/panduan-star', label: 'Panduan STAR', tag: '04' },
-  { to: '/tentang', label: 'Tentang & Prinsip', tag: '05' },
+  { to: '/tentang', label: 'Tentang', tag: '05' },
 ] as const
 
 export function LandingLayout({ children }: { children: ReactNode }) {
@@ -71,10 +71,10 @@ export function LandingLayout({ children }: { children: ReactNode }) {
           <div className="relative flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => handleNav(sudah ? '/belajar' : '/mulai')}
+              onClick={() => handleNav(sudah ? '/latihan' : '/mulai')}
               className="nb-btn nb-btn-accent hidden sm:inline-flex"
             >
-              {sudah ? 'Lanjut Belajar' : 'Mulai Latihan'}
+              {sudah ? 'Mulai Latihan' : 'Mulai Latihan'}
             </button>
 
             <button
@@ -133,10 +133,10 @@ export function LandingLayout({ children }: { children: ReactNode }) {
                   <div className="mt-3 border-t border-background/20 pt-3">
                     <button
                       type="button"
-                      onClick={() => handleNav(sudah ? '/belajar' : '/mulai')}
+                      onClick={() => handleNav(sudah ? '/latihan' : '/mulai')}
                       className="nb-btn nb-btn-accent w-full"
                     >
-                      {sudah ? 'Buka Peta Belajar' : 'Mulai Latihan Gratis'}
+                      {sudah ? 'Mulai Latihan Wawancara' : 'Mulai Latihan'}
                     </button>
                   </div>
                 </motion.div>
@@ -187,22 +187,22 @@ export function LandingLayout({ children }: { children: ReactNode }) {
               <div>
                 <p className="font-mono text-[12px] font-bold uppercase tracking-wider text-muted">Siap Mencoba?</p>
                 <p className="mt-2 text-[14px] text-muted">
-                  Pilih jalur kariermu dan selesaikan 1 unit latihan dalam 5 menit.
+                  Tentukan target pekerjaanmu, mulai simulasi wawancara, dan tinjau laporan berbasis bukti.
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => handleNav(sudah ? '/belajar' : '/mulai')}
+                onClick={() => handleNav(sudah ? '/latihan' : '/mulai')}
                 className="nb-btn nb-btn-primary w-full"
               >
-                {sudah ? 'Lanjutkan Latihan' : 'Mulai Latihan Sekarang'}
+                {sudah ? 'Mulai Latihan' : 'Mulai Latihan Sekarang'}
               </button>
             </div>
           </div>
 
           <div className="mt-6 flex flex-col items-start justify-between gap-2 text-[12px] text-muted sm:flex-row sm:items-center">
-            <span>INKARIER (Jejak Karier) • Desain selaras dengan spesifikasi aksesibilitas &amp; anti-slop.</span>
-            <span className="font-mono">Data progres tersimpan lokal di browser</span>
+            <span>INKARIER • Platform latihan wawancara berbasis AI &amp; bukti transkrip.</span>
+            <span className="font-mono">Data akun &amp; progres tersimpan di server backend</span>
           </div>
         </div>
       </footer>
