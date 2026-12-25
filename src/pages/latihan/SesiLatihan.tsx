@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { EvaluasiKartu } from '../../components/EvaluasiKartu'
 import { Maskot } from '../../components/Maskot'
+import { RealtimeCuePanel } from '../../components/RealtimeCuePanel'
 import { BarProgres, Tombol } from '../../components/ui'
 import { KotakError, Memuat, PesanError, kelasInput, useMuat } from '../../components/data/Muat'
 import { api, ApiError, buatIdempotencyKey, pesanError } from '../../lib/api'
@@ -156,7 +157,7 @@ export default function SesiLatihan() {
   const sedangMemintaNextRef = useRef(false)
   const sudahInitRef = useRef<string | null>(null)
 
-  const isAdaptive = sesi ? sesi.session.interview_mode !== 'legacy_batch' || sesi.turns.length === 0 : true
+  const isAdaptive = true
   const maxQuestions = sesi?.session.total_questions ?? 0
   const turns = sesi?.turns ?? []
   const turn = turns[indeks] ?? null
@@ -600,12 +601,7 @@ export default function SesiLatihan() {
       await mintaPertanyaanBerikutnya(base, true)
       return
     }
-    // Kompatibilitas sesi lama (legacy_batch)
-    if (indeks + 1 < sesi.turns.length) {
-      siapkanGiliran(sesi, indeks + 1, true)
-    } else {
-      await akhiri('complete')
-    }
+    await akhiri('complete')
   }
 
   async function jeda() {
@@ -963,6 +959,13 @@ export default function SesiLatihan() {
                     placeholder="Jelaskan situasi, peran/tugasmu, tindakan spesifik yang kamu ambil, dan hasil yang dicapai."
                   />
                 </label>
+                <RealtimeCuePanel
+                  sessionId={sesi.session.id}
+                  turnId={turn.id}
+                  transcript={teks}
+                  active={fase === 'WAITING_FOR_USER'}
+                  modality={voice ? 'voice' : 'text'}
+                />
                 <Tombol besar penuh disabled={!teks.trim()} onClick={lanjutKeReview}>
                   Periksa jawaban
                 </Tombol>

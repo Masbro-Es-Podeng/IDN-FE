@@ -50,6 +50,10 @@ export const TINGKAT_PENGALAMAN: Record<string, string> = { none: 'Belum ada pen
 export const BAHASA_INTERVIEW: Record<string, string> = { 'id-ID': 'Bahasa Indonesia', 'en-US': 'English' }
 export const STATUS_LAPORAN: Record<string, string> = { pending: 'Belum dievaluasi', processing: 'Sebagian dievaluasi', completed: 'Selesai dievaluasi', failed: 'Evaluasi gagal' }
 
+export function tanggalLokal(iso: string | null | undefined, locale: 'id-ID' | 'en-US' = 'id-ID') {
+  return iso ? new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' }) : '-'
+}
+
 export function tanggalID(iso: string | null | undefined) {
-  return iso ? new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'
+  return tanggalLokal(iso, 'id-ID')
 }

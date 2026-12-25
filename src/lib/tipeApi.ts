@@ -1,5 +1,5 @@
 // Tipe response BE (Incarrier-Be-IDNFEST). Sumber: src/modules/identity/service.ts & services/routing-state.ts
-import type { ContinueInfo, RecentLearningActivity } from './learningApi'
+import type { LearningContinueInfo, LearningPathStats, RecentLearningActivity } from './learningApi'
 
 export type LangkahRouting = 'onboarding' | 'dashboard'
 
@@ -27,6 +27,7 @@ export type Profil = {
   location: string | null
   onboarding_step: string | null
   onboarding_completed_at: string | null
+  /** @deprecated T-16 legacy pre-ADR-015 field; preserved read-only until owner approval. */
   preparation_completed_at: string | null
   updated_at: string | null
 }
@@ -106,11 +107,11 @@ export type LevelPertanyaan = 'entry' | 'junior' | 'intermediate' | 'senior'
 export type StatusGiliran = 'pending' | 'evaluating' | 'evaluated' | 'failed'
 export type GiliranWawancara = {
   id: string; turn_order: number; speaker?: 'interviewer' | 'candidate' | 'system'; is_follow_up?: boolean; parent_turn_id?: string | null
-  question_id: string | null; question_version: string | null; question_text: string; probes: string[]
+  question_version: string | null; question_text: string; probes: string[]
   competency_tags: string[]; question_type: JenisPertanyaan | string; level: LevelPertanyaan | string; integration_metadata?: Record<string, unknown>
   error_code?: string | null; status: StatusGiliran; created_at?: string; completed_at?: string | null; attempts?: AttemptWawancara[]
 }
-export type ModeWawancara = 'adaptive' | 'legacy_batch'
+export type ModeWawancara = 'adaptive'
 export type StatusSesi = 'created' | 'in_progress' | 'paused' | 'completed' | 'cancelled' | 'failed'
 export type SesiWawancara = {
   id: string; interview_target_id: string | null; target_role: string; company_name: string | null; job_description: string | null
@@ -197,25 +198,8 @@ export type Dashboard = {
   score_trend: { session_id: string; date: string; overall_score: number | null; target_role: string }[]
   interview_history: RiwayatSesi[]
   recent_sessions: RiwayatSesi[]
-  learning_stats: {
-    total_worlds: number
-    total_lessons: number
-    total_activities: number
-    lessons_completed: number
-    lessons_in_progress: number
-    lessons_not_started: number
-    worlds_completed: number
-    progress_percent: number
-    total_runs: number
-    resources_bookmarked: number
-    resources_completed: number
-    // Alias kompatibilitas klien lama
-    available_units: number
-    available_lessons: number
-    bookmarked?: number
-    completed?: number
-  }
-  learning_continue: ContinueInfo | null
+  learning_stats: LearningPathStats
+  learning_continue: LearningContinueInfo | null
   recent_learning_activity: RecentLearningActivity[]
   private_streak: StreakPribadi
   is_empty_state: boolean
