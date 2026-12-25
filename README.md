@@ -7,13 +7,13 @@ Frontend aplikasi web **INKARIER**, platform latihan wawancara berbasis AI dan b
 - **Autentikasi (Better Auth)**: Email/password dan Google OAuth (bila kredensial Google dikonfigurasi di backend), memakai cookie sesi (`credentials: 'include'`).
 - **Onboarding Akun**: Mengumpulkan kategori pengguna, tingkat pengalaman, konteks pendidikan/pengalaman, dan preferensi privasi (`consent`).
 - **Target Wawancara Fleksibel**: Pengguna bebas memasukkan posisi, perusahaan, deskripsi pekerjaan (JD), jenis wawancara, bahasa, dan konteks tambahan.
-- **Latihan Wawancara (Batch Flow)**:
-  - Pembuatan dan mulai sesi wawancara (`auto`, `ai`, `deferred`, `question_bank`).
+- **Latihan Wawancara (AI Adaptif)**:
+  - Pertanyaan dihasilkan secara dinamis oleh layanan AI berdasarkan konteks Career Target dan riwayat percakapan (tanpa static question bank atau fallback pertanyaan contoh).
   - Mode teks dan suara (Web Speech API dengan pratinjau/sunting transkrip sebelum dikirim).
-  - Penanganan status `populated` dan `pending_ai`, error layanan AI, retry evaluasi, serta `Idempotency-Key` pada submit/create.
+  - Penanganan error layanan AI (error state & retry), retry evaluasi, serta `Idempotency-Key` pada submit/create.
   - Tanpa mock question, skor palsu, atau laporan palsu.
-- **Laporan & Progres Nyata**: Riwayat laporan sesi, evaluasi AI berbasis bukti kutipan transkrip, tren skor, dan streak pribadi yang terpisah dari progres belajar.
-- **Learning Path Universal**: 10 dunia dan 45 lesson persiapan wawancara dari BE (konten berversi, tanpa kurikulum hardcoded di FE) dengan 8 tipe aktivitas interaktif, umpan balik setelah submit, progres per akun di PostgreSQL, resume, riwayat, dan pengulangan lesson. Beranda menampilkan ringkasan progres serta aktivitas belajar terbaru tanpa duplikasi katalog.
+- **Laporan & Progres Nyata**: Riwayat laporan sesi yang benar-benar tersimpan, evaluasi AI berbasis bukti kutipan transkrip, tren skor, dan streak pribadi.
+- **Personalized Learning Path (AI)**: Modul dan latihan (`multiple_choice`, `error_spotting`, `star_scenario`) yang dihasilkan dan dinilai oleh layanan AI berdasarkan bukti evaluasi wawancara aktual pengguna (minimal 2 jawaban terevaluasi). Tidak ada kurikulum statis atau dummy progress.
 - **Pengaturan & Privasi**: Aksesibilitas, preferensi suara/subtitle, ekspor data JSON, hapus sesi, hapus akun, dan manajemen consent.
 
 ## Environment Variables
@@ -52,9 +52,9 @@ Seluruh request menggunakan `credentials: 'include'` melalui `src/lib/api.ts`:
 - **Identity & Onboarding**: `GET /api/v1/me`, `GET/PATCH /api/v1/profile`, `GET/PATCH /api/v1/onboarding`
 - **Consents**: `GET/POST /api/v1/consents`, `POST /api/v1/consents/:idOrType/revoke`
 - **Interview Targets**: `GET/POST /api/v1/interview-targets`, `GET/PATCH/DELETE /api/v1/interview-targets/:id`
-- **Interview Sessions**: `GET/POST /api/v1/interview/sessions`, `GET /api/v1/interview/sessions/active`, `GET /api/v1/interview/sessions/:id`, `POST /api/v1/interview/sessions/:id/{start,pause,resume,complete,cancel,evaluate}`, `POST /api/v1/interview/sessions/:id/turns/:turnId/attempts`, `PATCH /api/v1/interview/attempts/:attemptId/transcript`, `POST /api/v1/interview/attempts/:attemptId/{submit,retry}`, `GET /api/v1/interview/attempts/:attemptId/evaluation`
-- **Reports**: `GET /api/v1/reports`, `GET /api/v1/reports/:id`, `GET /api/v1/interview/sessions/:id/report`
-- **Learning Path**: `GET /api/v1/learning/path`, `GET /api/v1/learning/worlds/:worldKey`, `GET /api/v1/learning/lessons/:lessonKey`, `POST /api/v1/learning/lessons/:lessonKey/runs`, `GET /api/v1/learning/lessons/:lessonKey/result`, `GET /api/v1/learning/runs/:runId`, `GET /api/v1/learning/runs/:runId/result`, `POST /api/v1/learning/runs/:runId/activities/:activityKey/submit`, `POST /api/v1/learning/runs/:runId/complete`, `GET /api/v1/learning/history`, `GET /api/v1/learning/continue`, `GET /api/v1/learning/progress`. Endpoint legacy (`/learning/units`, `/learning/lessons/:id`, `/learning-resources*`) tetap dipertahankan untuk kompatibilitas.
+- **Interview Sessions**: `GET/POST /api/v1/interview/sessions`, `GET /api/v1/interview/sessions/active`, `GET /api/v1/interview/sessions/:id`, `POST /api/v1/interview/sessions/:id/{start,next-question,pause,resume,complete,cancel,evaluate}`, `POST /api/v1/interview/sessions/:id/turns/:turnId/attempts`, `PATCH /api/v1/interview/attempts/:attemptId/transcript`, `POST /api/v1/interview/attempts/:attemptId/{submit,retry}`, `GET /api/v1/interview/attempts/:attemptId/evaluation`
+- **Reports**: `GET /api/v1/reports` (hanya laporan tersimpan), `GET /api/v1/reports/:id`, `GET /api/v1/interview/sessions/:id/report`
+- **Personalized Learning Path**: `GET /api/v1/learning/path`, `POST /api/v1/learning/path/generate`, `GET /api/v1/learning/path/modules/:moduleId`, `POST /api/v1/learning/path/modules/:moduleId/attempts`, `GET /api/v1/learning/history`, `GET /api/v1/learning/progress`
 - **Progress, Settings & Privacy**: `GET /api/v1/progress`, `GET /api/v1/dashboard`, `GET/PATCH /api/v1/settings`, `GET /api/v1/privacy`, `GET /api/v1/privacy/export`, `DELETE /api/v1/interview/sessions/:id`, `DELETE /api/v1/account`
 
 ## Build & Validasi
@@ -73,14 +73,13 @@ npm run preview                         # Preview hasil build di lokal
 src/
   auth/                 AuthProvider (Better Auth), route guards, PenerapPengaturan
   components/           AppShell, EvaluasiKartu, FormTarget, Maskot, ui
-    belajar/            Komponen Learning Path (renderer 8 aktivitas, materi, kartu dunia, umpan balik)
     data/               Hook & komponen state data (Muat, Error, Kosong)
     landing/            LandingLayout, HowItWorksStage, TrackCarousel, RadarExplorer
-  data/                 landingData.ts (konten landing page)
+  data/                 landingData.ts (konten landing page publik)
   lib/                  api.ts (client + error mapping), learningApi.ts, tipeApi.ts, label.ts, rute.ts, suara.ts, efek.ts
   pages/
     auth/               FormAuth (email/password + Google OAuth)
-    belajar/            Belajar, WorldOverview, LessonPlayer, LessonResult
+    belajar/            Belajar, ModulBelajar (Personalized Learning Path AI)
     latihan/            Latihan, SesiLatihan, DaftarLaporan, Laporan
     target/             Manajemen target wawancara
     akun/               Progres, PengaturanPage, Privasi
@@ -88,5 +87,5 @@ src/
     Sambut.tsx          Landing page publik
     OnboardingAkun.tsx  Wizard onboarding akun
     Beranda.tsx         Dashboard utama pengguna
-tests/                  Vitest: API learning, renderer aktivitas, halaman learning
+tests/                  Vitest: Personalized Learning Path, empty states, dan zero static content
 ```

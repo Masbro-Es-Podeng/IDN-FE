@@ -5,7 +5,7 @@ import { Tombol } from '../components/ui'
 import { pesanError } from '../lib/api'
 import { RUTE_LANGKAH } from '../lib/rute'
 import { useAuth } from './AuthProvider'
-
+import { safeReturnPath } from './returnPath'
 
 function LayarTengah({ children }: { children: ReactNode }) {
   return <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">{children}</div>
@@ -32,28 +32,47 @@ function LayarErrorSesi() {
   )
 }
 
-/** Halaman aplikasi wajib login. Tidak ada guest mode. */
+/** AuthenticatedOnly: halaman aplikasi wajib login. Error sesi tidak dianggap guest. */
 export function WajibMasuk({ children }: { children: ReactNode }) {
   const { status } = useAuth()
   const lokasi = useLocation()
   if (status === 'memuat') return <LayarMemuat />
   if (status === 'error') return <LayarErrorSesi />
-  if (status === 'tamu') return <Navigate to="/login" replace state={{ dari: lokasi.pathname + lokasi.search }} />
+  if (status === 'tamu') {
+    const dari = safeReturnPath(lokasi.pathname + lokasi.search, '/beranda')
+    return <Navigate to="/login" replace state={{ dari }} />
+  }
   return children
 }
 
-/** Halaman utama aplikasi hanya terbuka bila onboarding selesai (routing.next_step === 'dashboard'). */
+/** OnboardingCompleteOnly: halaman inti hanya terbuka bila onboarding sudah selesai. */
 export function WajibAlurSelesai({ children }: { children: ReactNode }) {
   const { me } = useAuth()
-  const langkah = me?.routing.next_step
-  if (langkah && langkah !== 'dashboard') return <Navigate to={RUTE_LANGKAH[langkah] ?? '/onboarding'} replace />
+  if (!me || !me.routing.onboarding_done || me.routing.next_step !== 'dashboard') {
+    return <Navigate to={RUTE_LANGKAH[me?.routing.next_step ?? 'onboarding'] ?? '/onboarding'} replace />
+  }
   return children
 }
 
-/** Login/register: pengguna yang sudah masuk langsung diarahkan ke langkahnya. */
+/** OnboardingOnly: hanya untuk pengguna terautentikasi yang belum menyelesaikan onboarding. */
+export function HanyaOnboarding({ children }: { children: ReactNode }) {
+  const { status, me } = useAuth()
+  if (status === 'memuat') return <LayarMemuat />
+  if (status === 'error') return <LayarErrorSesi />
+  if (status === 'tamu') return <Navigate to="/login" replace />
+  if (me && (me.routing.onboarding_done || me.routing.next_step !== 'onboarding')) {
+    return <Navigate to={RUTE_LANGKAH[me.routing.next_step] ?? '/beranda'} replace />
+  }
+  return children
+}
+
+/** GuestOnly: hanya untuk tamu; error sesi menampilkan pemulihan, bukan form login. */
 export function HanyaTamu({ children }: { children: ReactNode }) {
   const { status, me } = useAuth()
   if (status === 'memuat') return <LayarMemuat />
-  if (status === 'masuk' && me) return <Navigate to={RUTE_LANGKAH[me.routing.next_step] ?? '/beranda'} replace />
+  if (status === 'error') return <LayarErrorSesi />
+  if (status === 'masuk' && me) {
+    return <Navigate to={RUTE_LANGKAH[me.routing.next_step] ?? '/beranda'} replace />
+  }
   return children
 }

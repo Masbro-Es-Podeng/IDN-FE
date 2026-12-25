@@ -9,7 +9,7 @@ import { sfx } from '../lib/efek'
 
 const FITUR_HERO = [
   { ikon: '/assets/kamera.svg', nama: 'Simulasi Wawancara', sub: 'Target bebas, suara atau teks' },
-  { ikon: '/assets/materi.svg', nama: 'Learning Path', sub: 'Materi universal lintas posisi' },
+  { ikon: '/assets/materi.svg', nama: 'Learning Path Personal', sub: 'Modul latihan AI dari hasil evaluasimu' },
   { ikon: '/assets/rapor.svg', nama: 'Laporan Berbasis Bukti', sub: 'Evaluasi AI & kutipan transkrip' },
   { ikon: '/assets/streak.svg', nama: 'Progres Nyata', sub: 'Riwayat sesi & streak pribadi' },
 ] as const
@@ -22,8 +22,8 @@ const MEKANIK_LATIHAN = [
   },
   {
     ikon: '/assets/materi.svg',
-    judul: 'Learning Path terpisah',
-    isi: 'Pelajari materi persiapan wawancara kapan saja. Kamu bisa langsung latihan tanpa wajib menyelesaikan materi lebih dulu.',
+    judul: 'Learning Path personal berbasis AI',
+    isi: 'Setelah menyelesaikan wawancara, AI menyusun modul dan soal latihan terarah berdasarkan kelemahan aktual jawabanmu.',
   },
   {
     ikon: '/assets/streak.svg',

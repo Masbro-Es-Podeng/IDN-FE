@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { api, ApiError, requestRaw } from '../lib/api'
-import type { Me } from '../lib/tipeApi'
+import { api, ApiError, requestRaw, setOnboardingRequiredHandler } from '../lib/api'
+import type { Me, Routing } from '../lib/tipeApi'
+import { safeReturnPath } from './returnPath'
 
 type StatusAuth = 'memuat' | 'masuk' | 'tamu' | 'error'
 
@@ -10,9 +11,7 @@ type NilaiAuth = {
   /** Error saat memuat sesi (mis. server mati), bukan 401. */
   errorMuat: ApiError | null
   muatUlang: () => Promise<Me | null>
-  masuk: (email: string, password: string) => Promise<Me | null>
   masukGoogle: (callbackPath?: string) => Promise<void>
-  daftar: (nama: string, email: string, password: string) => Promise<Me | null>
   keluar: () => Promise<void>
 }
 
@@ -54,17 +53,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void muatUlang()
   }, [muatUlang])
 
-  const masuk = useCallback(
-    async (email: string, password: string) => {
-      await requestRaw('POST', '/api/auth/sign-in/email', { body: { email, password } })
-      return muatUlang()
-    },
-    [muatUlang],
-  )
+  useEffect(() => {
+    setOnboardingRequiredHandler((err) => {
+      const routingDetail = (err.details as { routing?: Partial<Routing> } | undefined)?.routing
+      setMe((prev) => {
+        if (!prev) return prev
+        return {
+          ...prev,
+          routing: {
+            ...prev.routing,
+            ...(routingDetail ?? {}),
+            onboarding_done: false,
+            next_step: 'onboarding',
+          },
+        }
+      })
+    })
+    return () => setOnboardingRequiredHandler(null)
+  }, [])
 
   const masukGoogle = useCallback(async (callbackPath = '/beranda') => {
     const origin = window.location.origin
-    const safePath = callbackPath.startsWith('/') && !callbackPath.startsWith('//') ? callbackPath : '/beranda'
+    const safePath = safeReturnPath(callbackPath, '/beranda')
     const res = await requestRaw<{ url?: string; redirect?: boolean }>('POST', '/api/auth/sign-in/social', {
       body: {
         provider: 'google',
@@ -83,15 +93,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.location.assign(res.url)
   }, [])
 
-  const daftar = useCallback(
-    async (nama: string, email: string, password: string) => {
-      bersihkanDataLokal()
-      await requestRaw('POST', '/api/auth/sign-up/email', { body: { name: nama, email, password } })
-      return muatUlang()
-    },
-    [muatUlang],
-  )
-
   const keluar = useCallback(async () => {
     try {
       await requestRaw('POST', '/api/auth/sign-out', { body: {} })
@@ -99,10 +100,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       bersihkanDataLokal()
       setMe(null)
       setStatus('tamu')
+      setErrorMuat(null)
     }
   }, [])
 
-  const nilai = useMemo(() => ({ status, me, errorMuat, muatUlang, masuk, masukGoogle, daftar, keluar }), [status, me, errorMuat, muatUlang, masuk, masukGoogle, daftar, keluar])
+  const nilai = useMemo(
+    () => ({ status, me, errorMuat, muatUlang, masukGoogle, keluar }),
+    [status, me, errorMuat, muatUlang, masukGoogle, keluar],
+  )
   return <AuthContext.Provider value={nilai}>{children}</AuthContext.Provider>
 }
 

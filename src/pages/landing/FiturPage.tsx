@@ -44,7 +44,7 @@ const RINA_STATES = [
 const PILAR_FITUR = [
   { nama: 'Target Wawancara Bebas', ket: 'Masukkan posisi, perusahaan, deskripsi pekerjaan (JD), level pengalaman, jenis, dan bahasa wawancara.' },
   { nama: 'Simulasi Suara & Teks', ket: 'Jawab pertanyaan bersama Rina dengan suara atau ketik teks. Sunting transkrip sebelum dikirim.' },
-  { nama: 'Learning Path Universal', ket: 'Materi persiapan wawancara yang berlaku lintas posisi. Tidak wajib diselesaikan sebelum latihan.' },
+  { nama: 'Learning Path Personal', ket: 'Modul dan soal latihan yang disusun AI berdasarkan bukti kelemahan aktual dari evaluasi wawancaramu.' },
   { nama: 'Laporan & Progres Nyata', ket: 'Ringkasan kekuatan, area perbaikan, kutipan bukti terverifikasi, tren skor AI, dan streak pribadi.' },
 ]
 
