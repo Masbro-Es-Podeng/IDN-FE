@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LandingLayout } from '../../components/landing/LandingLayout'
-import { RadarExplorer } from '../../components/landing/RadarExplorer'
+import { Status } from '../../components/ui'
+import { IconArrowRight } from '../../components/ui/Icons'
 import { TRACKS_LANDING } from '../../data/landingData'
 import { sfx } from '../../lib/efek'
 
@@ -13,19 +14,17 @@ export default function JalurKarierPage() {
 
   return (
     <LandingLayout>
-      <section className="border-b-2 border-primary bg-background">
-        <div className="mx-auto max-w-[1120px] px-5 py-12 sm:py-16">
-          <p className="font-mono text-[12px] font-bold uppercase tracking-wider text-accent-dark">
-            Contoh Skenario Latihan
-          </p>
-          <h1 className="mt-3 max-w-[20ch] font-display text-[34px] font-bold leading-[1.08] sm:text-[48px]">
-            Latihan untuk Target Pekerjaan Apa Pun.
+      <section className="border-b border-border bg-surface">
+        <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16 xl:px-8">
+          <p className="type-caption font-semibold text-brand">Contoh Skenario Latihan</p>
+          <h1 className="type-h1 mt-2 max-w-[22ch] text-text">
+            Latihan untuk target pekerjaan apa pun.
           </h1>
-          <p className="mt-4 max-w-[58ch] text-[16px] text-muted sm:text-[18px]">
+          <p className="type-body mt-4 max-w-[58ch] text-text-muted">
             INKARIER tidak membatasi daftar profesi. Contoh di bawah membantu kamu membayangkan jenis pertanyaan wawancara dan fokus bukti STAR di berbagai bidang.
           </p>
 
-          <div className="mt-7 flex flex-wrap gap-2">
+          <div className="mt-7 flex flex-wrap gap-2" role="group" aria-label="Filter contoh bidang">
             {[
               ['semua', 'Semua Contoh'],
               ['it', 'IT & Programmer'],
@@ -36,12 +35,15 @@ export default function JalurKarierPage() {
               <button
                 key={id}
                 type="button"
+                aria-pressed={filterId === id}
                 onClick={() => {
                   sfx.klik()
                   setFilterId(id as typeof filterId)
                 }}
-                className={`nb-btn px-4 py-2 text-[13px] ${
-                  filterId === id ? 'nb-btn-primary' : 'nb-btn-secondary'
+                className={`min-h-[44px] rounded-[12px] border px-4 text-[0.875rem] font-semibold transition-colors ${
+                  filterId === id
+                    ? 'border-brand bg-brand text-text-inverse'
+                    : 'border-border-control bg-surface text-text hover:bg-surface-sunken'
                 }`}
               >
                 {label}
@@ -51,54 +53,41 @@ export default function JalurKarierPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1120px] px-5 pt-12">
+      <section className="mx-auto max-w-[1200px] px-4 pt-12 md:px-6 xl:px-8">
         <div className="grid gap-6 md:grid-cols-2">
           {daftar.map((t) => (
-            <article key={t.id} className="nb-card-lg flex flex-col justify-between bg-surface p-6">
-              <div>
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-primary bg-accent-soft p-2">
-                      <img src={t.ikon} alt={t.judul} className="h-9 w-9 object-contain" draggable={false} />
-                    </div>
-                    <div>
-                      <span className="font-mono text-[11px] font-bold text-accent-dark">{t.kode}</span>
-                      <h2 className="font-display text-[22px] font-bold">{t.judul}</h2>
-                    </div>
+            <article key={t.id} className="card flex flex-col justify-between gap-5 p-6">
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <p className="type-caption font-semibold text-brand">{t.kode}</p>
+                    <h2 className="type-h2 mt-0.5 text-text">{t.judul}</h2>
                   </div>
-                  <span className="font-mono text-[12px] font-bold text-muted">{t.tipeSesi}</span>
+                  <Status jenis="netral">{t.tipeSesi}</Status>
                 </div>
 
-                <p className="mt-4 text-[15px] text-muted">{t.ringkasan}</p>
+                <p className="type-body text-text-muted">{t.ringkasan}</p>
 
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {t.kompetensi.map((k) => (
-                    <span key={k} className="nb-pill bg-secondary">
-                      {k}
-                    </span>
-                  ))}
-                </div>
+                <p className="type-caption text-text-muted">
+                  <strong className="text-text">Kompetensi inti:</strong> {t.kompetensi.join(' · ')}
+                </p>
 
-                <div className="nb-card-secondary mt-5 p-4">
-                  <p className="font-mono text-[11px] font-bold uppercase text-accent-dark">Contoh Pertanyaan</p>
-                  <p className="mt-1 text-[14px] font-semibold">“{t.contohPertanyaan}”</p>
+                <div className="rounded-[12px] border border-border bg-surface-sunken p-4">
+                  <p className="type-caption font-semibold text-brand">Contoh pertanyaan</p>
+                  <p className="type-body mt-1 font-medium text-text">“{t.contohPertanyaan}”</p>
                 </div>
               </div>
 
-              <div className="mt-5 flex items-center justify-between gap-3 border-t-2 border-garis pt-4 text-[12px] text-muted">
-                <span>Fokus: {t.fokusStar}</span>
-                <Link to="/latihan" onClick={() => sfx.klik()} className="nb-btn nb-btn-accent shrink-0 px-4 py-2 text-[12px]">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                <span className="type-caption text-text-muted">Fokus: {t.fokusStar}</span>
+                <Link to="/latihan" onClick={() => sfx.klik()} className="btn btn-primary shrink-0">
                   Mulai latihan
+                  <IconArrowRight size={16} />
                 </Link>
               </div>
             </article>
           ))}
         </div>
-      </section>
-
-      <section className="mx-auto max-w-[1120px] px-5 pt-14">
-        <h2 className="mb-5 font-display text-[26px] font-bold sm:text-[32px]">Dimensi Evaluasi Jawaban STAR</h2>
-        <RadarExplorer />
       </section>
     </LandingLayout>
   )

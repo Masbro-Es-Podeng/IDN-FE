@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LandingLayout } from '../../components/landing/LandingLayout'
+import { IconArrowRight } from '../../components/ui/Icons'
+import { StatusBanner } from '../../components/ui/StatusBlock'
 import { sfx } from '../../lib/efek'
 
 const STAR_ITEMS = [
@@ -44,71 +46,72 @@ export default function PanduanStarPage() {
 
   return (
     <LandingLayout>
-      <section className="border-b-2 border-primary bg-background">
-        <div className="mx-auto max-w-[1120px] px-5 py-12 sm:py-16">
-          <p className="font-mono text-[12px] font-bold uppercase tracking-wider text-accent-dark">
-            Panduan Metode STAR
-          </p>
-          <h1 className="mt-3 max-w-[18ch] font-display text-[34px] font-bold leading-[1.08] sm:text-[48px]">
-            Susun Pengalaman Non-Formal Menjadi Jawaban Terstruktur.
+      <section className="border-b border-border bg-surface">
+        <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16 xl:px-8">
+          <p className="type-caption font-semibold text-brand">Panduan Metode STAR</p>
+          <h1 className="type-h1 mt-2 max-w-[22ch] text-text">
+            Susun pengalaman non-formal menjadi jawaban terstruktur.
           </h1>
-          <p className="mt-4 max-w-[58ch] text-[16px] text-muted sm:text-[18px]">
+          <p className="type-body mt-4 max-w-[58ch] text-text-muted">
             Pewawancara mencari bukti tindakan dan hasil nyata melalui struktur Situation, Task, Action, dan Result.
           </p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1120px] px-5 pt-12">
-        <div className="nb-card-lg bg-surface p-6 sm:p-8">
-          <div className="grid grid-cols-4 gap-3">
+      <section className="mx-auto max-w-[1200px] px-4 pt-12 md:px-6 xl:px-8">
+        <div className="card space-y-6 p-6 md:p-8">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" role="tablist" aria-label="Unsur STAR">
             {STAR_ITEMS.map((s, i) => {
               const aktif = i === idx
               return (
                 <button
                   key={s.huruf}
                   type="button"
+                  role="tab"
+                  aria-selected={aktif}
                   onClick={() => {
                     sfx.klik()
                     setIdx(i)
                   }}
-                  className={`nb-btn flex-col py-4 ${aktif ? 'nb-btn-accent' : 'nb-btn-secondary'}`}
+                  className={`flex min-h-[64px] flex-col items-center justify-center rounded-[12px] border px-3 py-3 transition-colors ${
+                    aktif
+                      ? 'border-brand bg-brand text-text-inverse'
+                      : 'border-border-control bg-surface text-text hover:bg-surface-sunken'
+                  }`}
                 >
-                  <span className="font-display text-[26px] font-bold leading-none">{s.huruf}</span>
-                  <span className="font-mono text-[11px]">{s.nama}</span>
+                  <span className="font-display text-[1.5rem] font-extrabold leading-none">{s.huruf}</span>
+                  <span className="mt-1 text-[0.8125rem] font-semibold">{s.nama}</span>
                 </button>
               )
             })}
           </div>
 
-          <div className="mt-8 grid gap-6 md:grid-cols-2">
-            <div className="nb-card-secondary p-5">
-              <p className="font-mono text-[12px] font-bold uppercase text-accent-dark">
-                Unsur {item.huruf} • {item.nama}
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="rounded-[12px] border border-border bg-surface-sunken p-5 space-y-3">
+              <p className="type-caption font-semibold text-brand">
+                Unsur {item.huruf} · {item.nama}
               </p>
-              <h2 className="mt-2 font-display text-[26px] font-bold">{item.arti}</h2>
-              <p className="mt-3 text-[14px] text-muted">
-                <strong className="text-teks">Tips Praktis:</strong> {item.tips}
+              <h2 className="type-h2 text-text">{item.arti}</h2>
+              <p className="type-body text-text-muted">
+                <strong className="text-text">Tips praktis:</strong> {item.tips}
               </p>
             </div>
 
             <div className="space-y-4">
-              <div className="nb-card bg-netral-bg p-4">
-                <span className="font-mono text-[11px] font-bold uppercase text-netral">Belum Ada Bukti</span>
-                <p className="mt-1 text-[15px] text-teks">“{item.contohLemah}”</p>
-              </div>
-              <div className="nb-card-accent p-4">
-                <span className="font-mono text-[11px] font-bold uppercase text-accent-dark">
-                  Dengan Bukti {item.nama}
-                </span>
-                <p className="mt-1 text-[15px] font-semibold text-teks">“{item.contohKuat}”</p>
-              </div>
+              <StatusBanner tone="warning" title="Contoh · Belum ada bukti spesifik">
+                “{item.contohLemah}”
+              </StatusBanner>
+              <StatusBanner tone="success" title={`Contoh · Dengan bukti ${item.nama}`}>
+                “{item.contohKuat}”
+              </StatusBanner>
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t-2 border-garis pt-5">
-            <p className="text-[14px] text-muted">Uji jawaban STAR milikmu bersama Rina.</p>
-            <Link to="/mulai" onClick={() => sfx.klik()} className="nb-btn nb-btn-primary">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
+            <p className="type-body text-text-muted">Uji jawaban STAR milikmu bersama Rina.</p>
+            <Link to="/login" onClick={() => sfx.klik()} className="btn btn-primary btn-lg">
               Mulai latihan
+              <IconArrowRight size={18} />
             </Link>
           </div>
         </div>

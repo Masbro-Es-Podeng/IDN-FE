@@ -1,15 +1,16 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
 import { useAuth } from '../../auth/AuthProvider'
 import { sfx } from '../../lib/efek'
+import { IconArrowRight, IconMenu } from '../ui/Icons'
+import { Drawer } from '../ui/Overlay'
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Beranda', tag: '01' },
-  { to: '/fitur', label: 'Fitur', tag: '02' },
-  { to: '/jalur-karier', label: 'Jenis Latihan', tag: '03' },
-  { to: '/panduan-star', label: 'Panduan STAR', tag: '04' },
-  { to: '/tentang', label: 'Tentang', tag: '05' },
+  { to: '/', label: 'Beranda' },
+  { to: '/fitur', label: 'Fitur' },
+  { to: '/jalur-karier', label: 'Contoh Posisi' },
+  { to: '/panduan-star', label: 'Panduan STAR' },
+  { to: '/tentang', label: 'Tentang' },
 ] as const
 
 export function LandingLayout({ children }: { children: ReactNode }) {
@@ -23,43 +24,47 @@ export function LandingLayout({ children }: { children: ReactNode }) {
     sfx.klik()
     setMenuBuka(false)
     nav(to)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0 })
   }
 
   return (
-    <div className="min-h-dvh bg-background text-teks">
-      {/* Header Neo-Brutalist */}
-      <header className="sticky top-0 z-40 border-b-2 border-primary bg-background/95 backdrop-blur-xs">
-        <div className="mx-auto flex h-20 max-w-[1120px] items-center justify-between gap-3 px-5">
-          <div className="flex items-center gap-3">
-            <Link
-              to="/"
-              onClick={() => {
-                sfx.klik()
-                setMenuBuka(false)
-              }}
-              className="flex items-center gap-2 rounded-xl focus-visible:outline-2"
-            >
-              <img src="/assets/Logo.png" alt="INKARIER" className="h-12 w-auto sm:h-14" draggable={false} />
-            </Link>
-            {/* <span className="hidden items-center gap-2 text-[12px] font-semibold text-muted sm:inline-flex">
-              <span className="h-2 w-2 rounded-full bg-sukses" aria-hidden="true" />
-              Lokal &amp; Online
-            </span> */}
-          </div>
+    <div className="flex min-h-dvh flex-col bg-background text-text">
+      <a href="#public-main" className="skip-link">
+        Langsung ke konten utama
+      </a>
 
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
+      <header className="sticky top-0 z-40 border-b border-border bg-surface">
+        <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-4 px-4 md:px-6 xl:px-8">
+          <Link
+            to="/"
+            onClick={() => {
+              sfx.klik()
+              setMenuBuka(false)
+            }}
+            className="inline-flex items-center rounded-[8px]"
+            aria-label="Beranda INKARIER"
+          >
+            <img
+              src="/assets/Logo.png"
+              alt="inCarrier"
+              className="h-10 w-auto md:h-11"
+              draggable={false}
+            />
+          </Link>
+
+          <nav className="hidden items-center gap-1 xl:flex" aria-label="Navigasi publik">
             {NAV_ITEMS.map((item) => {
               const aktif = pathname === item.to
               return (
                 <Link
                   key={item.to}
                   to={item.to}
+                  aria-current={aktif ? 'page' : undefined}
                   onClick={() => sfx.klik()}
-                  className={`rounded-xl px-3 py-2 text-[14px] font-bold transition-colors ${
+                  className={`min-h-[44px] inline-flex items-center rounded-[12px] px-3.5 text-[0.875rem] font-semibold transition-colors ${
                     aktif
-                      ? 'border-2 border-primary bg-accent-soft text-teks shadow-[2px_2px_0_0_var(--color-primary)]'
-                      : 'text-teks hover:bg-secondary'
+                      ? 'bg-brand-subtle text-brand'
+                      : 'text-text-muted hover:bg-surface-sunken hover:text-text'
                   }`}
                 >
                   {item.label}
@@ -68,114 +73,65 @@ export function LandingLayout({ children }: { children: ReactNode }) {
             })}
           </nav>
 
-          <div className="relative flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <Link
+              to={sudah ? '/beranda' : '/login'}
+              onClick={() => sfx.klik()}
+              className="btn btn-secondary hidden sm:inline-flex"
+            >
+              {sudah ? 'Buka aplikasi' : 'Masuk'}
+            </Link>
             <button
               type="button"
-              onClick={() => handleNav(sudah ? '/latihan' : '/mulai')}
-              className="nb-btn nb-btn-accent hidden sm:inline-flex"
+              onClick={() => handleNav(sudah ? '/latihan' : '/login')}
+              className="btn btn-primary hidden md:inline-flex"
             >
-              {sudah ? 'Mulai Latihan' : 'Mulai Latihan'}
+              <span>Mulai latihan</span>
+              <IconArrowRight size={16} />
             </button>
-
             <button
               type="button"
               onClick={() => {
                 sfx.klik()
-                setMenuBuka((v) => !v)
+                setMenuBuka(true)
               }}
               aria-expanded={menuBuka}
-              aria-controls="landing-menu-drawer"
-              className="nb-btn nb-btn-primary min-w-[96px]"
+              aria-label="Buka menu navigasi"
+              className="btn btn-secondary h-11 w-11 !px-0 xl:hidden"
             >
-              <span>{menuBuka ? 'TUTUP' : 'MENU'}</span>
-              <span className="font-mono text-[12px] text-accent">{menuBuka ? '×' : '≡'}</span>
+              <IconMenu size={20} />
             </button>
-
-            {/* Dropdown Menu Drawer ala video referensi */}
-            <AnimatePresence>
-              {menuBuka && (
-                <motion.div
-                  id="landing-menu-drawer"
-                  initial={{ opacity: 0, y: -10, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -8, scale: 0.97 }}
-                  transition={{ duration: 0.16, ease: [0.2, 0, 0, 1] }}
-                  className="nb-card-primary absolute top-14 right-0 z-50 w-[290px] p-3 sm:w-[320px]"
-                >
-                  <div className="mb-2 flex items-center justify-between border-b border-background/20 px-2 pb-2">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-accent-soft">
-                      Navigasi Halaman
-                    </span>
-                    <span className="font-mono text-[11px] text-background/70">5 Halaman</span>
-                  </div>
-
-                  <div className="flex flex-col gap-1.5">
-                    {NAV_ITEMS.map((item) => {
-                      const aktif = pathname === item.to
-                      return (
-                        <button
-                          key={item.to}
-                          type="button"
-                          onClick={() => handleNav(item.to)}
-                          className={`flex w-full items-center justify-between rounded-xl border-2 px-3 py-2.5 text-left text-[14px] font-bold transition-transform active:translate-x-0.5 active:translate-y-0.5 ${
-                            aktif
-                              ? 'border-teks bg-accent text-teks shadow-[2px_2px_0_0_#18181b]'
-                              : 'border-background/20 bg-primary-hover text-background hover:border-accent hover:bg-primary'
-                          }`}
-                        >
-                          <span>{item.label}</span>
-                          <span className="font-mono text-[12px] opacity-80">{item.tag}</span>
-                        </button>
-                      )
-                    })}
-                  </div>
-
-                  <div className="mt-3 border-t border-background/20 pt-3">
-                    <button
-                      type="button"
-                      onClick={() => handleNav(sudah ? '/latihan' : '/mulai')}
-                      className="nb-btn nb-btn-accent w-full"
-                    >
-                      {sudah ? 'Mulai Latihan Wawancara' : 'Mulai Latihan'}
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
           </div>
         </div>
       </header>
 
-      <main>{children}</main>
+      <main id="public-main" className="min-w-0 flex-1">
+        {children}
+      </main>
 
-      {/* Footer Neo-Brutalist */}
-      <footer className="mt-16 border-t-2 border-primary bg-secondary">
-        <div className="mx-auto max-w-[1120px] px-5 py-12">
-          <div className="nb-card grid gap-8 p-6 sm:p-8 md:grid-cols-[1.2fr_1fr_1fr]">
-            <div>
-              <img src="/assets/Logo.png" alt="INKARIER" className="h-12 w-auto" draggable={false} />
-              <p className="mt-3 max-w-[38ch] text-[14px] text-muted">
-                Platform latihan kesiapan kerja dan simulasi wawancara berbasis bukti STAR untuk siswa SMK, mahasiswa tingkat akhir, dan pencari kerja pertama.
-              </p>
-              <p className="mt-3 font-mono text-[12px] text-muted">
-                Aksesibilitas WCAG 2.2 AA • Umpan balik berbasis transkrip
+      <footer className="mt-16 border-t border-border bg-surface-sunken xl:mt-24">
+        <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 xl:px-8">
+          <div className="grid gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="space-y-3">
+              <img src="/assets/Logo.png" alt="inCarrier" className="h-10 w-auto" draggable={false} />
+              <p className="type-caption max-w-[40ch] text-text-muted">
+                Platform latihan wawancara kerja bersama Rina (AI Interviewer) dengan laporan berbasis bukti transkrip STAR dan Learning Path personal.
               </p>
             </div>
 
             <div>
-              <p className="font-mono text-[12px] font-bold uppercase tracking-wider text-muted">Halaman Publik</p>
-              <ul className="mt-3 space-y-2 text-[14px] font-bold">
+              <p className="type-label text-text">Halaman</p>
+              <ul className="mt-3 space-y-2 text-[0.875rem]">
                 {NAV_ITEMS.map((item) => (
                   <li key={item.to}>
                     <Link
                       to={item.to}
                       onClick={() => {
                         sfx.klik()
-                        window.scrollTo({ top: 0, behavior: 'smooth' })
+                        window.scrollTo({ top: 0 })
                       }}
-                      className="inline-flex items-center gap-2 hover:text-accent-dark hover:underline"
+                      className="text-text-muted hover:text-brand hover:underline"
                     >
-                      <span className="font-mono text-[12px] text-muted">{item.tag}</span>
                       {item.label}
                     </Link>
                   </li>
@@ -183,29 +139,75 @@ export function LandingLayout({ children }: { children: ReactNode }) {
               </ul>
             </div>
 
-            <div className="flex flex-col justify-between gap-4">
-              <div>
-                <p className="font-mono text-[12px] font-bold uppercase tracking-wider text-muted">Siap Mencoba?</p>
-                <p className="mt-2 text-[14px] text-muted">
-                  Tentukan target pekerjaanmu, mulai simulasi wawancara, dan tinjau laporan berbasis bukti.
-                </p>
-              </div>
+            <div className="space-y-3">
+              <p className="type-label text-text">Mulai berlatih</p>
+              <p className="type-caption text-text-muted">
+                Tentukan target pekerjaanmu, jawab pertanyaan bersama Rina, lalu tinjau bukti evaluasi per kriteria.
+              </p>
               <button
                 type="button"
-                onClick={() => handleNav(sudah ? '/latihan' : '/mulai')}
-                className="nb-btn nb-btn-primary w-full"
+                onClick={() => handleNav(sudah ? '/latihan' : '/login')}
+                className="btn btn-primary"
               >
-                {sudah ? 'Mulai Latihan' : 'Mulai Latihan Sekarang'}
+                {sudah ? 'Mulai latihan' : 'Masuk dengan Google'}
+                <IconArrowRight size={16} />
               </button>
             </div>
           </div>
 
-          <div className="mt-6 flex flex-col items-start justify-between gap-2 text-[12px] text-muted sm:flex-row sm:items-center">
-            <span>INKARIER • Platform latihan wawancara berbasis AI &amp; bukti transkrip.</span>
-            <span className="font-mono">Data akun &amp; progres tersimpan di server backend</span>
+          <div className="type-caption mt-10 flex flex-col gap-2 border-t border-border pt-6 text-text-muted sm:flex-row sm:items-center sm:justify-between">
+            <span>INKARIER · Latihan wawancara berbasis bukti transkrip, bukan alat seleksi kerja.</span>
+            <span>WCAG 2.2 AA · Data akun tersimpan di server backend</span>
           </div>
         </div>
       </footer>
+
+      <Drawer
+        open={menuBuka}
+        onClose={() => setMenuBuka(false)}
+        title="Navigasi INKARIER"
+      >
+        <div className="space-y-1">
+          {NAV_ITEMS.map((item) => {
+            const aktif = pathname === item.to
+            return (
+              <button
+                key={item.to}
+                type="button"
+                onClick={() => handleNav(item.to)}
+                aria-current={aktif ? 'page' : undefined}
+                className={`flex min-h-[48px] w-full items-center justify-between rounded-[12px] px-4 text-left text-[0.9375rem] font-semibold ${
+                  aktif
+                    ? 'bg-brand-subtle text-brand'
+                    : 'text-text hover:bg-surface-sunken'
+                }`}
+              >
+                <span>{item.label}</span>
+              </button>
+            )
+          })}
+
+          <div className="mt-4 flex flex-col gap-2 border-t border-border pt-4">
+            <button
+              type="button"
+              onClick={() => handleNav(sudah ? '/latihan' : '/login')}
+              className="btn btn-primary btn-lg w-full"
+            >
+              {sudah ? 'Mulai latihan' : 'Masuk & mulai latihan'}
+              <IconArrowRight size={18} />
+            </button>
+            {sudah && (
+              <button
+                type="button"
+                onClick={() => handleNav('/beranda')}
+                className="btn btn-secondary btn-lg w-full"
+              >
+                Buka beranda
+              </button>
+            )}
+          </div>
+        </div>
+      </Drawer>
     </div>
   )
 }
