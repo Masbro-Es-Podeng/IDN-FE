@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { EvaluasiKartu } from '../../components/EvaluasiKartu'
 import { Status, Tombol } from '../../components/ui'
-import { IconArrowLeft, IconPrinter } from '../../components/ui/Icons'
+import { IconArrowLeft, IconPrinter, IconVolume2 } from '../../components/ui/Icons'
 import { PendingBlock, StatusBanner } from '../../components/ui/StatusBlock'
 import { KotakError, Memuat, PesanError, useMuat } from '../../components/data/Muat'
 import { api, ApiError, pesanError } from '../../lib/api'
@@ -16,7 +16,8 @@ import {
 } from '../../lib/coachingApi'
 import { DIMENSI_STAR, JENIS_INTERVIEW, STATUS_LAPORAN, STATUS_SESI, URUTAN_STAR, tanggalID } from '../../lib/label'
 import { learningApi, urlLearningPath, type LearningPathOverview } from '../../lib/learningApi'
-import type { HasilEvaluasiSesi, Rapor } from '../../lib/tipeApi'
+import { bicara, dukungan, hentikanBicara } from '../../lib/suara'
+import type { HasilEvaluasiSesi, Pengaturan, Rapor } from '../../lib/tipeApi'
 
 const TOC_ITEMS = [
   { id: 'ringkasan', label: 'Ringkasan' },
@@ -35,6 +36,8 @@ export default function Laporan() {
       }),
     [id],
   )
+  const setelan = useMuat(() => api.get<Pengaturan>('/api/v1/settings'))
+  const [sedangBicaraId, setSedangBicaraId] = useState<string | null>(null)
   const [membuat, setMembuat] = useState(false)
   const [errorBuat, setErrorBuat] = useState<string | null>(null)
   const [lpStatus, setLpStatus] = useState<LearningPathOverview | null>(null)
@@ -53,6 +56,26 @@ export default function Laporan() {
   const targetIdSesi = r.data?.session.interview_target_id ?? null
   const sessionIdAktif = r.data?.session.id ?? null
   const sesiSelesai = r.data?.session.status === 'completed'
+
+  useEffect(() => () => hentikanBicara(), [])
+
+  function putarSuara(kunci: string, teksSuara: string, locale?: string) {
+    if (sedangBicaraId === kunci) {
+      hentikanBicara()
+      setSedangBicaraId(null)
+      return
+    }
+    const cleaned = teksSuara.trim()
+    if (!cleaned) return
+    setSedangBicaraId(kunci)
+    void bicara(cleaned, {
+      lang: locale || 'id-ID',
+      rate: (setelan.data?.voice_rate ?? 100) / 100,
+      volume: (setelan.data?.voice_volume ?? 100) / 100,
+    }).finally(() => {
+      setSedangBicaraId((prev) => (prev === kunci ? null : prev))
+    })
+  }
 
   useEffect(() => {
     if (!sessionIdAktif) return
@@ -393,13 +416,24 @@ export default function Laporan() {
               <div className="space-y-3 rounded-[12px] border border-border bg-surface-sunken/40 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="type-h3 text-text">Review Mendalam</h3>
-                  <Tombol
-                    varian="secondary"
-                    onClick={() => void muatReview(Boolean(reviewArt?.payload))}
-                    disabled={reviewLoading || sum.evaluated_turns === 0}
-                  >
-                    {reviewLoading ? 'Menyusun…' : reviewArt?.payload ? 'Muat ulang' : 'Minta Review AI'}
-                  </Tombol>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {dukungan.tts && reviewArt?.payload?.review_narrative && (
+                      <Tombol
+                        varian="tertiary"
+                        onClick={() => putarSuara('review', reviewArt.payload!.review_narrative, s.locale)}
+                      >
+                        <IconVolume2 size={16} />
+                        {sedangBicaraId === 'review' ? 'Hentikan' : 'Dengarkan'}
+                      </Tombol>
+                    )}
+                    <Tombol
+                      varian="secondary"
+                      onClick={() => void muatReview(Boolean(reviewArt?.payload))}
+                      disabled={reviewLoading || sum.evaluated_turns === 0}
+                    >
+                      {reviewLoading ? 'Menyusun…' : reviewArt?.payload ? 'Muat ulang' : 'Minta Review AI'}
+                    </Tombol>
+                  </div>
                 </div>
                 {reviewErr && <PesanError>{reviewErr}</PesanError>}
                 {reviewArt?.payload ? (
@@ -458,6 +492,21 @@ export default function Laporan() {
                     <p className="type-caption text-text-muted">
                       Fokus berikutnya: {summaries[summaryStyle]!.payload!.next_focus}
                     </p>
+                    {dukungan.tts && (
+                      <Tombol
+                        varian="tertiary"
+                        onClick={() =>
+                          putarSuara(
+                            'summary',
+                            `${summaries[summaryStyle]!.payload!.executive_summary} Fokus berikutnya: ${summaries[summaryStyle]!.payload!.next_focus}`,
+                            s.locale,
+                          )
+                        }
+                      >
+                        <IconVolume2 size={16} />
+                        {sedangBicaraId === 'summary' ? 'Hentikan' : 'Dengarkan'}
+                      </Tombol>
+                    )}
                   </div>
                 ) : !summaryErr ? (
                   <p className="type-caption text-text-muted">
@@ -511,13 +560,24 @@ export default function Laporan() {
                               <span className="type-caption font-semibold text-text-muted">
                                 Diagnosis Instruktur AI (coaching)
                               </span>
-                              <Tombol
-                                varian="tertiary"
-                                onClick={() => void muatInstruktur(t.turn_id, Boolean(inst))}
-                                disabled={instBusy}
-                              >
-                                {instBusy ? 'Menganalisis…' : inst ? 'Muat ulang diagnosis' : 'Tanya Instruktur AI'}
-                              </Tombol>
+                              <div className="flex flex-wrap items-center gap-2">
+                                {dukungan.tts && inst?.instructor_guidance && (
+                                  <Tombol
+                                    varian="tertiary"
+                                    onClick={() => putarSuara(`instructor:${t.turn_id}`, inst.instructor_guidance, s.locale)}
+                                  >
+                                    <IconVolume2 size={16} />
+                                    {sedangBicaraId === `instructor:${t.turn_id}` ? 'Hentikan' : 'Dengarkan'}
+                                  </Tombol>
+                                )}
+                                <Tombol
+                                  varian="tertiary"
+                                  onClick={() => void muatInstruktur(t.turn_id, Boolean(inst))}
+                                  disabled={instBusy}
+                                >
+                                  {instBusy ? 'Menganalisis…' : inst ? 'Muat ulang diagnosis' : 'Tanya Instruktur AI'}
+                                </Tombol>
+                              </div>
                             </div>
                             {instErrMsg && (
                               <div className="mt-2">

@@ -380,15 +380,19 @@ export default function Latihan() {
               <li className="flex items-start gap-2">
                 <IconCheck size={18} className={dukungan.tts ? 'mt-0.5 text-success' : 'mt-0.5 text-text-muted'} />
                 <span>
-                  Suara Rina (text-to-speech browser):{' '}
-                  {dukungan.tts ? 'didukung' : 'tidak didukung, pertanyaan tampil sebagai teks'}
+                  Suara Rina (TTS neural AI):{' '}
+                  {dukungan.tts ? 'aktif dengan fallback suara browser' : 'tidak didukung, pertanyaan tampil sebagai teks'}
                 </span>
               </li>
               <li className="flex items-start gap-2">
                 <IconCheck size={18} className={dukungan.stt ? 'mt-0.5 text-success' : 'mt-0.5 text-text-muted'} />
                 <span>
-                  Pengenalan suara browser:{' '}
-                  {dukungan.stt ? 'didukung browser ini' : 'tidak didukung, gunakan mode ketik (coba Chrome/Edge)'}
+                  Pengenalan suara (STT):{' '}
+                  {dukungan.serverStt
+                    ? 'didukung Transkrip AI di semua browser'
+                    : dukungan.browserStt
+                      ? 'didukung mode Live Browser'
+                      : 'tidak didukung, gunakan mode ketik'}
                 </span>
               </li>
               <li className="flex items-start gap-2">
@@ -409,7 +413,7 @@ export default function Latihan() {
 
             {modeAktif === 'voice' && (
               <p className="type-caption text-text-muted">
-                Mikrofon hanya aktif saat kamu menekan “Mulai menjawab”. Pengenalan suara diproses oleh browser; server INKARIER hanya menerima teks yang sudah kamu periksa dan tidak menyimpan rekaman suara.
+                Mikrofon hanya aktif saat kamu menekan “Mulai menjawab”. Audio ditranskrip sementara lewat layanan AI atau browser; rekaman suara mentah tidak disimpan di server.
               </p>
             )}
             {mic && !mic.ok && modeAktif === 'voice' && (

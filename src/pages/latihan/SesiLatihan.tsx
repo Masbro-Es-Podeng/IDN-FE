@@ -126,6 +126,9 @@ export default function SesiLatihan() {
   const [errorNext, setErrorNext] = useState<string | null>(null)
   const [aiBelumSiap, setAiBelumSiap] = useState(false)
   const [paksaTeks, setPaksaTeks] = useState(false)
+  const [modeStt, setModeStt] = useState<'server' | 'browser'>(() => (dukungan.serverStt ? 'server' : 'browser'))
+  const [sedangTranskrip, setSedangTranskrip] = useState(false)
+  const [bicaraFeedback, setBicaraFeedback] = useState(false)
   const [selesaiSaatDibuka, setSelesaiSaatDibuka] = useState<'completed' | 'cancelled' | 'failed' | null>(null)
   const [dialogKeluar, setDialogKeluar] = useState(false)
   const [drawerRiwayat, setDrawerRiwayat] = useState(false)
@@ -422,15 +425,27 @@ export default function SesiLatihan() {
   }, [id, muat])
 
   function mulaiMenjawab() {
-    if (fase === 'HR_SPEAKING' || fase === 'EVALUATING' || fase === 'LOADING_NEXT' || fase === 'PAUSED') return
+    if (
+      fase === 'HR_SPEAKING' ||
+      fase === 'EVALUATING' ||
+      fase === 'LOADING_NEXT' ||
+      fase === 'PAUSED' ||
+      sedangTranskrip
+    ) {
+      return
+    }
     setError(null)
     hentikanBicara()
+    setBicaraFeedback(false)
     setTeks('')
     const p = mulaiRekam({
       lang: bahasa,
+      mode: modeStt,
       onTeks: setTeks,
+      onMemproses: setSedangTranskrip,
       onSelesai: ({ teks: hasil, confidence }) => {
         perekamRef.current = null
+        setSedangTranskrip(false)
         setTeksStt(hasil)
         setTeks(hasil)
         setConf(confidence)
@@ -439,8 +454,13 @@ export default function SesiLatihan() {
       },
       onError: (kode) => {
         perekamRef.current = null
+        setSedangTranskrip(false)
         setError(PESAN_ERROR_MIC[kode] ?? 'Mikrofon bermasalah. Kamu bisa menjawab dengan mengetik.')
-        setPaksaTeks(true)
+        if (kode === 'stt-unavailable' && dukungan.browserStt && modeStt === 'server') {
+          setModeStt('browser')
+        } else {
+          setPaksaTeks(true)
+        }
         setFase('WAITING_FOR_USER')
       },
     })
@@ -562,8 +582,31 @@ export default function SesiLatihan() {
     }
   }
 
+  function toggleBicaraFeedback() {
+    if (bicaraFeedback) {
+      hentikanBicara()
+      setBicaraFeedback(false)
+      return
+    }
+    if (!evaluasi) return
+    const bagian = [
+      evaluasi.feedback?.summary?.trim() ?? '',
+      evaluasi.improvement_tips[0] ? `Saran utama: ${evaluasi.improvement_tips[0]}` : '',
+    ].filter(Boolean)
+    const teksFeedback = bagian.join(' ')
+    if (!teksFeedback) return
+    setBicaraFeedback(true)
+    void bicara(teksFeedback, {
+      lang: bahasa,
+      rate: (setelan.data?.voice_rate ?? 100) / 100,
+      volume: (setelan.data?.voice_volume ?? 100) / 100,
+    }).finally(() => setBicaraFeedback(false))
+  }
+
   function jawabUlang() {
     if (!sesi) return
+    hentikanBicara()
+    setBicaraFeedback(false)
     setAttempt(null)
     setEvaluasi(null)
     setTeks('')
@@ -574,6 +617,8 @@ export default function SesiLatihan() {
 
   async function berikutnya() {
     if (!sesi) return
+    hentikanBicara()
+    setBicaraFeedback(false)
     const latest = await segarkan()
     const base = latest ?? sesi
     if (base.turns.length >= base.session.total_questions) {
@@ -1010,15 +1055,45 @@ export default function SesiLatihan() {
             {fase === 'WAITING_FOR_USER' && turn && (
               <div className="flex flex-1 flex-col gap-3">
                 {voice && (
-                  <Tombol
-                    besar
-                    penuh
-                    onClick={mulaiMenjawab}
-                    aria-label="Mulai menjawab dengan suara, mikrofon akan aktif"
-                  >
-                    <IconMic size={18} />
-                    Mulai menjawab (suara)
-                  </Tombol>
+                  <div className="space-y-2">
+                    {dukungan.serverStt && dukungan.browserStt && (
+                      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Mesin pengenalan suara">
+                        <button
+                          type="button"
+                          aria-pressed={modeStt === 'server'}
+                          onClick={() => setModeStt('server')}
+                          className={`min-h-[34px] rounded-[8px] px-2.5 text-[0.75rem] font-semibold transition-colors ${
+                            modeStt === 'server'
+                              ? 'bg-brand text-text-inverse'
+                              : 'border border-border bg-surface text-text-muted hover:text-text'
+                          }`}
+                        >
+                          Transkrip AI
+                        </button>
+                        <button
+                          type="button"
+                          aria-pressed={modeStt === 'browser'}
+                          onClick={() => setModeStt('browser')}
+                          className={`min-h-[34px] rounded-[8px] px-2.5 text-[0.75rem] font-semibold transition-colors ${
+                            modeStt === 'browser'
+                              ? 'bg-brand text-text-inverse'
+                              : 'border border-border bg-surface text-text-muted hover:text-text'
+                          }`}
+                        >
+                          Live Browser
+                        </button>
+                      </div>
+                    )}
+                    <Tombol
+                      besar
+                      penuh
+                      onClick={mulaiMenjawab}
+                      aria-label="Mulai menjawab dengan suara, mikrofon akan aktif"
+                    >
+                      <IconMic size={18} />
+                      Mulai menjawab (suara)
+                    </Tombol>
+                  </div>
                 )}
 
                 <label className="flex flex-1 flex-col">
@@ -1065,17 +1140,52 @@ export default function SesiLatihan() {
 
             {fase === 'RECORDING' && (
               <div className="space-y-3">
-                <StatusBanner tone="info" title="Mikrofon aktif — sedang menangkap transkrip browser">
-                  Berbicara dengan tempo alami. Tekan tombol di bawah saat selesai untuk memeriksa dan mengedit teks sebelum dikirim.
-                </StatusBanner>
+                {sedangTranskrip ? (
+                  <StatusBanner tone="info" title="Mentranskrip jawaban suaramu dengan AI…">
+                    Mohon tunggu sebentar selagi audio diubah menjadi teks. Rekaman audio tidak disimpan di server.
+                  </StatusBanner>
+                ) : (
+                  <StatusBanner
+                    tone="info"
+                    title={
+                      modeStt === 'server'
+                        ? 'Mikrofon aktif — merekam jawaban untuk Transkrip AI'
+                        : 'Mikrofon aktif — sedang menangkap transkrip browser'
+                    }
+                  >
+                    Berbicara dengan tempo alami. Tekan tombol di bawah saat selesai untuk memeriksa dan mengedit teks sebelum dikirim.
+                  </StatusBanner>
+                )}
                 <div
                   className="min-h-[120px] rounded-[12px] border border-border bg-surface-sunken p-4 text-[1rem] leading-[1.6] text-text"
                   aria-live="polite"
                 >
-                  {teks || <span className="text-text-muted">Silakan mulai berbicara…</span>}
+                  {sedangTranskrip ? (
+                    <span className="flex items-center gap-3 text-text-muted">
+                      <span
+                        className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-border-control border-t-brand"
+                        aria-hidden="true"
+                      />
+                      Memproses transkrip suara…
+                    </span>
+                  ) : (
+                    teks || (
+                      <span className="text-text-muted">
+                        {modeStt === 'server'
+                          ? 'Merekam suaramu… teks akan muncul setelah kamu menekan “Selesai menjawab”.'
+                          : 'Silakan mulai berbicara…'}
+                      </span>
+                    )
+                  )}
                 </div>
-                <Tombol besar penuh onClick={selesaiMenjawab} aria-label="Selesai menjawab, matikan mikrofon">
-                  Selesai menjawab
+                <Tombol
+                  besar
+                  penuh
+                  disabled={sedangTranskrip}
+                  onClick={selesaiMenjawab}
+                  aria-label="Selesai menjawab, matikan mikrofon"
+                >
+                  {sedangTranskrip ? 'Mentranskrip…' : 'Selesai menjawab'}
                 </Tombol>
               </div>
             )}
@@ -1153,6 +1263,14 @@ export default function SesiLatihan() {
 
             {fase === 'FEEDBACK' && evaluasi && (
               <div className="space-y-4">
+                {dukungan.tts && (evaluasi.feedback?.summary || evaluasi.improvement_tips.length > 0) && (
+                  <div className="flex justify-end">
+                    <Tombol varian="secondary" onClick={toggleBicaraFeedback}>
+                      <IconVolume2 size={18} />
+                      {bicaraFeedback ? 'Hentikan suara' : 'Dengarkan feedback AI'}
+                    </Tombol>
+                  </div>
+                )}
                 <EvaluasiKartu ev={evaluasi} />
                 <div className="flex flex-col gap-2 border-t border-border pt-4 sm:flex-row">
                   <Tombol varian="secondary" onClick={jawabUlang}>
