@@ -1,14 +1,17 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { sfx } from '../lib/efek'
+import { IconCheck, IconLock } from './ui/Icons'
 
 const VARIAN = {
   primary: 'btn-primary',
-  accent: 'btn-accent',
+  accent: 'btn-primary',
   secondary: 'btn-secondary',
-  ghost: 'btn-ghost',
+  tertiary: 'btn-tertiary',
+  ghost: 'btn-tertiary',
+  destructive: 'btn-destructive',
 } as const
 
-type Varian = keyof typeof VARIAN
+export type VarianTombol = keyof typeof VARIAN
 
 export function Tombol({
   varian = 'primary',
@@ -18,7 +21,11 @@ export function Tombol({
   onClick,
   children,
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { varian?: Varian; besar?: boolean; penuh?: boolean }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  varian?: VarianTombol
+  besar?: boolean
+  penuh?: boolean
+}) {
   return (
     <button
       {...rest}
@@ -26,50 +33,89 @@ export function Tombol({
         sfx.klik()
         onClick?.(e)
       }}
-      className={`btn ${VARIAN[varian]} ${besar ? 'min-h-[52px] px-6 text-[15px]' : 'px-4'} ${penuh ? 'w-full' : ''} ${className}`}
+      className={`btn ${VARIAN[varian]} ${besar ? 'btn-lg' : ''} ${penuh ? 'w-full' : ''} ${className}`}
     >
       {children}
     </button>
   )
 }
 
-export function Ikon({ src, ukuran = 28, className = '', alt = '' }: { src: string; ukuran?: number; className?: string; alt?: string }) {
-  return <img src={src} alt={alt} width={ukuran} height={ukuran} className={`inline-block shrink-0 object-contain ${className}`} draggable={false} />
+export function Ikon({
+  src,
+  ukuran = 24,
+  className = '',
+  alt = '',
+}: {
+  src: string
+  ukuran?: number
+  className?: string
+  alt?: string
+}) {
+  return (
+    <img
+      src={src}
+      alt={alt}
+      width={ukuran}
+      height={ukuran}
+      className={`inline-block shrink-0 object-contain ${className}`}
+      draggable={false}
+    />
+  )
 }
 
-export function BarProgres({ nilai, warna = 'bg-accent', tinggi = 'h-2', className = '', label }: { nilai: number; warna?: string; tinggi?: string; className?: string; label?: string }) {
+export function BarProgres({
+  nilai,
+  warna = 'bg-brand',
+  tinggi = 'h-2',
+  className = '',
+  label,
+}: {
+  nilai: number
+  warna?: string
+  tinggi?: string
+  className?: string
+  label?: string
+}) {
   const p = Math.max(0, Math.min(100, nilai))
   return (
-    <div className={`${tinggi} w-full overflow-hidden rounded-full bg-secondary ${className}`} role="progressbar" aria-valuenow={Math.round(p)} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
-      <div className={`h-full rounded-full ${warna} transition-[width] duration-300 ease-[cubic-bezier(0.2,0,0,1)]`} style={{ width: `${p}%` }} />
+    <div
+      className={`${tinggi} w-full overflow-hidden rounded-full bg-surface-sunken ${className}`}
+      role="progressbar"
+      aria-valuenow={Math.round(p)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label={label}
+    >
+      <div
+        className={`h-full rounded-full ${warna} transition-[width] duration-[var(--motion-base)] ease-out`}
+        style={{ width: `${p}%` }}
+      />
     </div>
   )
 }
 
-/** Status badge netral, tidak menghakimi. */
-export function Status({ jenis = 'netral', children }: { jenis?: 'sukses' | 'peringatan' | 'netral' | 'error'; children: ReactNode }) {
+/** Semantic status tag — always paired with clear text, never for decorative metadata. */
+export function Status({
+  jenis = 'netral',
+  children,
+}: {
+  jenis?: 'sukses' | 'peringatan' | 'netral' | 'error' | 'info'
+  children: ReactNode
+}) {
   const c = {
-    sukses: 'bg-sukses-bg text-sukses',
-    peringatan: 'bg-peringatan-bg text-peringatan',
-    netral: 'bg-netral-bg text-netral',
+    sukses: 'bg-success-bg text-success',
+    peringatan: 'bg-warning-bg text-warning',
+    netral: 'bg-surface-sunken text-text-muted',
     error: 'bg-error-bg text-error',
+    info: 'bg-info-bg text-info',
   }[jenis]
-  return <span className={`pill ${c}`}>{children}</span>
+  return <span className={`status-tag ${c}`}>{children}</span>
 }
 
 export function IkonKunci({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-      <rect x="5" y="11" width="14" height="10" rx="2" />
-      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-    </svg>
-  )
+  return <IconLock size={20} className={className} />
 }
 
 export function IkonCentang({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" className={className} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  )
+  return <IconCheck size={20} className={className} />
 }

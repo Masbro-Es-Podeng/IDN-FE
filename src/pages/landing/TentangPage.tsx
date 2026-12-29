@@ -1,43 +1,44 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LandingLayout } from '../../components/landing/LandingLayout'
+import { IconArrowRight, IconChevronDown } from '../../components/ui/Icons'
 import { sfx } from '../../lib/efek'
 
 const PRINSIP = [
   {
     nomor: '01',
-    judul: 'No Shame, Calm & Safe',
-    isi: 'Tidak ada warna merah yang menghakimi untuk skor latihan. Kekurangan bukti pada jawaban ditampilkan secara netral beserta langkah perbaikan.',
+    judul: 'Tenang & Tidak Menghakimi',
+    isi: 'Kekurangan bukti pada jawaban ditampilkan sebagai peluang perbaikan yang konkret, bukan angka nol atau penilaian yang merendahkan.',
   },
   {
     nomor: '02',
-    judul: 'Explainable UI',
+    judul: 'Evaluasi Bisa Diperiksa',
     isi: 'Sistem memisahkan dengan tegas antara kutipan transkrip jawabanmu dengan saran perbaikan agar kamu tahu persis dasar evaluasinya.',
   },
   {
     nomor: '03',
-    judul: 'Inclusive & Low-Friction',
-    isi: 'Kontras warna tinggi (WCAG 2.2 AA), target sentuh minimal 44x44px, serta dukungan mode teks jika mikrofon tidak tersedia.',
+    judul: 'Inklusif & Aksesibel',
+    isi: 'Kontras warna memenuhi WCAG 2.2 AA, target sentuh minimal 44×44 px, navigasi keyboard lengkap, dan mode teks selalu tersedia.',
   },
   {
     nomor: '04',
     judul: 'Privasi & Kendali Data',
-    isi: 'Rekaman suara mentah tidak disimpan di server. Kamu dapat mengekspor data akun, menghapus sesi latihan, atau menghapus akun kapan saja.',
+    isi: 'Rekaman suara dan video mentah tidak disimpan di server. Kamu dapat mengekspor data akun, menghapus sesi, atau menghapus akun kapan saja.',
   },
 ]
 
 const FAQ = [
   {
     tanya: 'Apakah saya harus punya pengalaman kerja formal untuk memakai INKARIER?',
-    jawab: 'Tidak. Materi dan simulasi dirancang untuk siswa SMA/SMK, mahasiswa, dan pencari kerja pertama yang mengandalkan pengalaman organisasi, kepanitiaan, magang singkat, atau proyek sekolah.',
+    jawab: 'Tidak. Materi dan simulasi dirancang untuk lulusan baru, mahasiswa, maupun pencari kerja berpengalaman. Pengalaman organisasi, kepanitiaan, magang singkat, atau proyek dapat digunakan.',
   },
   {
     tanya: 'Bagaimana jika perangkat saya tidak punya mikrofon atau sedang di tempat ramai?',
-    jawab: 'Pada simulasi wawancara Rina, kamu selalu dapat memilih mode ketik teks sebagai alternatif langsung dari rekam suara.',
+    jawab: 'Pada simulasi wawancara bersama Rina, kamu selalu dapat memilih mode ketik teks sebagai alternatif langsung dari rekam suara.',
   },
   {
     tanya: 'Apakah penilaian wawancara langsung menentukan kelulusan kerja?',
-    jawab: 'Tidak. Rapor INKARIER adalah panduan latihan berbasis bukti struktur STAR untuk membantumu berlatih, bukan penilaian psikotes klinis atau jaminan rekrutmen.',
+    jawab: 'Tidak. Laporan INKARIER adalah panduan latihan berbasis bukti struktur STAR untuk membantumu berlatih, bukan penilaian psikotes klinis atau jaminan rekrutmen.',
   },
 ]
 
@@ -46,50 +47,48 @@ export default function TentangPage() {
 
   return (
     <LandingLayout>
-      <section className="border-b-2 border-primary bg-background">
-        <div className="mx-auto max-w-[1120px] px-5 py-12 sm:py-16">
-          <p className="font-mono text-[12px] font-bold uppercase tracking-wider text-accent-dark">
-            Tentang INKARIER
-          </p>
-          <h1 className="mt-3 max-w-[18ch] font-display text-[34px] font-bold leading-[1.08] sm:text-[48px]">
-            Ruang Bimbingan yang Jujur, Aman, dan Membumi.
+      <section className="border-b border-border bg-surface">
+        <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16 xl:px-8">
+          <p className="type-caption font-semibold text-brand">Tentang INKARIER</p>
+          <h1 className="type-h1 mt-2 max-w-[22ch] text-text">
+            Ruang latihan wawancara yang jujur, aman, dan membumi.
           </h1>
-          <p className="mt-4 max-w-[58ch] text-[16px] text-muted sm:text-[18px]">
-            INKARIER (Jejak Karier) dibangun agar pencari kerja pertama bisa berlatih menyusun bukti pengalaman tanpa rasa terintimidasi.
+          <p className="type-body mt-4 max-w-[58ch] text-text-muted">
+            INKARIER dibangun agar pencari kerja bisa berlatih menyusun bukti pengalaman tanpa rasa terintimidasi dan dengan umpan balik yang dapat ditelusuri.
           </p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1120px] px-5 pt-12">
-        <div className="nb-card overflow-hidden bg-surface">
-          <div className="border-b-2 border-primary bg-secondary p-6">
-            <h2 className="font-display text-[26px] font-bold sm:text-[30px]">4 Prinsip Desain Kami</h2>
+      <section className="mx-auto max-w-[1200px] px-4 pt-12 md:px-6 xl:px-8">
+        <div className="card overflow-hidden">
+          <div className="border-b border-border bg-surface-sunken px-6 py-4">
+            <h2 className="type-h2 text-text">Empat Prinsip Desain Kami</h2>
           </div>
-          <div className="divide-y-2 divide-garis sm:grid sm:grid-cols-2 sm:divide-y-0">
+          <div className="divide-y divide-border md:grid md:grid-cols-2 md:divide-y-0">
             {PRINSIP.map((p, idx) => (
               <div
                 key={p.nomor}
-                className={`p-6 ${idx < 2 ? 'sm:border-b-2 sm:border-garis' : ''} ${
-                  idx % 2 === 0 ? 'sm:border-r-2 sm:border-garis' : ''
+                className={`space-y-2 p-6 ${idx < 2 ? 'md:border-b md:border-border' : ''} ${
+                  idx % 2 === 0 ? 'md:border-r md:border-border' : ''
                 }`}
               >
-                <span className="font-mono text-[12px] font-bold text-accent-dark">{p.nomor}</span>
-                <h3 className="mt-1 font-display text-[22px] font-bold">{p.judul}</h3>
-                <p className="mt-2 text-[15px] text-muted">{p.isi}</p>
+                <span className="font-mono text-[0.8125rem] font-semibold text-brand">{p.nomor}</span>
+                <h3 className="type-h3 text-text">{p.judul}</h3>
+                <p className="type-body text-[0.9375rem] text-text-muted">{p.isi}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1120px] px-5 pt-14">
-        <div className="nb-card-lg bg-surface p-6 sm:p-8">
-          <h2 className="font-display text-[26px] font-bold sm:text-[32px]">Pertanyaan Umum (FAQ)</h2>
-          <div className="mt-6 space-y-3">
+      <section className="mx-auto max-w-[1200px] px-4 pt-12 md:px-6 xl:px-8">
+        <div className="card space-y-6 p-6 md:p-8">
+          <h2 className="type-h2 text-text">Pertanyaan Umum (FAQ)</h2>
+          <div className="divide-y divide-border border-y border-border">
             {FAQ.map((f, i) => {
               const terbuka = bukaFaq === i
               return (
-                <div key={f.tanya} className="nb-card-secondary overflow-hidden">
+                <div key={f.tanya}>
                   <button
                     type="button"
                     onClick={() => {
@@ -97,25 +96,29 @@ export default function TentangPage() {
                       setBukaFaq(terbuka ? null : i)
                     }}
                     aria-expanded={terbuka}
-                    className="flex w-full cursor-pointer items-center justify-between gap-4 p-4 text-left font-display text-[17px] font-bold"
+                    className="flex min-h-[56px] w-full cursor-pointer items-center justify-between gap-4 py-4 text-left text-[1rem] font-semibold text-text hover:text-brand"
                   >
                     <span>{f.tanya}</span>
-                    <span className="nb-pill shrink-0 bg-surface font-mono">{terbuka ? '−' : '+'}</span>
+                    <IconChevronDown
+                      size={20}
+                      className={`shrink-0 text-text-muted transition-transform duration-[var(--motion-base)] ${
+                        terbuka ? 'rotate-180' : ''
+                      }`}
+                    />
                   </button>
                   {terbuka && (
-                    <div className="border-t-2 border-primary bg-surface p-4 text-[15px] text-muted">
-                      {f.jawab}
-                    </div>
+                    <p className="type-body pb-4 text-text-muted">{f.jawab}</p>
                   )}
                 </div>
               )
             })}
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t-2 border-garis pt-5">
-            <span className="text-[14px] text-muted">Siap mencoba latihan 5 menit pertamamu?</span>
-            <Link to="/mulai" onClick={() => sfx.klik()} className="nb-btn nb-btn-accent">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+            <span className="type-body text-text-muted">Siap mencoba satu sesi latihan pertamamu?</span>
+            <Link to="/login" onClick={() => sfx.klik()} className="btn btn-primary btn-lg">
               Mulai latihan
+              <IconArrowRight size={18} />
             </Link>
           </div>
         </div>

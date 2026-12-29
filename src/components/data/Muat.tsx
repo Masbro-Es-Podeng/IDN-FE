@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { pesanError } from '../../lib/api'
 import { Tombol } from '../ui'
+import { IconAlertCircle } from '../ui/Icons'
 
 /** Memuat data dari API dengan state loading/error/muat-ulang yang konsisten. */
 // eslint-disable-next-line react-refresh/only-export-components
@@ -35,18 +36,38 @@ export function useMuat<T>(ambil: () => Promise<T>, deps: unknown[] = []) {
 
 export function Memuat({ pesan = 'Memuat…' }: { pesan?: string }) {
   return (
-    <p className="flex items-center justify-center gap-3 py-10 text-[15px] text-muted" role="status">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-garis-kuat border-t-accent" aria-hidden />
-      {pesan}
-    </p>
+    <div className="space-y-4 py-6" role="status" aria-live="polite">
+      <div className="flex items-center gap-3 text-[0.9375rem] text-text-muted">
+        <span
+          className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-border-control border-t-brand"
+          aria-hidden="true"
+        />
+        <span>{pesan}</span>
+      </div>
+      <div className="card space-y-3 p-5" aria-hidden="true">
+        <div className="h-5 w-48 rounded-[8px] bg-surface-sunken" />
+        <div className="h-4 w-full rounded-[8px] bg-surface-sunken" />
+        <div className="h-4 w-3/4 rounded-[8px] bg-surface-sunken" />
+      </div>
+    </div>
   )
 }
 
 export function KotakError({ pesan, onUlang }: { pesan: string; onUlang?: () => void }) {
   return (
-    <div className="kartu p-6 text-center" role="alert">
-      <p className="text-[15px]">{pesan}</p>
-      {onUlang && <Tombol className="mt-4" onClick={onUlang}>Coba lagi</Tombol>}
+    <div className="card flex flex-col items-start gap-3 border-error/30 bg-error-bg/40 p-6" role="alert">
+      <div className="flex items-start gap-3">
+        <IconAlertCircle size={20} className="mt-0.5 text-error" />
+        <div className="space-y-1">
+          <p className="type-label text-error">Gagal memuat data</p>
+          <p className="type-body text-text">{pesan}</p>
+        </div>
+      </div>
+      {onUlang && (
+        <Tombol varian="secondary" onClick={onUlang}>
+          Coba lagi
+        </Tombol>
+      )}
     </div>
   )
 }
@@ -54,27 +75,42 @@ export function KotakError({ pesan, onUlang }: { pesan: string; onUlang?: () => 
 export function PesanError({ children }: { children: ReactNode }) {
   if (!children) return null
   return (
-    <p role="alert" className="rounded-xl border border-peringatan/40 bg-accent-soft px-3.5 py-2.5 text-[14px]">
-      {children}
-    </p>
+    <div
+      role="alert"
+      className="flex items-start gap-2.5 rounded-[12px] border border-error/35 bg-error-bg px-4 py-3 text-[0.875rem] text-error"
+    >
+      <IconAlertCircle size={18} className="mt-0.5 shrink-0" />
+      <p className="min-w-0 flex-1 text-text">{children}</p>
+    </div>
   )
 }
 
 export function Kosong({ children }: { children: ReactNode }) {
-  return <p className="kartu-2 p-5 text-[14px] text-muted">{children}</p>
+  return (
+    <div className="card-sunken p-5 text-[0.9375rem] text-text-muted">
+      {children}
+    </div>
+  )
 }
 
-export function JudulHalaman({ judul, sub, aksi }: { judul: string; sub?: ReactNode; aksi?: ReactNode }) {
+export function JudulHalaman({
+  judul,
+  sub,
+  aksi,
+}: {
+  judul: string
+  sub?: ReactNode
+  aksi?: ReactNode
+}) {
   return (
-    <header className="mb-5 flex items-start justify-between gap-3">
-      <div>
-        <h1 className="font-display text-[26px] font-bold leading-tight">{judul}</h1>
-        {sub && <p className="mt-1 text-[15px] text-muted">{sub}</p>}
+    <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0 space-y-1">
+        <h1 className="type-h1 text-text">{judul}</h1>
+        {sub && <p className="type-body max-w-[65ch] text-text-muted">{sub}</p>}
       </div>
-      {aksi}
+      {aksi && <div className="shrink-0">{aksi}</div>}
     </header>
   )
 }
 
-export const kelasInput =
-  'w-full min-h-[44px] rounded-xl border border-garis-kuat bg-surface px-3.5 py-2 text-[15px] outline-none transition-colors focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/40'
+export const kelasInput = 'field-control'

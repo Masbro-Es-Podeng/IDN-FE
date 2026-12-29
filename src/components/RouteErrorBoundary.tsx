@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { Tombol } from './ui'
+import { IconAlertCircle } from './ui/Icons'
 
 interface Props {
   children: ReactNode
@@ -31,14 +32,28 @@ export class RouteErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="mx-auto my-12 max-w-md space-y-3 rounded-2xl border border-garis bg-surface p-6 text-center" role="alert">
-          <h1 className="font-display text-[20px] font-bold">Halaman gagal dimuat</h1>
-          <p className="text-[14px] text-muted">
-            Terjadi gangguan saat memuat modul halaman ini. Coba muat ulang halaman tanpa kehilangan sesi akunmu.
-          </p>
-          <div className="flex justify-center gap-2 pt-1">
-            <Tombol varian="primary" onClick={this.reset}>Coba lagi</Tombol>
-            <Tombol varian="secondary" onClick={() => window.location.reload()}>Muat ulang</Tombol>
+        <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-12">
+          <div
+            className="card w-full max-w-[460px] space-y-4 p-6 text-left"
+            role="alert"
+          >
+            <div className="flex items-start gap-3">
+              <IconAlertCircle size={22} className="mt-0.5 text-error" />
+              <div className="space-y-1">
+                <h1 className="type-h3 text-text">Halaman gagal dimuat</h1>
+                <p className="type-caption text-text-muted">
+                  Terjadi gangguan saat memuat modul halaman ini. Coba muat ulang halaman tanpa kehilangan sesi akunmu.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Tombol varian="primary" onClick={this.reset}>
+                Coba lagi
+              </Tombol>
+              <Tombol varian="secondary" onClick={() => window.location.reload()}>
+                Muat ulang
+              </Tombol>
+            </div>
           </div>
         </div>
       )

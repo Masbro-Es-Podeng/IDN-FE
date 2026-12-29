@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import { Maskot } from '../components/Maskot'
+import { RinaAvatar } from '../components/rina/Rina'
 import { Tombol } from '../components/ui'
 import { pesanError } from '../lib/api'
 import { RUTE_LANGKAH } from '../lib/rute'
@@ -8,14 +8,25 @@ import { useAuth } from './AuthProvider'
 import { safeReturnPath } from './returnPath'
 
 function LayarTengah({ children }: { children: ReactNode }) {
-  return <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-6 text-center">{children}</div>
+  return (
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-background px-4 py-12 text-center">
+      {children}
+    </div>
+  )
 }
 
 function LayarMemuat({ pesan = 'Memeriksa sesi akun…' }: { pesan?: string }) {
   return (
     <LayarTengah>
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-garis-kuat border-t-accent" aria-hidden />
-      <p className="text-[15px] text-muted" role="status">{pesan}</p>
+      <div className="flex flex-col items-center gap-3">
+        <div
+          className="h-8 w-8 animate-spin rounded-full border-2 border-border-control border-t-brand"
+          aria-hidden="true"
+        />
+        <p className="type-body text-text-muted" role="status">
+          {pesan}
+        </p>
+      </div>
     </LayarTengah>
   )
 }
@@ -24,10 +35,18 @@ function LayarErrorSesi() {
   const { errorMuat, muatUlang } = useAuth()
   return (
     <LayarTengah>
-      <Maskot ekspresi="mikir" ukuran={96} />
-      <h1 className="font-display text-[22px] font-bold">Tidak bisa memuat akun</h1>
-      <p className="max-w-sm text-[15px] text-muted">{pesanError(errorMuat)}</p>
-      <Tombol onClick={() => void muatUlang()}>Coba lagi</Tombol>
+      <div className="card w-full max-w-[420px] space-y-4 p-6 text-center">
+        <div className="flex justify-center">
+          <RinaAvatar size={56} />
+        </div>
+        <div className="space-y-1.5">
+          <h1 className="type-h2 text-text">Tidak bisa memuat akun</h1>
+          <p className="type-body text-text-muted">{pesanError(errorMuat)}</p>
+        </div>
+        <Tombol penuh onClick={() => void muatUlang()}>
+          Coba lagi
+        </Tombol>
+      </div>
     </LayarTengah>
   )
 }
