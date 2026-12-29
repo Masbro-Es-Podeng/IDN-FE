@@ -146,6 +146,17 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
 h1,
 h2,
 h3,
