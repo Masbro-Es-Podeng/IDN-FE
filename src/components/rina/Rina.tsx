@@ -1,12 +1,23 @@
+import { useState } from 'react'
+import avatar from '../../assets/rina/ilustrasi/rina-avatar.svg'
+import celebrating from '../../assets/rina/ilustrasi/rina-celebrating.svg'
+import connectionError from '../../assets/rina/ilustrasi/rina-connection-error.svg'
+import encouraging from '../../assets/rina/ilustrasi/rina-encouraging.svg'
+import greeting from '../../assets/rina/ilustrasi/rina-greeting.svg'
+import idle from '../../assets/rina/ilustrasi/rina-idle.svg'
+import listening from '../../assets/rina/ilustrasi/rina-listening.svg'
+import speaking from '../../assets/rina/ilustrasi/rina-speaking.svg'
+import thinking from '../../assets/rina/ilustrasi/rina-thinking.svg'
+import adeganHero from '../../assets/rina/ilustrasi/adegan-hero.svg'
+import adeganHeroTangan from '../../assets/rina/ilustrasi/adegan-hero-tangan.svg'
+import adeganJalur from '../../assets/rina/ilustrasi/adegan-jalur.svg'
+import adeganPersiapan from '../../assets/rina/ilustrasi/adegan-persiapan.svg'
+import adeganTarget from '../../assets/rina/ilustrasi/adegan-target.svg'
+
 /**
- * Rina character & scene components.
- * Per docs/design/ASSET_MANIFEST.md and docs/design/CHARACTER_BIBLE_RINA.md:
- * - Rina is the sole character of INKARIER (AI Interviewer & coach).
- * - Until team-produced original artwork is added to the repo, render honest
- *   labeled placeholders (`PLACEHOLDER R-01`, `PLACEHOLDER S-01`, etc.) with exact
- *   final aspect ratios. Never substitute AI-generated or generic stock art.
- * - RinaStage receives state as a prop derived from real session/request state;
- *   it never calls APIs or invents fake timers.
+ * Karakter Rina dan adegan pendukungnya, gaya sketsa tinta dengan warna datar.
+ * Ciri Rina mengikuti video ruang wawancara: rambut cokelat panjang, blazer navy, papan nama.
+ * RinaStage menerima state dari sesi/request nyata; komponen ini tidak memanggil API.
  */
 
 export type RinaState =
@@ -30,83 +41,66 @@ export type RinaAssetId =
   | 'R-08'
   | 'R-09'
 
-export type SceneAssetId = 'S-01' | 'S-02' | 'S-03' | 'S-04' | 'S-05'
+export type SceneAssetId = 'S-01' | 'S-02' | 'S-03' | 'S-05'
 
 interface RinaStateMeta {
   assetId: RinaAssetId
   defaultStatus: string
-  poseNote: string
 }
 
 const RINA_STATE_META: Record<RinaState, RinaStateMeta> = {
   idle: {
     assetId: 'R-01',
     defaultStatus: 'Siap saat kamu siap',
-    poseNote: 'Netral, tangan rileks',
   },
   listening: {
     assetId: 'R-02',
     defaultStatus: 'Aku membaca jawabanmu setelah kamu kirim',
-    poseNote: 'Fokus, sedikit condong',
   },
   thinking: {
     assetId: 'R-03',
     defaultStatus: 'Rina sedang menyiapkan respons',
-    poseNote: 'Mata ke catatan',
   },
   speaking: {
     assetId: 'R-04',
     defaultStatus: 'Rina menyampaikan pertanyaan',
-    poseNote: 'Satu tangan menjelaskan',
   },
   encouraging: {
     assetId: 'R-05',
     defaultStatus: 'Umpan balik berbasis bukti siap dibaca',
-    poseNote: 'Senyum hangat suportif',
   },
   connection_error: {
     assetId: 'R-06',
     defaultStatus: 'Koneksi bermasalah',
-    poseNote: 'Menunjuk ke pesan status',
   },
   greeting: {
     assetId: 'R-07',
     defaultStatus: 'Halo, aku Rina',
-    poseNote: 'Sapaan awal',
   },
   celebrating: {
     assetId: 'R-08',
     defaultStatus: 'Milestone tercapai',
-    poseNote: 'Dua tangan terbuka',
   },
 }
 
-const SCENE_META: Record<SceneAssetId, { label: string; ratioClass: string }> = {
-  'S-01': {
-    label: 'Adegan Hero Rina di meja latihan',
-    ratioClass: 'aspect-[4/5] md:aspect-[4/3]',
-  },
-  'S-02': {
-    label: 'Rina menunjuk peta tujuan karier',
-    ratioClass: 'aspect-square',
-  },
-  'S-03': {
-    label: 'Rina menyiapkan catatan simulasi',
-    ratioClass: 'aspect-[4/3]',
-  },
-  'S-04': {
-    label: 'Rina meninjau catatan laporan',
-    ratioClass: 'aspect-square',
-  },
-  'S-05': {
-    label: 'Rina di awal jalur belajar personal',
-    ratioClass: 'aspect-square md:aspect-[16/9]',
-  },
+const GAMBAR_STATE: Record<RinaState, string> = {
+  idle,
+  greeting,
+  listening,
+  thinking,
+  speaking,
+  encouraging,
+  celebrating,
+  connection_error: connectionError,
 }
 
-/**
- * Compact Rina Avatar placeholder (R-09, 40–64px) for headers, auth card, onboarding mobile.
- */
+const ADEGAN: Record<SceneAssetId, { src: string; alt: string; lebar: number; tinggi: number }> = {
+  'S-01': { src: adeganHero, alt: 'Rina menyapa dari balik meja wawancara', lebar: 1200, tinggi: 900 },
+  'S-02': { src: adeganTarget, alt: 'Papan berisi peta menuju target karier', lebar: 800, tinggi: 800 },
+  'S-03': { src: adeganPersiapan, alt: 'Rina memegang catatan persiapan wawancara', lebar: 800, tinggi: 600 },
+  'S-05': { src: adeganJalur, alt: 'Rina menunjukkan jalur belajar bertahap', lebar: 1200, tinggi: 675 },
+}
+
 export function RinaAvatar({
   size = 48,
   inverse = false,
@@ -117,30 +111,25 @@ export function RinaAvatar({
   className?: string
 }) {
   return (
-    <div
-      role="img"
-      aria-label="Rina, AI Interviewer INKARIER (placeholder R-09)"
+    <span
       style={{ width: size, height: size }}
-      className={`relative inline-flex shrink-0 flex-col items-center justify-center rounded-full border font-mono text-[10px] font-bold leading-none select-none ${
-        inverse
-          ? 'border-white/25 bg-white/10 text-text-inverse'
-          : 'border-border-control/40 bg-surface-sunken text-text'
+      className={`relative inline-flex shrink-0 overflow-hidden rounded-full bg-tone-mint ring-2 ${
+        inverse ? 'ring-white/25' : 'ring-surface'
       } ${className}`}
     >
-      {/* Signature coral hairclip indicator per Character Bible */}
-      <span
-        aria-hidden="true"
-        className="absolute top-1.5 right-1.5 h-1.5 w-3 rounded-full bg-accent"
+      <img
+        src={avatar}
+        alt="Rina, AI Interviewer INKARIER"
+        width={size}
+        height={size}
+        className="h-full w-full object-cover"
+        draggable={false}
       />
-      <span>R-09</span>
-    </div>
+    </span>
   )
 }
 
-/**
- * Rina Stage / Companion frame — renders labeled placeholder `PLACEHOLDER R-01..R-08`
- * with consistent framing so artwork drop-in requires changing only this component.
- */
+/** Panggung Rina: ilustrasi mengikuti state, teks status tetap terbaca di bawahnya. */
 export function RinaStage({
   state,
   variant = 'stage',
@@ -162,107 +151,94 @@ export function RinaStage({
     <div
       data-rina-state={state}
       data-asset-id={meta.assetId}
-      className={`relative flex flex-col justify-between overflow-hidden transition-opacity duration-[var(--motion-base)] ease-out ${
-        isStage
-          ? 'rounded-[16px] border border-white/15 bg-white/[0.06] text-text-inverse'
-          : 'rounded-[12px] border border-border bg-surface-sunken text-text'
+      className={`relative flex flex-col overflow-hidden rounded-[20px] ${
+        isStage ? 'bg-white/[0.08] text-text-inverse' : 'bg-surface-sunken text-text'
       } ${className}`}
     >
-      <div className="flex items-center justify-between gap-2 px-4 pt-3.5">
-        <span className="inline-flex items-center gap-2 text-[0.8125rem] font-semibold">
-          <span
-            aria-hidden="true"
-            className="h-2.5 w-2.5 rounded-full bg-accent"
-          />
-          <span>Rina · AI</span>
-        </span>
-        <span
-          className={`font-mono text-[0.75rem] ${
-            isStage ? 'text-text-inverse-muted' : 'text-text-muted'
-          }`}
-        >
-          {meta.assetId} · {state}
+      <div className="relative min-h-[200px] flex-1 bg-tone-mint">
+        <img
+          key={state}
+          src={GAMBAR_STATE[state]}
+          alt={`Rina (${text})`}
+          width={760}
+          height={600}
+          className="ganti-isi absolute inset-x-0 bottom-0 h-full max-h-full w-full object-contain object-bottom pt-4"
+          draggable={false}
+        />
+        <span className="absolute top-3 left-3 inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1 text-[0.8125rem] font-semibold text-text">
+          <span aria-hidden="true" className="h-2 w-2 rounded-full bg-accent" />
+          Rina · AI
         </span>
       </div>
 
-      {/* Artwork slot: focal point locked to upper-middle so head/eyes never crop */}
       <div
-        role="img"
-        aria-label={`Rina (${state}) — ${text}`}
-        className="flex flex-1 flex-col items-center justify-center px-4 py-6 text-center"
+        className={`px-4 py-3 text-[0.8125rem] ${isStage ? 'text-text-inverse' : 'text-text'}`}
       >
-        <div
-          className={`flex flex-col items-center justify-center rounded-[12px] border border-dashed px-5 py-4 ${
-            isStage
-              ? 'border-white/25 bg-white/[0.04]'
-              : 'border-border-control/50 bg-surface'
-          }`}
-        >
-          <span className="inline-flex items-center gap-1.5 font-mono text-[0.8125rem] font-bold tracking-wide">
-            <span className="h-2 w-4 rounded-full bg-accent" aria-hidden="true" />
-            PLACEHOLDER {meta.assetId}
-          </span>
-          <span
-            className={`mt-1 text-[0.75rem] ${
-              isStage ? 'text-text-inverse-muted' : 'text-text-muted'
-            }`}
-          >
-            {meta.poseNote}
-          </span>
+        <div className="flex items-center gap-2">
+          {state === 'thinking' && (
+            <span className="rina-thinking-bar h-1.5 w-8 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+          )}
+          <p className="min-w-0 font-semibold" aria-live="polite">
+            {text}
+          </p>
         </div>
-
-        {state === 'thinking' && (
-          <div className="mt-3 flex items-center gap-1.5" aria-hidden="true">
-            <span className="rina-thinking-bar h-1.5 w-16 rounded-full bg-accent" />
-          </div>
+        {caption && (
+          <p className={`mt-0.5 text-[0.75rem] ${isStage ? 'text-text-inverse-muted' : 'text-text-muted'}`}>
+            {caption}
+          </p>
         )}
-      </div>
-
-      <div
-        className={`border-t px-4 py-2.5 text-[0.8125rem] ${
-          isStage
-            ? 'border-white/10 bg-black/20 text-text-inverse-muted'
-            : 'border-border bg-surface/75 text-text-muted'
-        }`}
-      >
-        <p className="truncate font-medium" aria-live="polite">
-          {text}
-        </p>
-        {caption && <p className="mt-0.5 text-[0.75rem] opacity-80">{caption}</p>}
       </div>
     </div>
   )
 }
 
-/**
- * Editorial scene placeholder (S-01 .. S-05) matching ASSET_MANIFEST.md ratios.
- */
-export function ScenePlaceholder({
-  id,
-  note,
-  className = '',
-}: {
-  id: SceneAssetId
-  note?: string
-  className?: string
-}) {
-  const meta = SCENE_META[id]
-  return (
-    <div
-      role="img"
-      aria-label={`${meta.label} (placeholder ${id})`}
-      data-asset-id={id}
-      className={`flex w-full flex-col items-center justify-center rounded-[24px] border border-border bg-surface-sunken p-6 text-center ${meta.ratioClass} ${className}`}
-    >
-      <div className="flex flex-col items-center gap-2 rounded-[12px] border border-dashed border-border-control/50 bg-surface px-5 py-4">
-        <span className="inline-flex items-center gap-2 font-mono text-[0.8125rem] font-bold text-text">
-          <span className="h-2 w-4 rounded-full bg-accent" aria-hidden="true" />
-          PLACEHOLDER {id}
-        </span>
-        <span className="type-caption max-w-[28ch] text-text-muted">
-          {note ?? meta.label}
-        </span>
+/** Adegan ilustrasi (S-01, S-02, S-03, S-05). Hero (S-01) tidak di-lazy karena kandidat LCP. */
+export function RinaScene({ id, className = '' }: { id: SceneAssetId; className?: string }) {
+  const { src, alt, lebar, tinggi } = ADEGAN[id]
+  const [siap, setSiap] = useState(false)
+
+  if (id === 'S-01') {
+    return (
+      <div className={`relative ${className}`}>
+        <img
+          src={src}
+          alt={alt}
+          width={lebar}
+          height={tinggi}
+          data-asset-id={id}
+          fetchPriority="high"
+          className="h-auto w-full"
+          draggable={false}
+        />
+        {/* Tangan dipisah dari gambar utama agar bisa melambai satu kali. */}
+        <img
+          src={adeganHeroTangan}
+          alt=""
+          width={lebar}
+          height={tinggi}
+          className="tangan-rina pointer-events-none absolute inset-0 h-full w-full"
+          draggable={false}
+        />
       </div>
+    )
+  }
+
+  // Lazy: ruang gambar sudah dipesan (rasio tetap), lalu gambar memudar masuk setelah termuat.
+  return (
+    <div className={`rounded-[24px] ${siap ? '' : 'kerangka bg-surface-sunken'} ${className}`}>
+      <img
+        src={src}
+        alt={alt}
+        width={lebar}
+        height={tinggi}
+        data-asset-id={id}
+        loading="lazy"
+        decoding="async"
+        onLoad={() => setSiap(true)}
+        onError={() => setSiap(true)}
+        className={`h-auto w-full transition-opacity duration-[var(--motion-slow)] ${siap ? 'opacity-100' : 'opacity-0'}`}
+        draggable={false}
+      />
     </div>
   )
 }

@@ -117,7 +117,7 @@ export default function PengaturanPage() {
   ]
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="masuk-berurutan space-y-6 pb-8">
       <JudulHalaman
         judul={t.settings.title}
         sub={<span aria-live="polite">{status ?? t.settings.autoSaveNote}</span>}

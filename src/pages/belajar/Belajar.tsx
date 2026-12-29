@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ScenePlaceholder } from '../../components/rina/Rina'
+import { RinaScene } from '../../components/rina/Rina'
 import { JudulHalaman, KotakError, Memuat, PesanError, useMuat } from '../../components/data/Muat'
 import { BarProgres, Status, Tombol } from '../../components/ui'
 import { IconArrowRight, IconCheck, IconClock, IconRefresh } from '../../components/ui/Icons'
@@ -56,7 +56,7 @@ export default function Belajar() {
     !!q.data && !q.data.eligible && !q.data.path && !noInterviewData
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="masuk-berurutan space-y-6 pb-8">
       <JudulHalaman
         judul="Learning Path Personal"
         sub="Modul latihan terarah yang disusun AI berdasarkan bukti evaluasi wawancara aktualmu."
@@ -68,7 +68,7 @@ export default function Belajar() {
       {/* Empty: No interview data yet */}
       {noInterviewData && q.data && (
         <section className="card grid items-center gap-6 p-6 md:grid-cols-[260px_minmax(0,1fr)]" aria-label="Belum ada data wawancara">
-          <ScenePlaceholder id="S-05" note="Rina di awal jalur belajar personal" />
+          <RinaScene id="S-05" />
           <div className="space-y-3">
             <Status jenis="netral">
               {q.data.eligibility.actual_evaluated_answers}/{q.data.eligibility.min_evaluated_answers} jawaban terevaluasi AI
@@ -124,7 +124,7 @@ export default function Belajar() {
       {/* Eligible, ready to generate */}
       {q.data && q.data.eligible && !q.data.path && (
         <section className="card grid items-center gap-6 p-6 md:grid-cols-[260px_minmax(0,1fr)]" aria-label="Susun Learning Path Personal">
-          <ScenePlaceholder id="S-05" note="Rina siap menyusun jalur belajarmu" />
+          <RinaScene id="S-05" />
           <div className="space-y-4">
             <Status jenis="sukses">
               Bukti evaluasi siap ({q.data.eligibility.actual_evaluated_answers} jawaban valid ·{' '}

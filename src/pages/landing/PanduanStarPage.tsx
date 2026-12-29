@@ -46,10 +46,10 @@ export default function PanduanStarPage() {
 
   return (
     <LandingLayout>
-      <section className="border-b border-border bg-surface">
-        <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16 xl:px-8">
+      <section>
+        <div className="mx-auto max-w-[1200px] px-4 pt-10 md:px-6 md:pt-14 xl:px-8">
           <p className="type-caption font-semibold text-brand">Panduan Metode STAR</p>
-          <h1 className="type-h1 mt-2 max-w-[22ch] text-text">
+          <h1 className="type-display mt-2 max-w-[20ch] text-text">
             Susun pengalaman non-formal menjadi jawaban terstruktur.
           </h1>
           <p className="type-body mt-4 max-w-[58ch] text-text-muted">
@@ -75,7 +75,7 @@ export default function PanduanStarPage() {
                   }}
                   className={`flex min-h-[64px] flex-col items-center justify-center rounded-[12px] border px-3 py-3 transition-colors ${
                     aktif
-                      ? 'border-brand bg-brand text-text-inverse'
+                      ? 'border-action-primary bg-action-primary text-on-action'
                       : 'border-border-control bg-surface text-text hover:bg-surface-sunken'
                   }`}
                 >
@@ -86,8 +86,8 @@ export default function PanduanStarPage() {
             })}
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-[12px] border border-border bg-surface-sunken p-5 space-y-3">
+          <div key={item.huruf} className="ganti-isi grid gap-6 md:grid-cols-2">
+            <div className="rounded-[12px] bg-surface-sunken p-5 space-y-3">
               <p className="type-caption font-semibold text-brand">
                 Unsur {item.huruf} · {item.nama}
               </p>
@@ -107,7 +107,7 @@ export default function PanduanStarPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
             <p className="type-body text-text-muted">Uji jawaban STAR milikmu bersama Rina.</p>
             <Link to="/login" onClick={() => sfx.klik()} className="btn btn-primary btn-lg">
               Mulai latihan

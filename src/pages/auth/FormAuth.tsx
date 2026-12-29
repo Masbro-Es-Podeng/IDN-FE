@@ -66,7 +66,7 @@ export function FormAuth() {
             aria-label={t.auth.uiLangLabel}
             value={locale}
             onChange={(e) => setLocale(e.target.value as UiLocale)}
-            className="min-h-[40px] rounded-[8px] border border-border-control bg-surface px-3 py-1.5 text-[0.875rem] font-semibold text-text"
+            className="min-h-[40px] rounded-full border border-border-control bg-surface px-3 py-1.5 text-[0.875rem] font-semibold text-text"
           >
             <option value="id-ID">ID</option>
             <option value="en-US">EN</option>
@@ -75,7 +75,7 @@ export function FormAuth() {
 
         <section className="card space-y-6 p-6 md:p-8">
           <div className="flex items-center gap-3.5">
-            <RinaAvatar size={48} className="hidden sm:inline-flex" />
+            <RinaAvatar size={56} />
             <div className="min-w-0">
               <h1 className="type-h2 text-text">{t.auth.title}</h1>
               <p className="type-caption text-text-muted">Google OAuth · tanpa sandi terpisah</p>
@@ -124,7 +124,7 @@ export function FormAuth() {
             </span>
           </button>
 
-          <p className="type-caption border-t border-border pt-4 text-text-muted">
+          <p className="type-caption text-text-muted">
             {t.auth.disclaimerPrefix}{' '}
             <Link to="/tentang" className="font-semibold text-brand hover:underline">
               {t.auth.privacyLink}

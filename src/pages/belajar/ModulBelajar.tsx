@@ -91,7 +91,7 @@ export default function ModulBelajar() {
 
   return (
     /* Centered focused 720px reading/assessment column per P11 spec */
-    <div className="mx-auto max-w-[720px] space-y-6 pb-10">
+    <div className="masuk-berurutan mx-auto max-w-[720px] space-y-6 pb-10">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           to={urlLearningPath({ targetId: targetIdParam })}
@@ -232,7 +232,7 @@ export default function ModulBelajar() {
             {hasilTampil.item_results.map((ir) => (
               <li
                 key={ir.item_id}
-                className="space-y-1.5 rounded-[12px] border border-border bg-surface-sunken/50 p-4 text-[0.9375rem]"
+                className="space-y-1.5 rounded-[12px] bg-surface-sunken/50 p-4 text-[0.9375rem]"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-text">
                   <span>

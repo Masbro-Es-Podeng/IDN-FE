@@ -294,7 +294,7 @@ export default function OnboardingAkun() {
       </a>
 
       {/* Top progress header */}
-      <header className="sticky top-0 z-20 border-b border-border bg-surface">
+      <header className="sticky top-0 z-20 bg-background">
         <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-4 px-4 md:px-6 xl:px-8">
           <button
             type="button"
@@ -419,7 +419,7 @@ export default function OnboardingAkun() {
                           onClick={() => toggleBidang(b)}
                           className={`min-h-[44px] rounded-[8px] border px-3.5 text-[0.875rem] font-semibold transition-colors ${
                             dipilih
-                              ? 'border-brand bg-brand text-text-inverse'
+                              ? 'border-action-primary bg-action-primary text-on-action'
                               : 'border-border-control bg-surface text-text hover:bg-surface-sunken'
                           }`}
                         >
@@ -516,7 +516,7 @@ export default function OnboardingAkun() {
           {error && <PesanError>{error}</PesanError>}
 
           {/* Desktop inline action bar */}
-          <div className="hidden items-center justify-between gap-4 border-t border-border pt-5 md:flex">
+          <div className="hidden items-center justify-between gap-4 pt-3 md:flex">
             <p className="type-caption text-text-muted" aria-live="polite">
               {menyimpan ? 'Menyimpan…' : tersimpan ? 'Jawaban tersimpan di akunmu' : ''}
             </p>
@@ -534,7 +534,7 @@ export default function OnboardingAkun() {
       </main>
 
       {/* Mobile sticky bottom action bar (single bottom layer, safe-area aware) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 bg-surface shadow-[0_-4px_20px_rgb(23_21_15/0.08)] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
         <p className="type-caption mb-1.5 text-center text-text-muted" aria-live="polite">
           {menyimpan ? 'Menyimpan…' : tersimpan ? 'Tersimpan di akunmu' : ''}
         </p>

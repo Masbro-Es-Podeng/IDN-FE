@@ -2,7 +2,7 @@
 
 Sumber kebenaran desain frontend. Token hanya didefinisikan di file ini.
 
-**Status:** terverifikasi terhadap source frontend (2026-12-26). Stack: React 19, React Router 7, Vite 8, TypeScript, Tailwind CSS v4. Logo lama (`public/assets/Logo.png`, monokrom krem `#EBE3CE` & hitam `#000000`) dipertahankan sesuai keputusan tim; palet teal/coral ditetapkan aktif karena tidak bertentangan dengan logo monokrom. Font **Manrope** di-host lokal via `@fontsource-variable/manrope` (SIL OFL). Detail audit ada di [Arsitektur](docs/design/REDESIGN_ARCHITECTURE.md).
+**Status:** terverifikasi terhadap source frontend (2026-12-29). Stack: React 19, React Router 7, Vite 8, TypeScript, Tailwind CSS v4. Logo lama (`public/assets/Logo.png`, monokrom krem `#EBE3CE` & hitam `#000000`) dipertahankan; palet krem dan tinta mengikuti logo, teal dan coral menjadi aksen. Font **Outfit** di-host lokal (SIL OFL). Detail audit ada di [Arsitektur](docs/design/REDESIGN_ARCHITECTURE.md).
 
 Dokumen terkait: [Character Bible](docs/design/CHARACTER_BIBLE_RINA.md) · [Asset Manifest](docs/design/ASSET_MANIFEST.md) · [Figma Handoff](docs/design/FIGMA_HANDOFF.md) · [Responsive](docs/design/RESPONSIVE_UX_SPEC.md) · [Motion](docs/design/MOTION_PERFORMANCE_SPEC.md) · [QA](docs/design/NO_AI_SLOP_QA.md) · [Arsitektur](docs/design/REDESIGN_ARCHITECTURE.md)
 
@@ -31,7 +31,7 @@ Referensi: rekaman 33 detik sebuah landing page produk "helper" dengan maskot.
 |---|---|
 | Setiap kemunculan karakter punya tugas | Maskot blob 3D dan barisan karakternya |
 | Headline besar dan singkat | Teks, gaya sorot kuning pada kata, nama brand |
-| Pergantian permukaan terang, gelap, dan blok warna antarseksi | Palet krem, kuning, dan hitam |
+| Pergantian permukaan terang, gelap, dan blok warna antarseksi | Kuning sebagai warna utama (krem dan hitam boleh karena berasal dari logo sendiri) |
 | Fitur ditunjukkan sebagai adegan UI (persetujuan, daftar tugas) | Komposisi hero, kartu karakter, kartu harga, footer |
 | Transisi masuk bertahap saat scroll | Urutan dan timing yang identik |
 
@@ -47,44 +47,50 @@ Referensi itu menampilkan harga, angka aktivitas, dan integrasi. INKARIER tidak 
 
 ## 4. Warna
 
-Logo FE (`public/assets/Logo.png`) bersifat monokrom krem/hitam sehingga tidak bertentangan dengan palet teal/coral ini. Palet berikut ditetapkan aktif untuk seluruh redesign FE.
+Krem dan tinta diambil dari logo (`public/assets/Logo.png`, `#EBE3CE` dan hitam) agar logo menyatu dengan halaman. Teal dan coral dipakai sebagai aksen.
 
 | Token | HEX | Role |
 |---|---|---|
-| `color.brand` | `#0B6E69` | Aksi utama, link, penanda aktif |
-| `color.brand.strong` | `#08524E` | Hover dan pressed aksi utama |
-| `color.brand.subtle` | `#E0F1EF` | Latar item terpilih |
-| `color.accent` | `#FF8A6B` | Aksen cerita dan Rina; bidang saja, dengan teks `color.text` |
-| `color.background` | `#F6F8F7` | Latar halaman |
+| `color.action.primary` / `.hover` | `#17150F` / `#3A362B` | Tombol utama, item terpilih |
+| `color.on.action` | `#FFFDF7` | Teks di atas aksi utama |
+| `color.brand` | `#0B6E69` | Link, progress, status aktif |
+| `color.brand.strong` | `#08524E` | Hover link dan penanda brand |
+| `color.brand.subtle` | `#DCEDE6` | Latar item terpilih ringan |
+| `color.accent` | `#FF8A6B` | Aksen cerita, CTA penutup; bidang saja, dengan teks `color.text` |
+| `color.tone.mint` / `.peach` / `.butter` | `#CFE8DE` / `#FFE0D4` / `#FBE7B4` | Kartu langkah dan latar ilustrasi, dengan teks `color.text` |
+| `color.background` | `#F7F3EA` | Latar halaman, header |
 | `color.surface` | `#FFFFFF` | Kartu, form, dialog |
-| `color.surface.sunken` | `#EAF0EF` | Area sekunder |
-| `color.surface.inverse` | `#152A33` | Seksi gelap dan stage interview |
-| `color.text` | `#152A33` | Teks utama |
-| `color.text.muted` | `#4A5F68` | Teks sekunder |
-| `color.text.inverse` | `#FFFFFF` | Teks di bidang gelap atau brand |
-| `color.text.inverse.muted` | `#B9C9CE` | Teks sekunder di bidang gelap |
-| `color.border` | `#D5DFE0` | Pemisah dekoratif |
-| `color.border.control` | `#6F858D` | Batas input dan kontrol |
+| `color.surface.sunken` | `#EFE8D8` | Sidebar, footer, area sekunder |
+| `color.surface.inverse` | `#1C1A14` | Seksi gelap dan stage interview |
+| `color.text` | `#17150F` | Teks utama |
+| `color.text.muted` | `#575043` | Teks sekunder |
+| `color.text.inverse` | `#FFFDF7` | Teks di bidang gelap atau brand |
+| `color.text.inverse.muted` | `#CFC7B5` | Teks sekunder di bidang gelap |
+| `color.border` | `#E4DCC9` | Pemisah baris daftar |
+| `color.border.control` | `#857B68` | Batas input dan kontrol |
 | `color.focus` | `#1F55A8` | Cincin fokus di bidang terang |
 | `color.focus.inverse` | `#FF8A6B` | Cincin fokus di bidang gelap |
-| `color.disabled.bg` | `#E6EBEC` | Latar disabled |
-| `color.disabled.text` | `#5C6D74` | Teks disabled |
-| `color.success` / `.bg` | `#1D6B3A` / `#E5F4EA` | Berhasil |
-| `color.warning` / `.bg` | `#7A4B00` / `#FFF1D6` | Perlu perhatian, bukti kurang |
-| `color.error` / `.bg` | `#A8261F` / `#FDEAE8` | Gagal, aksi destruktif |
-| `color.info` / `.bg` | `#1F55A8` / `#E8F0FC` | Informasi |
+| `color.disabled.bg` | `#E6DFCF` | Latar disabled |
+| `color.disabled.text` | `#5F5849` | Teks disabled |
+| `color.success` / `.bg` | `#1D6B3A` / `#E1F1E4` | Berhasil |
+| `color.warning` / `.bg` | `#7A4B00` / `#FFEFCF` | Perlu perhatian, bukti kurang |
+| `color.error` / `.bg` | `#A8261F` / `#FCE6E2` | Gagal, aksi destruktif |
+| `color.info` / `.bg` | `#1F55A8` / `#E3ECFA` | Informasi |
 
-Kontras terhitung (WCAG 2.x): teks pada surface 14,88; muted pada surface 6,71; putih pada brand 6,09; teks pada accent 6,45; border.control pada surface 3,88; pasangan status 5,74 sampai 6,64.
+Kontras terhitung (WCAG 2.x): teks aksi utama 17,94; muted pada latar 7,20 dan pada sunken 6,53; brand pada latar 5,50 dan pada sunken 4,99; teks pada accent 7,91; border.control pada surface 4,17 dan pada latar 3,77; pasangan status 5,57 sampai 6,53.
 
 `color.accent` tidak dipakai sebagai teks di bidang terang. Status selalu disertai ikon atau teks, tidak hanya warna.
 
 ## 5. Tipografi
 
-Font aktif: **Manrope** (SIL OFL), di-host lokal melalui paket `@fontsource-variable/manrope` (tanpa CDN eksternal), bobot 400, 600, 700, 800. Fallback `system-ui, -apple-system, BlinkMacSystemFont, sans-serif`. Monospace menggunakan system stack `ui-monospace, SFMono-Regular, Menlo, monospace`.
+Khusus landing `/`: judul memakai **Barlow Condensed 800** (SIL OFL, lokal) lewat kelas `.lp-besar`, huruf besar, sudut gambar siku; teks tetap Outfit. Gaya ini tidak berlaku di halaman lain.
+
+Satu font untuk judul dan teks: **Outfit** (SIL OFL), di-host lokal di `src/assets/fonts/`. Hierarki dibentuk lewat ukuran dan bobot. Fallback `system-ui, -apple-system, BlinkMacSystemFont, sans-serif`. Monospace menggunakan system stack `ui-monospace, SFMono-Regular, Menlo, monospace`.
 
 | Token | Mobile | Tablet | Desktop | Line-height | Bobot | Pemakaian |
 |---|---|---|---|---|---|---|
-| `type.display` | 36 | 48 | 60 | 1.08 | 800 | Welcome dan Landing saja |
+| `type.display` | 38 | 52 | 56 | 1.04 | 700 | H1 halaman publik |
+| `type.headline` | 30 | 38 | 46 | 1.08 | 700 | Judul seksi halaman publik |
 | `type.h1` | 28 | 32 | 36 | 1.2 | 800 | Judul halaman, satu per halaman |
 | `type.h2` | 22 | 24 | 26 | 1.25 | 700 | Judul seksi |
 | `type.h3` | 18 | 18 | 20 | 1.3 | 700 | Judul blok |
@@ -108,21 +114,22 @@ Ukuran dalam px desain; implementasi memakai rem. Panjang baris baca 60 sampai 7
 
 | Token | Nilai | Pemakaian |
 |---|---|---|
-| `radius.sm` | 8 | Input, tag |
-| `radius.md` | 12 | Tombol, kartu |
-| `radius.lg` | 24 | Stage, adegan publik, bottom sheet |
-| `radius.full` | 999 | Avatar, toggle |
-| `border.default` | 1px | Pemisah, kartu |
+| `radius.sm` | 10 | Input, tag |
+| `radius.md` | 14 | Kotak di dalam kartu, opsi |
+| `radius.card` | 20 | Kartu |
+| `radius.lg` | 32 | Stage, blok besar halaman publik |
+| `radius.full` | 999 | Tombol, filter, nav aktif, avatar |
+| `border.default` | 1px | Input, opsi, pemisah baris daftar |
 | `shadow.raised` | `0 2px 8px rgb(21 42 51 / .08)` | Elemen melayang |
 | `shadow.overlay` | `0 12px 32px rgb(21 42 51 / .18)` | Dialog, drawer |
 
-Kartu memakai border, bukan shadow. Maksimum satu tingkat kontainer membulat di dalam kontainer lain.
+Kartu dibedakan lewat warna bidang, tanpa garis dan tanpa shadow; garis kartu hanya muncul pada mode kontras tinggi. Maksimum satu tingkat kontainer membulat di dalam kontainer lain.
 
 ## 8. Tombol
 
 | Varian | Tampilan | Aturan |
 |---|---|---|
-| Primary | brand, teks inverse | Satu per layar |
+| Primary | action.primary, teks on.action | Satu per layar |
 | Secondary | surface, border.control | Aksi pendamping |
 | Tertiary | teks brand | Aksi ringan |
 | Destructive | error, teks inverse | Selalu dengan konfirmasi |
@@ -143,9 +150,11 @@ Ukuran: `md` tinggi 44, `lg` 52 (mobile primary). Touch target minimum 44×44, j
 
 Item hanya untuk route yang benar-benar ada. Usulan urutan: Beranda, Career Target, Report, Learning Path, Progress; Profil di menu akun.
 
-- Desktop: sidebar kiri 240, item aktif berlatar brand.subtle, bergaris kiri, dan `aria-current="page"`.
+- Desktop: sidebar kiri 240, latar surface.sunken tanpa garis pembatas, item aktif berlatar action.primary, dan `aria-current="page"`.
 - Tablet: rail ikon dengan label pendek.
 - Mobile: bottom bar maksimum 5 item berlabel; sisanya di "Lainnya".
+- Halaman publik (`NavLinks`): tersembunyi selama hero tampil. Setelah hero lewat, hanya logo yang muncul; daftar halaman terbuka saat logo ditekan dan tertutup lewat Esc, klik di luar, atau pindah halaman. Halaman tanpa hero langsung menampilkan logo.
+- Header mobile aplikasi: tanpa garis pembatas; bayangan tipis (`shadow.raised`) hanya setelah halaman digulir.
 - Interview Room: navigasi global disembunyikan; tersedia tombol keluar dengan konfirmasi.
 
 ## 11. Kartu
@@ -174,7 +183,8 @@ Satu keluarga: ikon SVG inline berbasis path **Lucide** (lisensi ISC) di `src/co
 
 ## 14. Ilustrasi dan gambar
 
-- Ilustrasi 2D, garis bersih, shading sel dua tingkat, palet bagian 4 ditambah warna karakter.
+- Ilustrasi 2D gaya sketsa: garis tinta tebal sedikit bergoyang, warna datar yang boleh meleset tipis dari garis. File di `src/assets/rina/ilustrasi/`.
+- Ciri Rina mengikuti video ruang wawancara: rambut cokelat panjang, blazer navy, atasan krem, kalung, papan nama.
 - Rasio: hero 4:3 (desktop) dan 4:5 (mobile); stage 16:10 dan 3:4; spot 1:1.
 - Tentukan focal point; wajah Rina tidak boleh terpotong.
 - Selalu pasang `width`/`height` atau `aspect-ratio`. Gambar dekoratif memakai `alt=""`.

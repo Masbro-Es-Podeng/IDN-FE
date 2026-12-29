@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { Status, Tombol } from '../../components/ui'
 import { IconArrowRight, IconFlame } from '../../components/ui/Icons'
@@ -25,6 +25,20 @@ function GrafikTren({
   minNote: string
   formatDate: (iso?: string | null) => string
 }) {
+  // Lebar kanvas mengikuti wadah agar angka tetap 12px di layar kecil.
+  const wadahRef = useRef<HTMLDivElement>(null)
+  const [w, setW] = useState(600)
+  useLayoutEffect(() => {
+    const el = wadahRef.current
+    if (!el) return
+    const ukur = () => el.clientWidth > 0 && setW(el.clientWidth)
+    ukur()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(ukur)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [data.length])
+
   const titik = data.filter((d) => d.overall_score !== null) as {
     session_id?: string
     date?: string
@@ -35,13 +49,14 @@ function GrafikTren({
     return <p className="type-body text-text-muted">{minNote}</p>
   }
 
-  const w = 600
   const h = 170
   const x = (i: number) => 28 + (i * (w - 56)) / (titik.length - 1)
+  // Bila titik terlalu rapat, hanya skor terakhir yang diberi angka; tabel tetap memuat semuanya.
+  const rapat = (w - 56) / (titik.length - 1) < 26
   const y = (v: number) => h - 24 - (v / 100) * (h - 48)
 
   return (
-    <div className="space-y-3">
+    <div ref={wadahRef} className="space-y-3">
       <svg
         viewBox={`0 0 ${w} ${h}`}
         className="w-full"
@@ -61,27 +76,34 @@ function GrafikTren({
           fill="none"
           stroke="currentColor"
           strokeWidth="2.5"
-          className="text-brand"
+          pathLength={1}
+          className="garis-tumbuh text-brand"
           points={titik.map((t, i) => `${x(i)},${y(t.overall_score)}`).join(' ')}
         />
         {titik.map((t, i) => (
-          <g key={t.session_id ?? i}>
+          <g
+            key={t.session_id ?? i}
+            className="titik-tren"
+            style={{ animationDelay: `${Math.round((i / (titik.length - 1)) * 800)}ms` }}
+          >
             <circle cx={x(i)} cy={y(t.overall_score)} r="5" className="fill-brand" />
-            <text
-              x={x(i)}
-              y={y(t.overall_score) - 10}
-              textAnchor="middle"
-              className="fill-text text-[12px] font-semibold"
-            >
-              {Math.round(t.overall_score)}
-            </text>
+            {(!rapat || i === titik.length - 1) && (
+              <text
+                x={x(i)}
+                y={y(t.overall_score) - 10}
+                textAnchor="middle"
+                className="fill-text text-[12px] font-semibold"
+              >
+                {Math.round(t.overall_score)}
+              </text>
+            )}
           </g>
         ))}
       </svg>
 
       {/* Accessible data table alternative per P12 A11y spec */}
       <details className="type-caption text-text-muted">
-        <summary className="cursor-pointer font-semibold text-brand">
+        <summary className="cursor-pointer py-3 font-semibold text-brand">
           Lihat data grafik dalam tabel ({titik.length} sesi)
         </summary>
         <div className="mt-2 overflow-x-auto">
@@ -131,7 +153,7 @@ export default function ProgresPage() {
   const tren = d.score_trend.filter((item) => dalamPeriode(item.date))
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="masuk-berurutan space-y-6 pb-8">
       <JudulHalaman
         judul={t.progress.title}
         sub={t.progress.subtitle}
@@ -269,7 +291,7 @@ export default function ProgresPage() {
                         {tracking.data.ai_tracking.dimension_progress.map((dp) => (
                           <div
                             key={dp.dimension}
-                            className="rounded-[12px] border border-border bg-surface-sunken/50 p-3.5"
+                            className="rounded-[12px] bg-surface-sunken/50 p-3.5"
                           >
                             <div className="flex justify-between font-semibold text-text">
                               <span>{dp.dimension}</span>

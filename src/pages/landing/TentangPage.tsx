@@ -47,10 +47,10 @@ export default function TentangPage() {
 
   return (
     <LandingLayout>
-      <section className="border-b border-border bg-surface">
-        <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16 xl:px-8">
+      <section>
+        <div className="mx-auto max-w-[1200px] px-4 pt-10 md:px-6 md:pt-14 xl:px-8">
           <p className="type-caption font-semibold text-brand">Tentang INKARIER</p>
-          <h1 className="type-h1 mt-2 max-w-[22ch] text-text">
+          <h1 className="type-display mt-2 max-w-[20ch] text-text">
             Ruang latihan wawancara yang jujur, aman, dan membumi.
           </h1>
           <p className="type-body mt-4 max-w-[58ch] text-text-muted">
@@ -60,17 +60,16 @@ export default function TentangPage() {
       </section>
 
       <section className="mx-auto max-w-[1200px] px-4 pt-12 md:px-6 xl:px-8">
-        <div className="card overflow-hidden">
-          <div className="border-b border-border bg-surface-sunken px-6 py-4">
-            <h2 className="type-h2 text-text">Empat Prinsip Desain Kami</h2>
+        <div className="space-y-5">
+          <div>
+            <h2 className="type-headline text-text">Empat Prinsip Desain Kami</h2>
           </div>
-          <div className="divide-y divide-border md:grid md:grid-cols-2 md:divide-y-0">
-            {PRINSIP.map((p, idx) => (
+          <div className="grid gap-4 md:grid-cols-2">
+            {PRINSIP.map((p) => (
               <div
                 key={p.nomor}
-                className={`space-y-2 p-6 ${idx < 2 ? 'md:border-b md:border-border' : ''} ${
-                  idx % 2 === 0 ? 'md:border-r md:border-border' : ''
-                }`}
+                data-muncul=""
+                className="card space-y-2 p-6"
               >
                 <span className="font-mono text-[0.8125rem] font-semibold text-brand">{p.nomor}</span>
                 <h3 className="type-h3 text-text">{p.judul}</h3>
@@ -84,7 +83,7 @@ export default function TentangPage() {
       <section className="mx-auto max-w-[1200px] px-4 pt-12 md:px-6 xl:px-8">
         <div className="card space-y-6 p-6 md:p-8">
           <h2 className="type-h2 text-text">Pertanyaan Umum (FAQ)</h2>
-          <div className="divide-y divide-border border-y border-border">
+          <div className="divide-y divide-border">
             {FAQ.map((f, i) => {
               const terbuka = bukaFaq === i
               return (
@@ -106,9 +105,17 @@ export default function TentangPage() {
                       }`}
                     />
                   </button>
-                  {terbuka && (
-                    <p className="type-body pb-4 text-text-muted">{f.jawab}</p>
-                  )}
+                  <div
+                    inert={!terbuka}
+                    aria-hidden={!terbuka}
+                    className={`grid transition-[grid-template-rows,opacity] duration-[var(--motion-slow)] ease-[var(--ease-enter)] ${
+                      terbuka ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                    }`}
+                  >
+                    <div className="min-h-0 overflow-hidden">
+                      <p className="type-body pb-4 text-text-muted">{f.jawab}</p>
+                    </div>
+                  </div>
                 </div>
               )
             })}

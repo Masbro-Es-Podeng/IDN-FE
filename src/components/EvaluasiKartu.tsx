@@ -9,7 +9,7 @@ export function EvaluasiKartu({ ev, ringkas = false }: { ev: Evaluasi; ringkas?:
   return (
     <div className="space-y-5">
       {cukup ? (
-        <div className="rounded-[12px] border border-border bg-surface-sunken p-4">
+        <div className="rounded-[12px] bg-surface-sunken p-4">
           <p className="type-caption font-semibold text-text-muted">Skor dari evaluasi AI (skala 0–100)</p>
           <p className="mt-1 font-display text-[2rem] font-extrabold leading-none tabular-nums text-text">
             {Math.round(ev.overall_score!)}
@@ -119,8 +119,8 @@ export function EvaluasiKartu({ ev, ringkas = false }: { ev: Evaluasi; ringkas?:
       )}
 
       {ev.improved_example && !ringkas && (
-        <details className="rounded-[8px] border border-border bg-surface-sunken/50 px-3.5 py-2.5 text-[0.9375rem]">
-          <summary className="cursor-pointer font-semibold text-brand">Contoh jawaban yang lebih kuat</summary>
+        <details className="rounded-[8px] bg-surface-sunken/50 px-3.5 py-2.5 text-[0.9375rem]">
+          <summary className="cursor-pointer py-3 font-semibold text-brand">Contoh jawaban yang lebih kuat</summary>
           <p className="mt-2 text-text-muted">{ev.improved_example}</p>
         </details>
       )}

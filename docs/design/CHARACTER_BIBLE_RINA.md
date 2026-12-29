@@ -18,6 +18,8 @@ AI Interviewer dan coach INKARIER. Tampil dewasa (kesan akhir 20-an), tenang, in
 
 ## Siluet dan ciri
 
+> Catatan 2026-12-29: ilustrasi yang dipakai mengikuti Rina di video ruang wawancara (rambut cokelat panjang, blazer navy, papan nama), bukan usulan bob, jepit coral, dan blazer teal di bawah. Tim perlu memutuskan mana yang final.
+
 Harus dikenali dari siluet hitam dan pada 40px.
 
 - **Rambut:** bob sebahu asimetris; sisi kiri layar lebih panjang dan jatuh di bawah dagu, sisi lain terselip di belakang telinga. Satu helai melengkung di ubun-ubun tidak dipakai (terlalu generik).
@@ -76,6 +78,7 @@ Pemicu tiap state ada di [design.md bagian 15](../../design.md). Tidak ada lip-s
 
 | Aset | Creator | Metode | Sumber/file kerja | Lisensi/ownership | Tanggal | Status |
 |---|---|---|---|---|---|---|
+| Ilustrasi SVG Rina (`src/assets/rina/ilustrasi/`) | Claude (AI), atas permintaan developer FE | SVG dari kode; ciri mengikuti video `rina-idle` | `src/assets/rina/ilustrasi/*.svg` | Perlu dicek tim terhadap aturan lomba | 2026-12-29 | Dipakai |
 | Master sheet Rina | TO BE RECORDED | TO BE RECORDED | TO BE RECORDED | TO BE RECORDED | TO BE RECORDED | Belum dibuat |
 
 Tidak boleh tracing, menyalin karakter berhak cipta, memakai stock tanpa lisensi, atau mengklaim gambar AI sebagai buatan tangan. Bila audit menemukan aset karakter lama dengan identitas lain, catat sebagai legacy di [arsitektur](REDESIGN_ARCHITECTURE.md); jangan diubah.

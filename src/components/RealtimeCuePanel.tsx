@@ -87,7 +87,7 @@ export function RealtimeCuePanel({
   return (
     <aside
       aria-label="Umpan balik langsung sementara"
-      className="rounded-[12px] border border-border bg-surface-sunken px-3.5 py-3 text-[0.8125rem]"
+      className="rounded-[12px] bg-surface-sunken px-3.5 py-3 text-[0.8125rem]"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -98,7 +98,7 @@ export function RealtimeCuePanel({
         <button
           type="button"
           onClick={() => setEnabled((prev) => !prev)}
-          className="min-h-[32px] rounded-[8px] px-2 font-semibold text-brand hover:bg-brand-subtle"
+          className="min-h-[44px] rounded-[10px] px-3 font-semibold text-brand hover:bg-brand-subtle"
         >
           {enabled ? 'Nonaktifkan' : 'Aktifkan'}
         </button>

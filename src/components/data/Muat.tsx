@@ -36,7 +36,7 @@ export function useMuat<T>(ambil: () => Promise<T>, deps: unknown[] = []) {
 
 export function Memuat({ pesan = 'Memuat…' }: { pesan?: string }) {
   return (
-    <div className="space-y-4 py-6" role="status" aria-live="polite">
+    <div className="muncul-tunda space-y-4 py-6" role="status" aria-live="polite">
       <div className="flex items-center gap-3 text-[0.9375rem] text-text-muted">
         <span
           className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-border-control border-t-brand"
@@ -44,7 +44,7 @@ export function Memuat({ pesan = 'Memuat…' }: { pesan?: string }) {
         />
         <span>{pesan}</span>
       </div>
-      <div className="card space-y-3 p-5" aria-hidden="true">
+      <div className="card kerangka space-y-3 p-5" aria-hidden="true">
         <div className="h-5 w-48 rounded-[8px] bg-surface-sunken" />
         <div className="h-4 w-full rounded-[8px] bg-surface-sunken" />
         <div className="h-4 w-3/4 rounded-[8px] bg-surface-sunken" />

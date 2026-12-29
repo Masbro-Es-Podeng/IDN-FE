@@ -4,6 +4,7 @@ import { EvaluasiKartu } from '../../components/EvaluasiKartu'
 import { FocusShell } from '../../components/layout/FocusShell'
 import { RealtimeCuePanel } from '../../components/RealtimeCuePanel'
 import { RinaAvatar, RinaStage, type RinaState } from '../../components/rina/Rina'
+import { RinaVideo } from '../../components/rina/RinaVideo'
 import { BarProgres, Tombol } from '../../components/ui'
 import {
   IconArrowLeft,
@@ -129,6 +130,7 @@ export default function SesiLatihan() {
   const [modeStt, setModeStt] = useState<'server' | 'browser'>(() => (dukungan.serverStt ? 'server' : 'browser'))
   const [sedangTranskrip, setSedangTranskrip] = useState(false)
   const [bicaraFeedback, setBicaraFeedback] = useState(false)
+  const [rinaBicara, setRinaBicara] = useState(false)
   const [selesaiSaatDibuka, setSelesaiSaatDibuka] = useState<'completed' | 'cancelled' | 'failed' | null>(null)
   const [dialogKeluar, setDialogKeluar] = useState(false)
   const [drawerRiwayat, setDrawerRiwayat] = useState(false)
@@ -143,6 +145,12 @@ export default function SesiLatihan() {
   const cameraStreamRef = useRef<MediaStream | null>(null)
 
   const perekamRef = useRef<Perekam | null>(null)
+  const terpasangRef = useRef(true)
+  // Ref agar pertanyaan pertama (diminta sebelum setelan selesai dimuat) tetap memakai setelan suara terbaru.
+  const setelanRef = useRef<Pengaturan | null>(null)
+  useEffect(() => {
+    setelanRef.current = setelan.data ?? null
+  }, [setelan.data])
   const kunciSubmitRef = useRef<Record<string, string>>({})
   const kunciNextRef = useRef<Record<number, string>>({})
   const sedangMemintaNextRef = useRef(false)
@@ -183,10 +191,14 @@ export default function SesiLatihan() {
     }
   }, [kameraAktif])
 
-  useEffect(() => () => {
-    matikanMic()
-    matikanKamera()
-    hentikanBicara()
+  useEffect(() => {
+    terpasangRef.current = true
+    return () => {
+      terpasangRef.current = false
+      matikanMic()
+      matikanKamera()
+      hentikanBicara()
+    }
   }, [matikanMic, matikanKamera])
 
   async function toggleKamera() {
@@ -219,6 +231,7 @@ export default function SesiLatihan() {
 
   const tanya = useCallback(
     async (t: GiliranWawancara, lang: string) => {
+      if (!terpasangRef.current) return
       if (!dukungan.tts) {
         setFase('WAITING_FOR_USER')
         return
@@ -227,13 +240,15 @@ export default function SesiLatihan() {
       setFase('HR_SPEAKING')
       await bicara(t.question_text, {
         lang,
-        rate: (setelan.data?.voice_rate ?? 100) / 100,
-        volume: (setelan.data?.voice_volume ?? 100) / 100,
+        rate: (setelanRef.current?.voice_rate ?? 100) / 100,
+        volume: (setelanRef.current?.voice_volume ?? 100) / 100,
+        onMulai: () => setRinaBicara(true),
       })
+      setRinaBicara(false)
       await new Promise((r) => setTimeout(r, 300))
       setFase((f) => (f === 'HR_SPEAKING' ? 'WAITING_FOR_USER' : f))
     },
-    [matikanMic, setelan.data],
+    [matikanMic],
   )
 
   const cekEvaluasi = useCallback(async (attemptId: string) => {
@@ -406,13 +421,14 @@ export default function SesiLatihan() {
       }
 
       if (d.turns.length === 0) {
-        await mintaPertanyaanBerikutnya(d, false)
+        await mintaPertanyaanBerikutnya(d, true)
         return
       }
 
       const belum = giliranBelumDinilai(d.turns)
       const i = belum ? d.turns.indexOf(belum) : d.turns.length - 1
-      siapkanGiliran(d, i, false)
+      // Sesi baru: bacakan pertanyaan pertama. Saat halaman dibuka ulang, pengguna memakai "Dengarkan ulang".
+      siapkanGiliran(d, i, st === 'created')
     } catch (e) {
       setErrorMuat(pesanError(e))
     }
@@ -458,7 +474,8 @@ export default function SesiLatihan() {
         setError(PESAN_ERROR_MIC[kode] ?? 'Mikrofon bermasalah. Kamu bisa menjawab dengan mengetik.')
         if (kode === 'stt-unavailable' && dukungan.browserStt && modeStt === 'server') {
           setModeStt('browser')
-        } else {
+        } else if (kode === 'not-allowed' || kode === 'audio-capture') {
+          // Hanya masalah mikrofon yang memaksa mode ketik; kegagalan transkrip boleh dicoba lagi.
           setPaksaTeks(true)
         }
         setFase('WAITING_FOR_USER')
@@ -600,7 +617,11 @@ export default function SesiLatihan() {
       lang: bahasa,
       rate: (setelan.data?.voice_rate ?? 100) / 100,
       volume: (setelan.data?.voice_volume ?? 100) / 100,
-    }).finally(() => setBicaraFeedback(false))
+      onMulai: () => setRinaBicara(true),
+    }).finally(() => {
+      setRinaBicara(false)
+      setBicaraFeedback(false)
+    })
   }
 
   function jawabUlang() {
@@ -730,6 +751,11 @@ export default function SesiLatihan() {
   const sudahBatasMaks = turns.length >= progressTotal
   const hasDraft = teks.trim().length > 0
   const { rinaState, label: statusLabel } = mapFaseToRina(fase, composerFocused || hasDraft)
+  const statusRina = rinaBicara
+    ? 'Rina sedang berbicara'
+    : fase === 'HR_SPEAKING'
+      ? 'Rina bersiap membacakan pertanyaan'
+      : statusLabel
   const micBisaDitekan =
     fase === 'RECORDING' || (voice && (fase === 'WAITING_FOR_USER' || fase === 'TRANSCRIPT_REVIEW'))
   const modeLabel =
@@ -738,7 +764,7 @@ export default function SesiLatihan() {
       : 'Interview berbasis teks'
 
   const header = (
-    <header className="sticky top-0 z-20 border-b border-border bg-surface">
+    <header className="sticky top-0 z-20 bg-background">
       <div className="mx-auto flex h-[60px] max-w-[1280px] items-center justify-between gap-3 px-4 md:px-6">
         <button
           type="button"
@@ -795,44 +821,34 @@ export default function SesiLatihan() {
 
   return (
     <FocusShell header={header}>
-      <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-4 px-4 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:px-6 xl:h-[calc(100dvh-60px)] xl:grid xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-6 xl:overflow-hidden xl:py-5">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-4 px-4 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] md:px-6 xl:h-[max(calc(100dvh-61px),540px)] xl:flex-none xl:grid xl:grid-rows-[minmax(0,1fr)] xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:gap-6 xl:overflow-hidden xl:py-5">
         {/* LEFT / TOP: STAGE RINA (surface.inverse, collapses to compact avatar when mobile keyboard opens) */}
         <section
           aria-label="Panggung Rina"
-          className={`surface-inverse stage-surface flex min-w-0 flex-col justify-between overflow-hidden ${
+          className={`surface-inverse stage-surface flex min-w-0 shrink-0 flex-col overflow-hidden xl:h-full xl:min-h-0 ${
             keyboardOpen
               ? 'hidden md:flex'
-              : 'min-h-[220px] max-h-[38dvh] md:max-h-[42dvh] xl:h-full xl:max-h-none'
+              : ''
           }`}
         >
-          <div className="flex flex-1 flex-col gap-3 overflow-hidden p-4 md:p-5">
-            {/* Stage grid: Rina dominant; optional local camera preview only when turned ON */}
-            <div
-              className={`grid min-h-0 flex-1 gap-3 ${
-                kameraAktif ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1'
-              }`}
-            >
-              <RinaStage
-                state={rinaState}
-                variant="stage"
-                statusText={statusLabel}
-                caption={modeLabel}
-                className="min-h-0 flex-1"
-              />
+          <div className="flex min-h-0 flex-col p-3 md:p-4 xl:flex-1">
+            {/* Kamera pengguna melayang di kanan atas video Rina; ukurannya proporsional agar wajah Rina tetap terlihat. */}
+            <div className="relative grid h-[clamp(150px,32dvh,340px)] grid-cols-1 grid-rows-[minmax(0,1fr)] xl:h-auto xl:min-h-0 xl:flex-1">
+              <RinaVideo bicara={rinaBicara} statusText={statusRina} berpikir={rinaState === 'thinking'} />
 
               {kameraAktif && (
-                <div className="relative flex min-h-[160px] flex-col overflow-hidden rounded-[16px] border border-white/15 bg-black/40">
+                <div className="absolute top-2 right-2 aspect-[3/4] max-h-[65%] w-[24%] max-w-[200px] min-w-[72px] overflow-hidden rounded-[12px] border-2 border-white/80 bg-surface-inverse shadow-lg sm:top-3 sm:right-3 sm:aspect-[4/3]">
                   <video
                     ref={videoRef}
                     autoPlay
                     muted
                     playsInline
-                    className="h-full w-full flex-1 object-cover [transform:scaleX(-1)]"
+                    className="absolute inset-0 h-full w-full object-cover [transform:scaleX(-1)]"
                     aria-label="Pratinjau kamera lokal kamu"
                   />
-                  <div className="flex items-center justify-between gap-2 bg-black/65 px-3 py-2 text-[0.75rem] text-text-inverse">
+                  <div className="absolute inset-x-0 bottom-0 truncate bg-black/65 px-2 py-1 text-[0.6875rem] text-text-inverse">
                     <span className="font-semibold">Kamu</span>
-                    <span className="text-text-inverse-muted">Pratinjau lokal · tidak direkam/dikirim</span>
+                    <span className="hidden text-text-inverse-muted md:inline"> · tidak direkam</span>
                   </div>
                 </div>
               )}
@@ -922,7 +938,7 @@ export default function SesiLatihan() {
         {/* RIGHT / BOTTOM: QUESTION + COMPOSER WORKSPACE */}
         <section
           aria-label="Pertanyaan dan jawaban"
-          className="card flex min-w-0 flex-1 flex-col overflow-hidden xl:h-full"
+          className="card flex min-w-0 flex-1 shrink-0 flex-col overflow-hidden xl:h-full xl:min-h-0"
         >
           {/* Compact Rina strip shown ONLY on mobile when virtual keyboard is open */}
           {keyboardOpen && (
@@ -1062,9 +1078,9 @@ export default function SesiLatihan() {
                           type="button"
                           aria-pressed={modeStt === 'server'}
                           onClick={() => setModeStt('server')}
-                          className={`min-h-[34px] rounded-[8px] px-2.5 text-[0.75rem] font-semibold transition-colors ${
+                          className={`min-h-[44px] rounded-[10px] px-3 text-[0.75rem] font-semibold transition-colors ${
                             modeStt === 'server'
-                              ? 'bg-brand text-text-inverse'
+                              ? 'bg-action-primary text-on-action'
                               : 'border border-border bg-surface text-text-muted hover:text-text'
                           }`}
                         >
@@ -1074,9 +1090,9 @@ export default function SesiLatihan() {
                           type="button"
                           aria-pressed={modeStt === 'browser'}
                           onClick={() => setModeStt('browser')}
-                          className={`min-h-[34px] rounded-[8px] px-2.5 text-[0.75rem] font-semibold transition-colors ${
+                          className={`min-h-[44px] rounded-[10px] px-3 text-[0.75rem] font-semibold transition-colors ${
                             modeStt === 'browser'
-                              ? 'bg-brand text-text-inverse'
+                              ? 'bg-action-primary text-on-action'
                               : 'border border-border bg-surface text-text-muted hover:text-text'
                           }`}
                         >
@@ -1157,7 +1173,7 @@ export default function SesiLatihan() {
                   </StatusBanner>
                 )}
                 <div
-                  className="min-h-[120px] rounded-[12px] border border-border bg-surface-sunken p-4 text-[1rem] leading-[1.6] text-text"
+                  className="min-h-[120px] rounded-[12px] bg-surface-sunken p-4 text-[1rem] leading-[1.6] text-text"
                   aria-live="polite"
                 >
                   {sedangTranskrip ? (
@@ -1319,7 +1335,7 @@ export default function SesiLatihan() {
                   </div>
                   <p className="font-medium text-text">{t.question_text}</p>
                   {att && (
-                    <div className="mt-3 rounded-[8px] border border-border bg-surface-sunken px-3 py-2">
+                    <div className="mt-3 rounded-[8px] bg-surface-sunken px-3 py-2">
                       <span className="block text-[0.75rem] font-semibold text-text-muted">
                         Jawabanmu · {att.transcript_source === 'voice' ? 'suara' : 'teks'}
                       </span>

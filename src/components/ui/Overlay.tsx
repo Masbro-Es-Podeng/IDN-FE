@@ -42,7 +42,7 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[rgb(21_42_51/0.48)] p-0 md:items-center md:p-6"
+      className="tirai fixed inset-0 z-50 flex items-end justify-center bg-[rgb(23_21_15/0.48)] p-0 md:items-center md:p-6"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
@@ -54,7 +54,7 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
-        className="w-full max-w-[480px] rounded-t-[24px] border border-border bg-surface p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-text shadow-[var(--shadow-overlay)] outline-none md:rounded-[12px] md:pb-6"
+        className="panel-dialog w-full max-w-[480px] rounded-t-[24px] bg-surface p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-text shadow-[var(--shadow-overlay)] outline-none md:rounded-[24px] md:pb-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -119,7 +119,7 @@ export function Drawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-end bg-[rgb(21_42_51/0.48)] md:items-stretch"
+      className="tirai fixed inset-0 z-50 flex items-end justify-end bg-[rgb(23_21_15/0.48)] md:items-stretch"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
@@ -131,9 +131,9 @@ export function Drawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="drawer-title"
-        className="flex max-h-[85dvh] w-full flex-col rounded-t-[24px] border-t border-border bg-surface text-text shadow-[var(--shadow-overlay)] outline-none md:h-dvh md:max-h-dvh md:max-w-[420px] md:rounded-none md:border-t-0 md:border-l"
+        className="panel-samping flex max-h-[85dvh] w-full flex-col rounded-t-[24px] bg-surface text-text shadow-[var(--shadow-overlay)] outline-none md:h-dvh md:max-h-dvh md:max-w-[420px] md:rounded-none md:rounded-l-[24px]"
       >
-        <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
+        <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-3">
           <div className="min-w-0">
             <h2 id="drawer-title" className="type-h3 text-text">
               {title}

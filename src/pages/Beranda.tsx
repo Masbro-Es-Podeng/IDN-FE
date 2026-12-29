@@ -73,12 +73,12 @@ export default function Beranda() {
       {/* Desktop 8/4 layout per P05 spec; Tablet full hero then 2-col; Mobile single column */}
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
         {/* Primary Column (8 cols) */}
-        <div className="min-w-0 space-y-6">
+        <div className="masuk-berurutan min-w-0 space-y-6">
           {/* Feature Panel: One clear next action */}
           <section className="stage-surface surface-inverse p-5 md:p-6" aria-labelledby="judul-aksi-utama">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-start gap-4">
-                <RinaAvatar size={48} inverse className="mt-0.5" />
+                <RinaAvatar size={64} inverse className="mt-0.5" />
                 <div className="min-w-0 space-y-1">
                   <p className="type-caption font-semibold text-accent">{nextAction.eyebrow}</p>
                   <h2 id="judul-aksi-utama" className="type-h2 text-text-inverse">
@@ -223,7 +223,7 @@ export default function Beranda() {
         </div>
 
         {/* Secondary Sidebar (4 cols on Desktop, 2-col on Tablet, stacked on Mobile) */}
-        <aside className="grid min-w-0 gap-6 md:grid-cols-2 xl:grid-cols-1">
+        <aside className="masuk-berurutan grid min-w-0 gap-6 md:grid-cols-2 xl:grid-cols-1">
           {/* Active Career Targets */}
           <section className="card space-y-3 p-5" aria-labelledby="judul-target">
             <div className="flex items-baseline justify-between gap-2">
@@ -338,11 +338,11 @@ export default function Beranda() {
               <p className="type-caption text-text-muted">{t.dashboard.avgScoreHint}</p>
             )}
 
-            <div className="flex items-start gap-2.5 border-t border-border pt-3">
-              <IconFlame size={18} className="mt-0.5 text-brand" />
+            <div className="flex items-start gap-2.5 rounded-[14px] bg-tone-butter p-3">
+              <IconFlame size={18} className="api-nyala mt-0.5 text-text" />
               <p className="type-caption text-text">
                 <strong>{d.private_streak.current_streak_days} hari</strong> aktif berturut-turut.{' '}
-                <span className="text-text-muted">Hanya kamu yang melihat ini.</span>
+                <span>Hanya kamu yang melihat ini.</span>
               </p>
             </div>
           </section>

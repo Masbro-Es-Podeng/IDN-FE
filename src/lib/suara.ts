@@ -99,7 +99,7 @@ function bersihkanAudioAktif() {
 
 function bicaraBrowser(
   teks: string,
-  opsi: { locale: 'id-ID' | 'en-US'; rate: number; volume: number },
+  opsi: { locale: 'id-ID' | 'en-US'; rate: number; volume: number; onMulai?: () => void },
   seq: number,
 ): Promise<void> {
   return new Promise((resolve) => {
@@ -114,6 +114,9 @@ function bicaraBrowser(
         .getVoices()
         .find((v) => v.lang.toLowerCase().startsWith(opsi.locale.slice(0, 2)))
       if (suara) u.voice = suara
+      u.onstart = () => {
+        if (seq === activeTtsSeq) opsi.onMulai?.()
+      }
       u.onend = () => resolve()
       u.onerror = () => resolve()
       speechSynthesis.speak(u)
@@ -126,10 +129,11 @@ function bicaraBrowser(
 /**
  * Bicara menggunakan TTS neural server (`POST /api/v1/speech/tts`) dengan fallback
  * otomatis ke Web Speech API browser. Resolve saat selesai/dibatalkan.
+ * `onMulai` dipanggil ketika suara benar-benar mulai terdengar (setelah audio selesai dimuat).
  */
 export async function bicara(
   teks: string,
-  opsi: { lang?: string; rate?: number; volume?: number } = {},
+  opsi: { lang?: string; rate?: number; volume?: number; onMulai?: () => void } = {},
 ): Promise<void> {
   const cleaned = teks.trim()
   if (!cleaned || !dukungan.tts) return
@@ -194,7 +198,9 @@ export async function bicara(
         }
         resolve(false)
       }
-      audio.play().catch(() => {
+      audio.play().then(() => {
+        if (seq === activeTtsSeq) opsi.onMulai?.()
+      }).catch(() => {
         if (seq === activeTtsSeq) {
           activeResolve = null
           bersihkanAudioAktif()
@@ -204,12 +210,12 @@ export async function bicara(
     })
 
     if (!played && seq === activeTtsSeq) {
-      await bicaraBrowser(cleaned, { locale, rate, volume }, seq)
+      await bicaraBrowser(cleaned, { locale, rate, volume, onMulai: opsi.onMulai }, seq)
     }
   } catch (e) {
     if ((e as Error)?.name === 'AbortError' || seq !== activeTtsSeq) return
     activeTtsAbort = null
-    await bicaraBrowser(cleaned, { locale, rate, volume }, seq)
+    await bicaraBrowser(cleaned, { locale, rate, volume, onMulai: opsi.onMulai }, seq)
   }
 }
 
@@ -421,6 +427,8 @@ function mulaiRekamBrowser(opsi: {
   }
   sr.onerror = (e) => {
     if (e.error === 'no-speech' || e.error === 'aborted') return
+    // Cegah onend memulai ulang pengenalan setelah error dilaporkan.
+    dibatalkan = true
     opsi.onError(e.error)
   }
   sr.onend = () => {
@@ -495,10 +503,10 @@ export function mulaiRekam(opsi: {
 
 export const PESAN_ERROR_MIC: Record<string, string> = {
   'not-allowed': 'Izin mikrofon ditolak. Kamu tetap bisa menjawab dengan mengetik.',
-  'service-not-allowed': 'Pengenalan suara tidak diizinkan di browser ini. Gunakan mode ketik.',
+  'service-not-allowed': 'Pengenalan suara tidak diizinkan di browser ini. Coba mesin transkrip lain atau gunakan mode ketik.',
   'audio-capture': 'Mikrofon tidak terdeteksi. Kamu tetap bisa menjawab dengan mengetik.',
   network: 'Pengenalan suara butuh koneksi internet. Gunakan mode ketik saat offline.',
   'empty-audio': 'Tidak ada suara yang terdengar. Coba rekam ulang atau gunakan mode ketik.',
   'stt-unavailable': 'Layanan transkrip AI sedang belum tersedia. Gunakan mode ketik atau beralih ke Live Browser.',
-  'stt-failed': 'Gagal mentranskrip audio. Silakan coba rekam ulang atau gunakan mode ketik.',
+  'stt-failed': 'Gagal mentranskrip audio. Silakan rekam ulang, ganti mesin transkrip, atau gunakan mode ketik.',
 }

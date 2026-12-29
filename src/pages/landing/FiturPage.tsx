@@ -8,6 +8,7 @@ import { sfx } from '../../lib/efek'
 
 const RINA_STATES: {
   kode: string
+  label: string
   rinaState: RinaState
   judul: string
   badge: string
@@ -16,6 +17,7 @@ const RINA_STATES: {
 }[] = [
   {
     kode: 'speaking',
+    label: 'Bertanya',
     rinaState: 'speaking',
     judul: 'Rina menyampaikan pertanyaan',
     badge: 'Fokus membaca / mendengar',
@@ -24,6 +26,7 @@ const RINA_STATES: {
   },
   {
     kode: 'listening',
+    label: 'Mendengarkan',
     rinaState: 'listening',
     judul: 'Giliranmu menjawab',
     badge: 'Mode teks atau suara browser',
@@ -32,6 +35,7 @@ const RINA_STATES: {
   },
   {
     kode: 'thinking',
+    label: 'Menilai',
     rinaState: 'thinking',
     judul: 'Evaluasi berbasis bukti berjalan',
     badge: 'Verifikasi transkrip',
@@ -40,6 +44,7 @@ const RINA_STATES: {
   },
   {
     kode: 'encouraging',
+    label: 'Umpan balik',
     rinaState: 'encouraging',
     judul: 'Umpan balik siap ditinjau',
     badge: 'Kutipan & saran konkret',
@@ -48,6 +53,7 @@ const RINA_STATES: {
   },
   {
     kode: 'connection_error',
+    label: 'Gangguan koneksi',
     rinaState: 'connection_error',
     judul: 'Pemulihan gangguan tanpa kehilangan teks',
     badge: 'Mode teks selalu siap',
@@ -85,10 +91,10 @@ export default function FiturPage() {
 
   return (
     <LandingLayout>
-      <section className="border-b border-border bg-surface">
-        <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16 xl:px-8">
+      <section>
+        <div className="mx-auto max-w-[1200px] px-4 pt-10 md:px-6 md:pt-14 xl:px-8">
           <p className="type-caption font-semibold text-brand">Fitur & Mekanik Latihan</p>
-          <h1 className="type-h1 mt-2 max-w-[22ch] text-text">
+          <h1 className="type-display mt-2 max-w-[20ch] text-text">
             Alur latihan wawancara yang jelas dari target hingga laporan.
           </h1>
           <p className="type-body mt-4 max-w-[58ch] text-text-muted">
@@ -99,7 +105,7 @@ export default function FiturPage() {
 
       <section className="mx-auto max-w-[1200px] px-4 pt-12 md:px-6 xl:px-8">
         <div className="card space-y-6 p-6 md:p-8">
-          <div className="space-y-1 border-b border-border pb-4">
+          <div className="space-y-1">
             <h2 className="type-h2 text-text">Status Ruang Wawancara Rina</h2>
             <p className="type-body text-text-muted">
               Pilih status di bawah untuk melihat bagaimana ekspresi Rina mengikuti state sesi yang nyata.
@@ -117,13 +123,13 @@ export default function FiturPage() {
                   sfx.klik()
                   setStateIdx(i)
                 }}
-                className={`min-h-[44px] rounded-[12px] border px-4 text-[0.875rem] font-semibold transition-colors ${
+                className={`min-h-[44px] rounded-full border px-4 text-[0.875rem] font-semibold transition-colors ${
                   i === stateIdx
-                    ? 'border-brand bg-brand text-text-inverse'
+                    ? 'border-action-primary bg-action-primary text-on-action'
                     : 'border-border-control bg-surface text-text hover:bg-surface-sunken'
                 }`}
               >
-                {s.kode}
+                {s.label}
               </button>
             ))}
           </div>
@@ -136,13 +142,13 @@ export default function FiturPage() {
               className="min-h-[240px]"
             />
 
-            <div className="flex flex-col justify-between gap-4 rounded-[12px] border border-border bg-surface-sunken/50 p-5">
-              <div className="space-y-3">
+            <div className="flex flex-col justify-between gap-4 rounded-[12px] bg-surface-sunken/50 p-5">
+              <div key={aktif.kode} className="ganti-isi space-y-3">
                 <Status jenis="info">{aktif.badge}</Status>
                 <h3 className="type-h2 text-text">{aktif.judul}</h3>
                 <p className="type-body text-text-muted">{aktif.isi}</p>
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <span className="type-caption font-semibold text-text">{aktif.aksi}</span>
                 <Link to="/latihan" onClick={() => sfx.klik()} className="btn btn-primary">
                   Coba simulasi
@@ -155,17 +161,16 @@ export default function FiturPage() {
       </section>
 
       <section className="mx-auto max-w-[1200px] px-4 pt-12 md:px-6 xl:px-8">
-        <div className="card overflow-hidden">
-          <div className="border-b border-border bg-surface-sunken px-6 py-4">
-            <h2 className="type-h2 text-text">Empat Pilar Platform INKARIER</h2>
+        <div className="space-y-5">
+          <div>
+            <h2 className="type-headline text-text">Empat Pilar Platform INKARIER</h2>
           </div>
-          <div className="divide-y divide-border md:grid md:grid-cols-2 md:divide-y-0">
-            {PILAR_FITUR.map((t, idx) => (
+          <div className="grid gap-4 md:grid-cols-2">
+            {PILAR_FITUR.map((t) => (
               <div
                 key={t.nama}
-                className={`space-y-2 p-6 ${idx < 2 ? 'md:border-b md:border-border' : ''} ${
-                  idx % 2 === 0 ? 'md:border-r md:border-border' : ''
-                }`}
+                data-muncul=""
+                className="card space-y-2 p-6"
               >
                 <span className="font-mono text-[0.8125rem] font-semibold text-brand">
                   PILAR {t.nomor}

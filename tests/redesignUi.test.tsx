@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from '../src/auth/AuthProvider'
 import { LocaleProvider } from '../src/lib/i18n'
-import { RinaAvatar, RinaStage, ScenePlaceholder } from '../src/components/rina/Rina'
+import { RinaAvatar, RinaScene, RinaStage } from '../src/components/rina/Rina'
 import Sambut from '../src/pages/Sambut'
 import SesiLatihan from '../src/pages/latihan/SesiLatihan'
 
@@ -19,24 +19,25 @@ describe('INKARIER Redesign UI & No-AI-Slop Invariants', () => {
     vi.restoreAllMocks()
   })
 
-  it('renders labeled Rina placeholders (R-01..R-09, S-01..S-05) without legacy mascot Inko', () => {
+  it('renders Rina illustrations (stage, avatar, scenes) without placeholders or legacy mascot Inko', () => {
     const { container } = render(
       <div>
         <RinaStage state="idle" />
         <RinaStage state="thinking" />
         <RinaStage state="connection_error" />
         <RinaAvatar size={48} />
-        <ScenePlaceholder id="S-01" />
-        <ScenePlaceholder id="S-05" />
+        <RinaScene id="S-01" />
+        <RinaScene id="S-05" />
       </div>,
     )
 
-    expect(screen.getByText('PLACEHOLDER R-01')).toBeTruthy()
-    expect(screen.getByText('PLACEHOLDER R-03')).toBeTruthy()
-    expect(screen.getByText('PLACEHOLDER R-06')).toBeTruthy()
-    expect(screen.getByText('R-09')).toBeTruthy()
-    expect(screen.getByText('PLACEHOLDER S-01')).toBeTruthy()
-    expect(screen.getByText('PLACEHOLDER S-05')).toBeTruthy()
+    for (const id of ['R-01', 'R-03', 'R-06']) {
+      expect(container.querySelector(`[data-asset-id="${id}"] img[src*="rina-"]`)).toBeTruthy()
+    }
+    expect(screen.getByAltText('Rina, AI Interviewer INKARIER')).toBeTruthy()
+    expect(container.querySelector('img[data-asset-id="S-01"]')).toBeTruthy()
+    expect(container.querySelector('img[data-asset-id="S-05"]')).toBeTruthy()
+    expect(container.textContent).not.toContain('PLACEHOLDER')
     expect(container.textContent).not.toContain('Inko')
   })
 
@@ -61,9 +62,10 @@ describe('INKARIER Redesign UI & No-AI-Slop Invariants', () => {
       </LocaleProvider>,
     )
 
-    expect(screen.getByText('PLACEHOLDER S-01')).toBeTruthy()
-    expect(screen.getByText('PLACEHOLDER S-05')).toBeTruthy()
-    expect(screen.getByText(/Contoh laporan/i)).toBeTruthy()
+    expect(container.querySelector('img[data-asset-id="S-01"]')).toBeTruthy()
+    expect(container.querySelector('img[data-asset-id="S-05"]')).toBeTruthy()
+    expect(container.textContent).not.toContain('PLACEHOLDER')
+    expect(screen.getByText(/Contoh transkrip jawaban/i)).toBeTruthy()
     expect(container.querySelector('.nb-card, .nb-btn, .nb-pill')).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Bukti kurang' }))
@@ -133,7 +135,7 @@ describe('INKARIER Redesign UI & No-AI-Slop Invariants', () => {
 
     expect(await screen.findByText(/Ceritakan pengalamanmu membersihkan data/i)).toBeTruthy()
     expect(screen.getAllByText(/Interview berbasis teks/i).length).toBeGreaterThan(0)
-    expect(screen.getByText('PLACEHOLDER R-04')).toBeTruthy()
+    expect(container.querySelector('[data-rina-video="idle"]')).toBeTruthy()
     expect(container.textContent).not.toContain('Inko')
 
     // Open History Drawer

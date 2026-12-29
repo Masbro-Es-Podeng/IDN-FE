@@ -58,7 +58,7 @@ export function PageSkeleton({ lines = 3 }: { lines?: number }) {
     <div className="space-y-4 py-2" role="status" aria-label="Memuat konten">
       <div className="h-8 w-56 rounded-[8px] bg-surface-sunken" />
       <div className="h-4 w-80 max-w-full rounded-[8px] bg-surface-sunken" />
-      <div className="card space-y-3 p-5">
+      <div className="card kerangka space-y-3 p-5">
         {Array.from({ length: lines }).map((_, idx) => (
           <div
             key={idx}

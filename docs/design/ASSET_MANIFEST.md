@@ -1,6 +1,6 @@
 # Asset Manifest
 
-Backlog brief produksi. **Belum ada aset yang dibuat.** Rujukan: [Character Bible](CHARACTER_BIBLE_RINA.md), [design.md](../../design.md). Aset yang sudah ada di FE belum diinventarisasi (`NEEDS SOURCE VERIFICATION`); periksa dulu sebelum memproduksi.
+Backlog brief produksi. **Status 2026-12-29:** R-01 sampai R-09, S-01, S-02, S-03, dan S-05 sudah ada sebagai SVG di `src/assets/rina/ilustrasi/`. Creator: Claude (AI) atas permintaan developer FE; metode: SVG dari kode, tanpa tracing. S-02 berisi papan peta tanpa Rina. S-04 belum dibuat. Rujukan: [Character Bible](CHARACTER_BIBLE_RINA.md), [design.md](../../design.md). Aset yang sudah ada di FE belum diinventarisasi (`NEEDS SOURCE VERIFICATION`); periksa dulu sebelum memproduksi.
 
 Untuk semua baris: Creator / Source / Method / License = `TO BE RECORDED`, Status = `BELUM DIBUAT`, sampai diisi tim.
 
@@ -46,4 +46,4 @@ Rive/Lottie tidak diusulkan untuk rilis pertama. Pergantian pose dengan crossfad
 
 ## Placeholder
 
-Selama aset belum ada: bidang `color.surface.sunken` sesuai rasio final, bertuliskan `PLACEHOLDER R-01` (ID terkait). Jangan diganti gambar AI generatif atau stock anime.
+Selama aset belum ada: bidang `color.surface.sunken` sesuai rasio final, bertuliskan `PLACEHOLDER R-01` (ID terkait). Jangan diganti stock anime. Aset buatan AI wajib dicatat sebagai buatan AI.

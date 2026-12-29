@@ -139,7 +139,7 @@ export function IconArrowLeft(p: IconProps) {
 
 export function IconArrowRight(p: IconProps) {
   return (
-    <Svg {...p}>
+    <Svg data-ikon="panah" {...p}>
       <path d="M5 12h14" />
       <path d="m12 5 7 7-7 7" />
     </Svg>

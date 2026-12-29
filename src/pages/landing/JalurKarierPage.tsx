@@ -14,10 +14,10 @@ export default function JalurKarierPage() {
 
   return (
     <LandingLayout>
-      <section className="border-b border-border bg-surface">
-        <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 md:py-16 xl:px-8">
+      <section>
+        <div className="mx-auto max-w-[1200px] px-4 pt-10 md:px-6 md:pt-14 xl:px-8">
           <p className="type-caption font-semibold text-brand">Contoh Skenario Latihan</p>
-          <h1 className="type-h1 mt-2 max-w-[22ch] text-text">
+          <h1 className="type-display mt-2 max-w-[20ch] text-text">
             Latihan untuk target pekerjaan apa pun.
           </h1>
           <p className="type-body mt-4 max-w-[58ch] text-text-muted">
@@ -40,9 +40,9 @@ export default function JalurKarierPage() {
                   sfx.klik()
                   setFilterId(id as typeof filterId)
                 }}
-                className={`min-h-[44px] rounded-[12px] border px-4 text-[0.875rem] font-semibold transition-colors ${
+                className={`min-h-[44px] rounded-full border px-4 text-[0.875rem] font-semibold transition-colors ${
                   filterId === id
-                    ? 'border-brand bg-brand text-text-inverse'
+                    ? 'border-action-primary bg-action-primary text-on-action'
                     : 'border-border-control bg-surface text-text hover:bg-surface-sunken'
                 }`}
               >
@@ -54,9 +54,9 @@ export default function JalurKarierPage() {
       </section>
 
       <section className="mx-auto max-w-[1200px] px-4 pt-12 md:px-6 xl:px-8">
-        <div className="grid gap-6 md:grid-cols-2">
+        <div key={filterId} className="ganti-isi grid gap-6 md:grid-cols-2">
           {daftar.map((t) => (
-            <article key={t.id} className="card flex flex-col justify-between gap-5 p-6">
+            <article key={t.id} data-muncul="" className="card flex flex-col justify-between gap-5 p-6">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
@@ -72,13 +72,13 @@ export default function JalurKarierPage() {
                   <strong className="text-text">Kompetensi inti:</strong> {t.kompetensi.join(' · ')}
                 </p>
 
-                <div className="rounded-[12px] border border-border bg-surface-sunken p-4">
+                <div className="rounded-[12px] bg-surface-sunken p-4">
                   <p className="type-caption font-semibold text-brand">Contoh pertanyaan</p>
                   <p className="type-body mt-1 font-medium text-text">“{t.contohPertanyaan}”</p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="type-caption text-text-muted">Fokus: {t.fokusStar}</span>
                 <Link to="/latihan" onClick={() => sfx.klik()} className="btn btn-primary shrink-0">
                   Mulai latihan

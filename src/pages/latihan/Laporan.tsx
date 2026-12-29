@@ -210,7 +210,7 @@ export default function Laporan() {
     .slice(0, 2)
 
   return (
-    <div className="space-y-6 pb-10 print:pb-0">
+    <div className="masuk-berurutan space-y-6 pb-10 print:pb-0">
       {/* Top action row */}
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link to="/laporan" className="btn btn-tertiary -ml-2 px-2.5 text-text-muted">
@@ -272,7 +272,7 @@ export default function Laporan() {
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                className="rounded-[8px] px-3 py-1.5 text-[0.875rem] font-semibold text-text-muted hover:bg-surface-sunken hover:text-text"
+                className="flex min-h-[44px] items-center rounded-[10px] px-3 text-[0.875rem] font-semibold text-text-muted hover:bg-surface-sunken hover:text-text"
               >
                 {item.label}
               </a>
@@ -371,7 +371,7 @@ export default function Laporan() {
                       aria-label={`${DIMENSI_STAR[d].nama}: ${v == null ? 'tidak disebutkan' : `${Math.round(v)} dari 100`}`}
                     >
                       {v != null && (
-                        <div className="h-full rounded-full bg-brand" style={{ width: `${v}%` }} />
+                        <div className="bar-isi h-full rounded-full bg-brand" style={{ width: `${v}%` }} />
                       )}
                     </div>
                     <p className="type-caption mt-1 text-text-muted">{DIMENSI_STAR[d].ket}</p>
@@ -413,7 +413,7 @@ export default function Laporan() {
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="space-y-3 rounded-[12px] border border-border bg-surface-sunken/40 p-4">
+              <div className="space-y-3 rounded-[12px] bg-surface-sunken/40 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="type-h3 text-text">Review Mendalam</h3>
                   <div className="flex flex-wrap items-center gap-2">
@@ -454,7 +454,7 @@ export default function Laporan() {
                 ) : null}
               </div>
 
-              <div className="space-y-3 rounded-[12px] border border-border bg-surface-sunken/40 p-4">
+              <div className="space-y-3 rounded-[12px] bg-surface-sunken/40 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="type-h3 text-text">Ringkasan</h3>
                   <div className="flex gap-1" role="group" aria-label="Gaya ringkasan">
@@ -465,9 +465,9 @@ export default function Laporan() {
                         aria-pressed={summaryStyle === st}
                         onClick={() => void muatRingkasan(st, false)}
                         disabled={summaryLoading || sum.evaluated_turns === 0}
-                        className={`min-h-[36px] rounded-[8px] px-2.5 text-[0.8125rem] font-semibold transition-colors ${
+                        className={`min-h-[44px] rounded-[10px] px-3 text-[0.8125rem] font-semibold transition-colors ${
                           summaryStyle === st
-                            ? 'bg-brand text-text-inverse'
+                            ? 'bg-action-primary text-on-action'
                             : 'border border-border bg-surface text-text-muted hover:text-text'
                         }`}
                       >

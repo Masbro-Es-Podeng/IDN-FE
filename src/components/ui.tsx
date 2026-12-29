@@ -87,7 +87,7 @@ export function BarProgres({
       aria-label={label}
     >
       <div
-        className={`h-full rounded-full ${warna} transition-[width] duration-[var(--motion-base)] ease-out`}
+        className={`bar-isi h-full rounded-full ${warna} transition-[width] duration-[var(--motion-base)] ease-out`}
         style={{ width: `${p}%` }}
       />
     </div>

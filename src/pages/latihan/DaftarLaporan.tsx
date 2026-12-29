@@ -11,7 +11,7 @@ export default function DaftarLaporan() {
   const d = useMuat(() => api.get<{ reports: RingkasLaporan[]; total: number }>('/api/v1/reports'))
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="masuk-berurutan space-y-6 pb-8">
       <JudulHalaman
         judul="Laporan"
         sub="Riwayat evaluasi sesi wawancara. Skor berasal dari evaluasi AI berbasis bukti transkrip, bukan keputusan rekrutmen."

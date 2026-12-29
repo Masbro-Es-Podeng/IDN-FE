@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthProvider'
 import { HanyaOnboarding, HanyaTamu, WajibAlurSelesai, WajibMasuk } from './auth/guards'
@@ -6,27 +6,48 @@ import { PenerapPengaturan } from './auth/PenerapPengaturan'
 import { Memuat } from './components/data/Muat'
 import { RouteErrorBoundary } from './components/RouteErrorBoundary'
 import { FormAuth } from './pages/auth/FormAuth'
+import { useLokasiTransisi } from './lib/transisiHalaman'
 
 // Route-level code splitting (T-15): keep auth/bootstrap lean; split heavy public,
 // interview, coaching/report, learning, and progress bundles by route boundary.
-const AppShell = lazy(() => import('./components/AppShell').then((m) => ({ default: m.AppShell })))
-const Sambut = lazy(() => import('./pages/Sambut'))
-const FiturPage = lazy(() => import('./pages/landing/FiturPage'))
-const JalurKarierPage = lazy(() => import('./pages/landing/JalurKarierPage'))
-const PanduanStarPage = lazy(() => import('./pages/landing/PanduanStarPage'))
-const TentangPage = lazy(() => import('./pages/landing/TentangPage'))
-const OnboardingAkun = lazy(() => import('./pages/OnboardingAkun'))
-const Beranda = lazy(() => import('./pages/Beranda'))
-const Target = lazy(() => import('./pages/target/Target'))
-const Belajar = lazy(() => import('./pages/belajar/Belajar'))
-const ModulBelajar = lazy(() => import('./pages/belajar/ModulBelajar'))
-const Latihan = lazy(() => import('./pages/latihan/Latihan'))
-const SesiLatihan = lazy(() => import('./pages/latihan/SesiLatihan'))
-const DaftarLaporan = lazy(() => import('./pages/latihan/DaftarLaporan'))
-const Laporan = lazy(() => import('./pages/latihan/Laporan'))
-const ProgresPage = lazy(() => import('./pages/akun/Progres'))
-const PengaturanPage = lazy(() => import('./pages/akun/PengaturanPage'))
-const Privasi = lazy(() => import('./pages/akun/Privasi'))
+const muat = {
+  AppShell: () => import('./components/AppShell'),
+  Sambut: () => import('./pages/Sambut'),
+  FiturPage: () => import('./pages/landing/FiturPage'),
+  JalurKarierPage: () => import('./pages/landing/JalurKarierPage'),
+  PanduanStarPage: () => import('./pages/landing/PanduanStarPage'),
+  TentangPage: () => import('./pages/landing/TentangPage'),
+  OnboardingAkun: () => import('./pages/OnboardingAkun'),
+  Beranda: () => import('./pages/Beranda'),
+  Target: () => import('./pages/target/Target'),
+  Belajar: () => import('./pages/belajar/Belajar'),
+  ModulBelajar: () => import('./pages/belajar/ModulBelajar'),
+  Latihan: () => import('./pages/latihan/Latihan'),
+  SesiLatihan: () => import('./pages/latihan/SesiLatihan'),
+  DaftarLaporan: () => import('./pages/latihan/DaftarLaporan'),
+  Laporan: () => import('./pages/latihan/Laporan'),
+  ProgresPage: () => import('./pages/akun/Progres'),
+  PengaturanPage: () => import('./pages/akun/PengaturanPage'),
+  Privasi: () => import('./pages/akun/Privasi'),
+}
+const AppShell = lazy(() => muat.AppShell().then((m) => ({ default: m.AppShell })))
+const Sambut = lazy(() => muat.Sambut())
+const FiturPage = lazy(() => muat.FiturPage())
+const JalurKarierPage = lazy(() => muat.JalurKarierPage())
+const PanduanStarPage = lazy(() => muat.PanduanStarPage())
+const TentangPage = lazy(() => muat.TentangPage())
+const OnboardingAkun = lazy(() => muat.OnboardingAkun())
+const Beranda = lazy(() => muat.Beranda())
+const Target = lazy(() => muat.Target())
+const Belajar = lazy(() => muat.Belajar())
+const ModulBelajar = lazy(() => muat.ModulBelajar())
+const Latihan = lazy(() => muat.Latihan())
+const SesiLatihan = lazy(() => muat.SesiLatihan())
+const DaftarLaporan = lazy(() => muat.DaftarLaporan())
+const Laporan = lazy(() => muat.Laporan())
+const ProgresPage = lazy(() => muat.ProgresPage())
+const PengaturanPage = lazy(() => muat.PengaturanPage())
+const Privasi = lazy(() => muat.Privasi())
 
 /** Wajib login + onboarding selesai (routing.next_step === 'dashboard'). */
 function Aplikasi({ children }: { children: ReactNode }) {
@@ -37,11 +58,35 @@ function Aplikasi({ children }: { children: ReactNode }) {
   )
 }
 
+/** Saat browser senggang, siapkan halaman sezona supaya perpindahan tidak menunggu unduhan. */
+function usePramuat(path: string) {
+  const publik = ['/', '/fitur', '/jalur-karier', '/panduan-star', '/tentang'].includes(path)
+  const aplikasi = !publik && path !== '/login' && path !== '/onboarding'
+  useEffect(() => {
+    const hemat = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    if (hemat || typeof requestIdleCallback !== 'function' || (!publik && !aplikasi)) return
+    const daftar = publik
+      ? [muat.Sambut, muat.FiturPage, muat.JalurKarierPage, muat.PanduanStarPage, muat.TentangPage]
+      : [muat.AppShell, muat.Beranda, muat.Target, muat.Latihan, muat.DaftarLaporan, muat.Belajar, muat.ProgresPage, muat.PengaturanPage]
+    const id = requestIdleCallback(() => daftar.forEach((ambil) => void ambil().catch(() => {})), { timeout: 4000 })
+    return () => cancelIdleCallback(id)
+  }, [publik, aplikasi])
+}
+
 export function AppRoutes() {
+  const lokasi = useLokasiTransisi()
+  usePramuat(lokasi.pathname)
+
   return (
     <RouteErrorBoundary>
-      <Suspense fallback={<Memuat />}>
-        <Routes>
+      <Suspense
+        fallback={
+          <div data-memuat-halaman className="mx-auto max-w-[1120px] px-4 md:px-6">
+            <Memuat />
+          </div>
+        }
+      >
+        <Routes location={lokasi}>
           {/* Publik */}
           <Route path="/" element={<Sambut />} />
           <Route path="/fitur" element={<FiturPage />} />

@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { useEffect, useState, type ComponentType } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react'
 import { useAuth } from '../auth/AuthProvider'
+import { useSudahGulir } from '../lib/gulir'
 import { useLocale } from '../lib/i18n'
 import { Drawer } from './ui/Overlay'
 import {
@@ -66,6 +67,7 @@ export function AppShell() {
   const { me, keluar } = useAuth()
   const { locale, t } = useLocale()
   const online = useOnline()
+  const sudahGulir = useSudahGulir()
   const keyboardOpen = useKeyboardVisible()
   const [lainnyaBuka, setLainnyaBuka] = useState(false)
 
@@ -92,6 +94,25 @@ export function AppShell() {
   ]
   const lainnyaAktif = aktif(lokasi.pathname, ['/laporan', '/progres', '/pengaturan', '/privasi'])
 
+  const indeksBar = lainnyaAktif ? 4 : mobileBarItems.findIndex((i) => aktif(lokasi.pathname, i.cocok))
+
+  // Penanda menu aktif meluncur ke item baru; posisinya diukur karena rail dan sidebar beda tinggi.
+  const navRef = useRef<HTMLElement>(null)
+  const [penanda, setPenanda] = useState<{ y: number; t: number } | null>(null)
+  useLayoutEffect(() => {
+    const n = navRef.current
+    if (!n) return
+    const ukur = () => {
+      const a = n.querySelector<HTMLElement>('[aria-current="page"]')
+      setPenanda(a && a.offsetHeight > 0 ? { y: a.offsetTop, t: a.offsetHeight } : null)
+    }
+    ukur()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(ukur)
+    ro.observe(n)
+    return () => ro.disconnect()
+  }, [lokasi.pathname, locale])
+
   async function handleSignOut() {
     setLainnyaBuka(false)
     await keluar()
@@ -106,10 +127,10 @@ export function AppShell() {
 
       {/* Desktop Sidebar (≥1200px: 240px) & Tablet Icon Rail (768–1199px: 88px) */}
       <aside
-        className="sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-surface md:flex md:w-[88px] xl:w-[240px]"
+        className="sticky top-0 hidden h-dvh shrink-0 flex-col bg-surface-sunken md:flex md:w-[88px] xl:w-[240px]"
         aria-label={t.nav.mainAria}
       >
-        <div className="flex h-[72px] items-center justify-center border-b border-border px-3 xl:justify-start xl:px-5">
+        <div className="flex h-[72px] items-center justify-center px-3 xl:justify-start xl:px-5">
           <Link to="/beranda" className="inline-flex items-center rounded-[8px]" title={t.nav.home}>
             <img
               src="/assets/Logo.png"
@@ -120,7 +141,18 @@ export function AppShell() {
           </Link>
         </div>
 
-        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-2 py-4 xl:px-3" aria-label={t.nav.mainAria}>
+        <nav
+          ref={navRef}
+          className="relative flex flex-1 flex-col gap-1 overflow-y-auto px-2 py-4 xl:px-3"
+          aria-label={t.nav.mainAria}
+        >
+          {penanda && (
+            <span
+              aria-hidden="true"
+              className="absolute inset-x-2 top-0 rounded-[12px] bg-action-primary transition-[transform,height] duration-[var(--motion-base)] ease-[var(--ease-enter)] xl:inset-x-3"
+              style={{ transform: `translateY(${penanda.y}px)`, height: penanda.t }}
+            />
+          )}
           {navUtama.map((item) => {
             const on = aktif(lokasi.pathname, item.cocok)
             const Icon = item.Icon
@@ -131,16 +163,10 @@ export function AppShell() {
                 aria-current={on ? 'page' : undefined}
                 className={`relative flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-[12px] px-2 py-2 text-[0.6875rem] font-semibold transition-colors duration-[var(--motion-fast)] xl:flex-row xl:justify-start xl:gap-3 xl:px-3.5 xl:text-[0.875rem] ${
                   on
-                    ? 'bg-brand-subtle text-brand'
-                    : 'text-text-muted hover:bg-surface-sunken hover:text-text'
+                    ? `text-on-action ${penanda ? 'delay-75' : 'bg-action-primary'}`
+                    : 'text-text-muted hover:bg-background hover:text-text'
                 }`}
               >
-                {on && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-brand"
-                  />
-                )}
                 <Icon size={20} />
                 <span className="truncate xl:hidden">{item.shortLabel}</span>
                 <span className="hidden truncate xl:inline">{item.label}</span>
@@ -150,7 +176,7 @@ export function AppShell() {
         </nav>
 
         {/* Account footer inside sidebar/rail */}
-        <div className="border-t border-border p-2 xl:p-3">
+        <div className="p-2 xl:p-3">
           {me && (
             <div className="mb-2 hidden px-3 py-1.5 xl:block">
               <p className="truncate text-[0.875rem] font-semibold text-text">{me.name}</p>
@@ -164,16 +190,10 @@ export function AppShell() {
               aria-current={aktif(lokasi.pathname, ['/pengaturan', '/privasi']) ? 'page' : undefined}
               className={`relative flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-[12px] px-2 py-2 text-[0.6875rem] font-semibold transition-colors duration-[var(--motion-fast)] xl:flex-row xl:justify-start xl:gap-3 xl:px-3.5 xl:text-[0.875rem] ${
                 aktif(lokasi.pathname, ['/pengaturan', '/privasi'])
-                  ? 'bg-brand-subtle text-brand'
-                  : 'text-text-muted hover:bg-surface-sunken hover:text-text'
+                  ? 'bg-action-primary text-on-action'
+                  : 'text-text-muted hover:bg-background hover:text-text'
               }`}
             >
-              {aktif(lokasi.pathname, ['/pengaturan', '/privasi']) && (
-                <span
-                  aria-hidden="true"
-                  className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r bg-brand"
-                />
-              )}
               <IconSettings size={20} />
               <span className="truncate xl:hidden">{t.nav.settings}</span>
               <span className="hidden truncate xl:inline">{t.nav.settings}</span>
@@ -183,7 +203,7 @@ export function AppShell() {
               type="button"
               onClick={() => void handleSignOut()}
               title={me ? `${t.nav.signOutTitle} ${me.email}` : t.nav.signOut}
-              className="flex min-h-[44px] w-full flex-col items-center justify-center gap-1 rounded-[12px] px-2 py-2 text-[0.6875rem] font-semibold text-text-muted transition-colors duration-[var(--motion-fast)] hover:bg-surface-sunken hover:text-text xl:flex-row xl:justify-start xl:gap-3 xl:px-3.5 xl:text-[0.875rem]"
+              className="flex min-h-[44px] w-full flex-col items-center justify-center gap-1 rounded-[12px] px-2 py-2 text-[0.6875rem] font-semibold text-text-muted transition-colors duration-[var(--motion-fast)] hover:bg-background hover:text-text xl:flex-row xl:justify-start xl:gap-3 xl:px-3.5 xl:text-[0.875rem]"
             >
               <IconLogOut size={20} />
               <span className="truncate xl:hidden">{t.nav.signOut}</span>
@@ -196,7 +216,11 @@ export function AppShell() {
       {/* Main Content Column */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile top header (<768px) */}
-        <header className="sticky top-0 z-30 flex h-[60px] items-center justify-between gap-3 border-b border-border bg-surface px-4 md:hidden">
+        <header
+          className={`vt-kepala sticky top-0 z-30 flex h-[60px] items-center justify-between gap-3 bg-background px-4 transition-shadow duration-[var(--motion-base)] md:hidden ${
+            sudahGulir ? 'shadow-[var(--shadow-raised)]' : ''
+          }`}
+        >
           <Link to="/beranda" className="shrink-0" title={t.nav.home}>
             <img src="/assets/Logo.png" alt="inCarrier" className="h-8 w-auto" draggable={false} />
           </Link>
@@ -213,7 +237,7 @@ export function AppShell() {
         {!online && (
           <div
             role="status"
-            className="flex items-center gap-2.5 border-b border-warning/30 bg-warning-bg px-4 py-2.5 text-[0.875rem] font-medium text-warning md:px-6 xl:px-8"
+            className="flex items-center gap-2.5 bg-warning-bg px-4 py-2.5 text-[0.875rem] font-medium text-warning md:px-6 xl:px-8"
           >
             <IconWifiOff size={18} />
             <span>{t.nav.offlineBanner}</span>
@@ -222,11 +246,11 @@ export function AppShell() {
 
         <main
           id="app-main"
-          className={`mx-auto w-full max-w-[1120px] min-w-0 flex-1 px-4 pt-6 md:px-6 md:pt-8 md:pb-12 xl:px-8 ${
+          className={`vt-konten mx-auto w-full max-w-[1120px] min-w-0 flex-1 px-4 pt-6 md:px-6 md:pt-8 md:pb-12 xl:px-8 ${
             keyboardOpen ? 'pb-6' : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
           }`}
         >
-          <div key={lokasi.pathname} className="animate-fade-enter min-w-0">
+          <div key={lokasi.pathname} className="min-w-0">
             <Outlet />
           </div>
         </main>
@@ -235,10 +259,19 @@ export function AppShell() {
       {/* Mobile Bottom Bar (<768px, max 5 labeled items, hidden when keyboard opens) */}
       {!keyboardOpen && (
         <nav
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+          className="vt-bar fixed inset-x-0 bottom-0 z-40 bg-surface shadow-[0_-4px_20px_rgb(23_21_15/0.08)] pb-[env(safe-area-inset-bottom)] md:hidden"
           aria-label={t.nav.mainAria}
         >
-          <div className="mx-auto grid max-w-lg grid-cols-5">
+          <div className="relative mx-auto grid max-w-lg grid-cols-5">
+            {indeksBar >= 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute top-0 left-0 flex w-1/5 justify-center transition-transform duration-[var(--motion-slow)] ease-[var(--ease-enter)]"
+                style={{ transform: `translateX(${indeksBar * 100}%)` }}
+              >
+                <span className="h-[3px] w-8 rounded-b bg-brand" />
+              </span>
+            )}
             {mobileBarItems.map((item) => {
               const on = aktif(lokasi.pathname, item.cocok)
               const Icon = item.Icon
@@ -248,15 +281,9 @@ export function AppShell() {
                   to={item.ke}
                   aria-current={on ? 'page' : undefined}
                   className={`relative flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-1 text-[0.6875rem] font-semibold transition-colors ${
-                    on ? 'text-brand' : 'text-text-muted'
+                    on ? 'text-text' : 'text-text-muted'
                   }`}
                 >
-                  {on && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-0 h-[3px] w-8 rounded-b bg-brand"
-                    />
-                  )}
                   <Icon size={20} />
                   <span className="truncate">{item.shortLabel}</span>
                 </NavLink>
@@ -268,15 +295,9 @@ export function AppShell() {
               onClick={() => setLainnyaBuka(true)}
               aria-expanded={lainnyaBuka}
               className={`relative flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-1 text-[0.6875rem] font-semibold transition-colors ${
-                lainnyaAktif || lainnyaBuka ? 'text-brand' : 'text-text-muted'
+                lainnyaAktif || lainnyaBuka ? 'text-text' : 'text-text-muted'
               }`}
             >
-              {lainnyaAktif && (
-                <span
-                  aria-hidden="true"
-                  className="absolute top-0 h-[3px] w-8 rounded-b bg-brand"
-                />
-              )}
               <IconMoreHorizontal size={20} />
               <span className="truncate">{moreLabel}</span>
             </button>
@@ -306,7 +327,7 @@ export function AppShell() {
                 onClick={() => setLainnyaBuka(false)}
                 aria-current={on ? 'page' : undefined}
                 className={`flex min-h-[48px] items-center gap-3 rounded-[12px] px-3.5 text-[0.9375rem] font-semibold ${
-                  on ? 'bg-brand-subtle text-brand' : 'text-text hover:bg-surface-sunken'
+                  on ? 'bg-surface-sunken text-text' : 'text-text hover:bg-surface-sunken'
                 }`}
               >
                 <Icon size={20} />
@@ -315,7 +336,7 @@ export function AppShell() {
             )
           })}
 
-          <div className="my-3 border-t border-border pt-3">
+          <div className="pt-3">
             <button
               type="button"
               onClick={() => void handleSignOut()}

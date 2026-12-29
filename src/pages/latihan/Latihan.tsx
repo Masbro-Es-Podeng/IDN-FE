@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { FormTarget } from '../../components/FormTarget'
-import { ScenePlaceholder } from '../../components/rina/Rina'
+import { RinaScene } from '../../components/rina/Rina'
 import { Tombol } from '../../components/ui'
 import { IconArrowRight, IconCheck, IconMic, IconVideo, IconVideoOff } from '../../components/ui/Icons'
 import { StatusBanner } from '../../components/ui/StatusBlock'
@@ -204,7 +204,7 @@ export default function Latihan() {
   const sesiAktif = aktif.data?.session
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="masuk-berurutan space-y-6 pb-8">
       <JudulHalaman
         judul="Latihan wawancara"
         sub="Atur target posisi dan mode jawaban sebelum masuk ke ruang wawancara bersama Rina."
@@ -429,7 +429,7 @@ export default function Latihan() {
         {/* Sticky summary panel on Desktop (5 cols), stacked on Tablet/Mobile */}
         <aside className="min-w-0 space-y-4 xl:sticky xl:top-6" aria-label="Ringkasan sesi">
           <div className="card space-y-4 p-5 md:p-6">
-            <ScenePlaceholder id="S-03" note="Rina menyiapkan catatan simulasi" />
+            <RinaScene id="S-03" />
 
             <div className="space-y-2">
               <h2 className="type-h3 text-text">Ringkasan sesi</h2>

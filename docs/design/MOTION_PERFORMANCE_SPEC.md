@@ -1,6 +1,6 @@
 # Motion & Performance Spec
 
-Rujukan: [design.md](../../design.md), [Responsive](RESPONSIVE_UX_SPEC.md). GSAP dan React Bits **belum diverifikasi terpasang** (`NEEDS SOURCE VERIFICATION`); keduanya opsi, dan penambahannya perlu persetujuan.
+Rujukan: [design.md](../../design.md), [Responsive](RESPONSIVE_UX_SPEC.md). GSAP 3.15.1 terpasang (2026-12-29, atas permintaan pemilik proyek) dan **hanya dipakai landing `/`**. React Bits tidak terpasang; penambahannya perlu persetujuan.
 
 ## Prinsip
 
@@ -24,6 +24,40 @@ Nilai ini adalah target desain.
 | Thinking | CSS, gerak kecil pada properti | Hanya selama request | Teks status saja |
 | Celebrating | Satu kali ≤ 1,2 s | Milestone nyata | Pose statis |
 | Micro-interaction | CSS | Tombol, toggle, accordion | Tanpa transform |
+
+### Yang terpasang (2026-12-29, CSS + IntersectionObserver, tanpa library tambahan)
+
+| Momen | Alasan | Implementasi |
+|---|---|---|
+| Rina melambai 1 kali di hero | Mengenalkan Rina sebagai pewawancara | `.tangan-rina`, tangan di `adegan-hero-tangan.svg` |
+| Seksi publik muncul saat digulir | Menuntun urutan baca | `data-muncul` + `src/lib/muncul.ts`; hanya elemen di bawah layar pertama |
+| Kursor "Kamu" dan "Rina" di contoh transkrip | Memperagakan alur nyata: pengguna merapikan transkrip, Rina menandai bukti STAR | `KolaborasiStar.tsx`, sekali ± 5,3 s lalu berhenti, ada "Putar ulang". Bukan indikator pengguna lain yang online |
+| Pindah halaman publik dan antar zona | Menandai masuk ke tempat baru; Back membalik arahnya | View Transitions, `src/lib/transisiHalaman.ts`, 520/460 ms. Browser tanpa dukungan langsung berpindah |
+| Pindah halaman aplikasi | Hanya isi berganti, navigasi tetap diam | `data-transisi="aplikasi"`, ± 280 ms |
+| Penanda menu aktif | Memperlihatkan perpindahan posisi | `AppShell.tsx`, transform |
+| Blok halaman aplikasi | Menuntun urutan baca | `.masuk-berurutan`, 360 ms, jeda maks. 150 ms |
+| Garis tren dan api streak | Urutan waktu, pencapaian nyata | `.garis-tumbuh`, `.api-nyala`, sekali |
+| Bar skor mengisi dari nol | Memperlihatkan perbandingan nilai | `.bar-isi`; angka tampil sejak awal, tanpa hitung naik |
+| Tab, filter, ekspresi Rina | Menandai isi berganti | `.ganti-isi` 220 ms |
+| FAQ, dialog, panel | Memperlihatkan asal elemen | grid 0fr/1fr, `.panel-dialog`, `.panel-samping` |
+| Kerangka loading | Menandai proses berjalan | `.muncul-tunda` 180 ms agar tidak berkedip, `.kerangka` |
+
+### Landing `/` (GSAP ScrollTrigger + SplitText)
+
+Kode: `src/pages/Sambut.tsx`, `src/components/landing/sambut/`. Dimuat dinamis setelah hero tampil; `mm.revert()` saat unmount.
+
+| Adegan | Teknik |
+|---|---|
+| Judul terisi, Rina mengintip | CSS saja, 1 kali, tombol langsung bisa ditekan |
+| Celah gelap terbuka, stabilo terisi | `clip-path` + `scaleX`, scrub |
+| Tiga langkah | Galeri horizontal ≥ 1024 px (tinggi ≥ 620 px); di bawah itu tumpukan biasa |
+| Ruang Latihan | Jendela kecil membesar jadi satu layar, scrub |
+| Laci STAR | CSS, diklik/diketuk |
+| Kartu posisi | `translateZ` + perspektif, scrub |
+
+Adegan diam memakai `position: sticky`, bukan pin ScrollTrigger, jadi DOM dan tinggi halaman tidak diubah JavaScript. Reduced motion, atau GSAP gagal dimuat: `data-gerak="tidak"`, semua isi tampil statis. Tidak memakai pustaka smooth-scroll.
+
+Halaman kerja dan Interview Room tidak memakai animasi gulir. Jangan memasang `data-muncul` pada semua elemen.
 
 Tidak ada scroll-jacking. Tidak ada loop dekoratif. Gerak otomatis lebih dari 5 detik harus bisa dihentikan. Tidak ada efek mengetik yang menahan pertanyaan agar tidak terbaca.
 

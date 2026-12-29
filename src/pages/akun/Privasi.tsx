@@ -89,7 +89,7 @@ export default function Privasi() {
   }
 
   return (
-    <div className="max-w-[720px] space-y-6 pb-10">
+    <div className="masuk-berurutan max-w-[720px] space-y-6 pb-10">
       <div>
         <Link to="/pengaturan" className="btn btn-tertiary -ml-2 mb-2 px-2.5 text-text-muted">
           <IconArrowLeft size={18} />
@@ -166,7 +166,7 @@ export default function Privasi() {
 
         {consent.data && consent.data.history.length > 0 && (
           <details className="type-caption mt-3 text-text-muted">
-            <summary className="cursor-pointer font-semibold text-brand">
+            <summary className="cursor-pointer py-3 font-semibold text-brand">
               Riwayat izin ({consent.data.history.length})
             </summary>
             <ul className="mt-2 space-y-1">

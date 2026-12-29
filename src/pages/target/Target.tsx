@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthProvider'
 import { FormTarget } from '../../components/FormTarget'
-import { ScenePlaceholder } from '../../components/rina/Rina'
+import { RinaScene } from '../../components/rina/Rina'
 import { Status, Tombol } from '../../components/ui'
 import { IconArrowRight, IconEdit, IconPlus, IconTrash } from '../../components/ui/Icons'
 import { Dialog } from '../../components/ui/Overlay'
@@ -56,7 +56,7 @@ export default function Target() {
     })
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="masuk-berurutan space-y-6 pb-8">
       <JudulHalaman
         judul="Target pekerjaan"
         sub="Tentukan posisi yang ingin kamu latih. Rina menyesuaikan pertanyaan wawancara berdasarkan target ini."
@@ -98,7 +98,7 @@ export default function Target() {
       {/* Empty state with S-02 placeholder */}
       {daftar.data && targets.length === 0 && mode !== 'baru' && (
         <section className="card grid items-center gap-6 p-6 md:grid-cols-[240px_minmax(0,1fr)]">
-          <ScenePlaceholder id="S-02" note="Rina menunjuk peta tujuan karier" />
+          <RinaScene id="S-02" />
           <div className="space-y-3">
             <h2 className="type-h2 text-text">Belum ada target pekerjaan</h2>
             <p className="type-body max-w-[56ch] text-text-muted">
@@ -220,7 +220,7 @@ export default function Target() {
                   {aktifTarget.job_description && (
                     <div className="space-y-1">
                       <h3 className="type-label text-text">Deskripsi pekerjaan</h3>
-                      <p className="type-body max-h-[220px] overflow-y-auto whitespace-pre-line rounded-[8px] border border-border bg-surface-sunken/50 p-3.5 text-[0.9375rem] text-text-muted">
+                      <p className="type-body max-h-[220px] overflow-y-auto whitespace-pre-line rounded-[8px] bg-surface-sunken/50 p-3.5 text-[0.9375rem] text-text-muted">
                         {aktifTarget.job_description}
                       </p>
                     </div>
