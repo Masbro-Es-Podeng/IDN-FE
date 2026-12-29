@@ -2,10 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import gambarSapa from '../assets/rina/ilustrasi/rina-greeting.svg'
 import gambarBicara from '../assets/rina/ilustrasi/rina-speaking.svg'
-import gambarDengar from '../assets/rina/ilustrasi/rina-listening.svg'
-import gambarPikir from '../assets/rina/ilustrasi/rina-thinking.svg'
-import gambarDukung from '../assets/rina/ilustrasi/rina-encouraging.svg'
-import gambarRaya from '../assets/rina/ilustrasi/rina-celebrating.svg'
 import adeganPersiapan from '../assets/rina/ilustrasi/adegan-persiapan.svg'
 import adeganTarget from '../assets/rina/ilustrasi/adegan-target.svg'
 import { KolaborasiStar } from '../components/landing/KolaborasiStar'
@@ -14,8 +10,7 @@ import { LaciStar } from '../components/landing/sambut/LaciStar'
 import { Penutup } from '../components/landing/sambut/Penutup'
 import '../components/landing/sambut/sambut.css'
 import { RinaScene } from '../components/rina/Rina'
-import { IconArrowRight, IconBookOpen, IconShield } from '../components/ui/Icons'
-import { StatusBanner } from '../components/ui/StatusBlock'
+import { IconArrowRight } from '../components/ui/Icons'
 import { useAuth } from '../auth/AuthProvider'
 import { TRACKS_LANDING } from '../data/landingData'
 import { useBolehGerak } from '../lib/bolehGerak'
@@ -23,59 +18,33 @@ import { sfx } from '../lib/efek'
 
 const TIGA_LANGKAH = [
   {
-    latar: 'bg-tone-peach',
+    latar: '#FBE7B4',
     gambar: adeganTarget,
     judul: 'Tentukan target pekerjaanmu',
     isi: 'Masukkan posisi apa saja, perusahaan, deskripsi lowongan, dan bahasa wawancara tanpa dibatasi katalog profesi tetap.',
-    contoh: [
-      ['Posisi', 'Staf Administrasi'],
-      ['Jenis', 'Wawancara HRD'],
-      ['Bahasa', 'Indonesia'],
-    ],
   },
   {
-    latar: 'bg-tone-mint',
+    latar: 'var(--color-tone-mint)',
     gambar: gambarBicara,
     judul: 'Berlatih bersama Rina',
     isi: 'Jawab pertanyaan adaptif satu per satu lewat teks atau suara browser. Periksa transkrip jawaban sebelum dikirim untuk dinilai.',
-    contoh: [
-      ['Pertanyaan', '1 dari 5'],
-      ['Cara menjawab', 'Ketik atau suara'],
-      ['Sebelum dikirim', 'Transkrip bisa diedit'],
-    ],
   },
   {
-    latar: 'bg-tone-butter',
+    latar: '#FFE0D4',
     gambar: adeganPersiapan,
     judul: 'Periksa laporan & Learning Path',
     isi: 'Setiap umpan balik menautkan kutipan langsung dari jawabanmu, lalu menyusun modul latihan personal berdasarkan bukti yang kurang.',
-    contoh: [
-      ['Kutipan', '“28 tim mendaftar”'],
-      ['Unsur', 'Result'],
-      ['Berikutnya', '1–3 modul latihan'],
-    ],
   },
 ] as const
 
 const CORETAN = [
   { lebar: '58%', kiri: '6%', warna: 'bg-tone-peach' },
   { lebar: '63%', kiri: '24%', warna: 'bg-tone-butter' },
-  { lebar: '81%', kiri: '6%' },
-  { lebar: '88%', kiri: '6%' },
-  { lebar: '76%', kiri: '14%' },
-  { lebar: '84%', kiri: '6%' },
   { lebar: '47%', kiri: '6%', warna: 'bg-tone-mint' },
   { lebar: '58%', kiri: '36%', warna: 'bg-tone-sky' },
 ] as const
 
 const LATAR_KARTU = ['bg-surface', 'bg-tone-butter', 'bg-surface', 'bg-tone-mint'] as const
-const EKSPRESI = [
-  { src: gambarDengar, latar: 'bg-tone-peach' },
-  { src: gambarPikir, latar: 'bg-tone-sky' },
-  { src: gambarDukung, latar: 'bg-tone-butter' },
-  { src: gambarRaya, latar: 'bg-tone-mint' },
-] as const
-
 export default function Sambut() {
   const nav = useNavigate()
   const { status } = useAuth()
@@ -124,14 +93,7 @@ export default function Sambut() {
               </h1>
 
               <div className="lp-hero-bawah">
-                <div className="hidden self-end xl:block">
-                  <p className="lp-kecil font-semibold text-text">Rina</p>
-                  <p className="lp-kecil max-w-[26ch] text-text-muted">
-                    AI Interviewer. Mengajukan satu pertanyaan pada satu waktu, sesuai posisi yang kamu tuju.
-                  </p>
-                </div>
-
-                <div className="hero-isi hero-isi-2 space-y-5 lg:col-span-2 xl:col-span-1">
+                <div className="hero-isi hero-isi-2 space-y-5">
                   <p className="max-w-[24ch] text-[clamp(1.375rem,1.1rem+0.9vw,2rem)] leading-[1.15] font-semibold text-text">
                     Umpan baliknya bisa kamu periksa.
                   </p>
@@ -158,7 +120,6 @@ export default function Sambut() {
                       {sudah ? 'Buka beranda' : 'Lihat cara kerja'}
                     </Link>
                   </div>
-                  <p className="lp-kecil text-text-muted">(Gulir untuk melihat alurnya)</p>
                 </div>
 
                 <img
@@ -178,7 +139,7 @@ export default function Sambut() {
                   <div aria-hidden="true" className="lp-coretan">
                     {CORETAN.map((c, i) => (
                       <i key={i} style={{ width: c.lebar, marginLeft: c.kiri }}>
-                        {'warna' in c && <b className={c.warna} />}
+                        <b className={c.warna} />
                       </i>
                     ))}
                   </div>
@@ -209,28 +170,17 @@ export default function Sambut() {
 
               {TIGA_LANGKAH.map((l, i) => (
                 <article key={l.judul} className="lp-bingkai">
-                  <div data-buka className={`lp-gambar ${l.latar}`}>
+                  <div data-buka className={`lp-gambar ${l.gambar === gambarBicara ? 'lp-gambar-dasar' : ''}`} style={{ background: l.latar }}>
                     <img src={l.gambar} alt="" width={800} height={700} loading="lazy" decoding="async" draggable={false} />
                   </div>
                   <div className="lp-isi">
+                    <p className="lp-besar lp-nomor text-text">
+                      0{i + 1}
+                      <span aria-hidden="true">/</span>
+                    </p>
                     <div className="space-y-4">
-                      <p className="lp-besar lp-nomor text-text">
-                        0{i + 1}
-                        <span aria-hidden="true">/</span>
-                      </p>
-                      <h3 className="lp-besar text-[clamp(1.875rem,1.3rem+1.6vw,3.25rem)] text-text">{l.judul}</h3>
-                      <p className="lp-teks max-w-[38ch] text-text">{l.isi}</p>
-                    </div>
-                    <div data-buka className="lp-contoh">
-                      <p className="lp-kecil mb-2 font-semibold text-text-muted">Contoh</p>
-                      <dl className="lp-kecil">
-                        {l.contoh.map(([nama, nilai]) => (
-                          <div key={nama} className="flex justify-between gap-4 border-t border-border py-2">
-                            <dt className="text-text-muted">{nama}</dt>
-                            <dd className="text-right font-semibold text-text">{nilai}</dd>
-                          </div>
-                        ))}
-                      </dl>
+                      <h3 className="lp-besar text-[clamp(2rem,1.3rem+1.9vw,3.5rem)] text-text">{l.judul}</h3>
+                      <p className="lp-teks max-w-[36ch] text-text-muted">{l.isi}</p>
                     </div>
                   </div>
                 </article>
@@ -276,15 +226,17 @@ export default function Sambut() {
         </section>
 
         <section className="lp-bukti">
-          <div className="lp-bukti-kiri">
-            <h2 data-baris className="lp-besar lp-h2 max-w-[15ch] text-text">
-              Evaluasi berbasis bukti transkrip, bukan skor tebakan
+          <div>
+            <h2 data-baris className="lp-besar lp-h2 max-w-[13ch] text-text">
+              Evaluasi berbasis bukti, bukan skor tebakan
             </h2>
-            <p className="lp-teks mt-5 max-w-[52ch] text-text-muted">
-              Bandingkan bagaimana laporan merespons jawaban dengan bukti STAR lengkap versus jawaban yang belum mencukupi.
+            <p className="lp-teks mt-6 max-w-[38ch] text-text-muted">
+              Bandingkan jawaban yang buktinya lengkap dengan jawaban yang belum mencukupi.
             </p>
+          </div>
 
-            <div className="mt-7 flex gap-6 border-b border-border-control/50">
+          <div className="lp-lembar">
+            <div className="flex gap-6 border-b border-border">
               {(
                 [
                   ['lengkap', 'Bukti ditemukan'],
@@ -308,7 +260,7 @@ export default function Sambut() {
               ))}
             </div>
 
-            <div className="mt-3">
+            <div className="mt-4">
               {modeRapor === 'lengkap' ? (
                 <KolaborasiStar />
               ) : (
@@ -319,27 +271,26 @@ export default function Sambut() {
                   <p className="type-body leading-[1.9] text-text">
                     “Saya pernah ikut panitia acara sekolah tahun lalu. Waktu itu lumayan sibuk karena banyak yang harus disiapkan bersama teman-teman, tapi akhirnya acaranya berjalan lancar.”
                   </p>
+                  <div role="status" className="mt-6 border-t border-border pt-5">
+                    <p className="type-label text-text">Contoh · Bukti belum cukup untuk menilai</p>
+                    <p className="lp-kecil mt-1 max-w-[56ch] text-text-muted">
+                      Tindakan pribadi dan dampak terukur belum disebutkan. InCarrier tidak memberi skor tebakan, cukup tambahkan peran spesifik dan hasilmu.
+                    </p>
+                  </div>
                 </div>
               )}
             </div>
-
-            <div className="mt-6 max-w-[620px] space-y-4">
-              {modeRapor === 'lengkap' ? (
-                <StatusBanner tone="success" title="Contoh · Bukti STAR terverifikasi">
-                  Keempat unsur STAR cocok dengan transkrip. Tindakan pribadi dan hasil terukur (12 menjadi 28 tim) tercatat jelas.
-                </StatusBanner>
-              ) : (
-                <StatusBanner tone="warning" title="Contoh · Bukti belum cukup untuk menilai">
-                  Tindakan pribadi dan dampak terukur belum disebutkan. INKARIER tidak memberi skor tebakan atau angka nol — cukup tambahkan peran spesifik dan hasilmu.
-                </StatusBanner>
-              )}
-              <Link to="/panduan-star" onClick={() => sfx.klik()} className="btn btn-secondary">
-                <IconBookOpen size={18} />
-                Baca panduan metode STAR
-              </Link>
-            </div>
           </div>
+        </section>
 
+        <section>
+          <div className="lp-star-kepala">
+            <h2 data-baris className="lp-besar lp-h2 text-text">Empat bukti yang dicari</h2>
+            <Link to="/panduan-star" onClick={() => sfx.klik()} className="btn btn-secondary shrink-0">
+              Baca panduan STAR
+              <IconArrowRight size={18} />
+            </Link>
+          </div>
           <LaciStar />
         </section>
 
@@ -359,16 +310,12 @@ export default function Sambut() {
             </div>
 
             <ul className="lp-posisi-daftar">
-              {TRACKS_LANDING.flatMap((t, i) => [
+              {TRACKS_LANDING.map((t, i) => (
                 <li key={t.id} className={`lp-kartu ${LATAR_KARTU[i % 4]} text-text`}>
-                  <p className="lp-besar text-[1.625rem]">{t.judul}</p>
-                  <p className="lp-kecil mt-3 text-text-muted">Contoh pertanyaan</p>
-                  <p className="mt-1 text-[1rem] leading-[1.45] font-medium">“{t.contohPertanyaan}”</p>
-                </li>,
-                <li key={`${t.id}-rina`} aria-hidden="true" className={`lp-kartu lp-kartu-gambar ${EKSPRESI[i % 4].latar}`}>
-                  <img src={EKSPRESI[i % 4].src} alt="" width={760} height={600} loading="lazy" decoding="async" draggable={false} />
-                </li>,
-              ])}
+                  <p className="lp-besar text-[1.75rem]">{t.judul}</p>
+                  <p className="mt-3 text-[1.0625rem] leading-[1.45]">“{t.contohPertanyaan}”</p>
+                </li>
+              ))}
             </ul>
           </div>
         </section>
@@ -382,17 +329,11 @@ export default function Sambut() {
               Belajar tepat pada bagian yang perlu diperkuat
             </h2>
             <p className="lp-teks max-w-[52ch] text-text-muted">
-              Setelah kamu menyelesaikan wawancara dengan bukti evaluasi yang memadai, INKARIER menyusun 1–3 modul latihan personal yang fokus pada dimensi STAR terlemahmu — tanpa kurikulum statis yang mengulang hal yang sudah kamu kuasai.
+              Dari bukti wawancaramu, InCarrier menyusun 1–3 modul latihan personal untuk dimensi STAR yang paling lemah.
             </p>
-            <div className="flex max-w-[56ch] items-start gap-3 border-t border-border-control/50 pt-5">
-              <IconShield size={20} className="mt-0.5 text-brand" />
-              <div className="space-y-1">
-                <p className="type-label text-text">Kendali penuh atas data latihanmu</p>
-                <p className="lp-kecil text-text-muted">
-                  Server hanya menyimpan teks transkrip yang sudah kamu periksa (bukan rekaman audio/video mentah). Kamu bisa mengunduh atau menghapus data kapan saja.
-                </p>
-              </div>
-            </div>
+            <p className="lp-kecil max-w-[52ch] text-text-muted">
+              Server hanya menyimpan teks transkrip yang sudah kamu periksa, bukan rekaman audio atau video mentah. Kamu bisa mengunduh atau menghapusnya kapan saja.
+            </p>
           </div>
         </section>
 

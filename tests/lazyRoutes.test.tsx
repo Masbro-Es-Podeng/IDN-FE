@@ -37,7 +37,7 @@ describe('T-15 — Route-Level Code Splitting, Deep Links & Error Boundary', () 
       </AuthProvider>,
     )
 
-    expect(await screen.findByRole('heading', { name: /Masuk ke INKARIER/i })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: /Masuk ke InCarrier/i })).toBeTruthy()
   })
 
   it('loads lazy protected route on deep link for authenticated complete user', async () => {

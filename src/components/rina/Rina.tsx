@@ -119,7 +119,7 @@ export function RinaAvatar({
     >
       <img
         src={avatar}
-        alt="Rina, AI Interviewer INKARIER"
+        alt="Rina, AI Interviewer InCarrier"
         width={size}
         height={size}
         className="h-full w-full object-cover"

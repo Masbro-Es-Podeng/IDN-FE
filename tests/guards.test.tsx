@@ -124,7 +124,7 @@ describe('Auth Guards & Google OAuth-Only Screen (T-03 + T-04)', () => {
     )
 
     const { container } = render(<TestRouter initialEntry="/target" />)
-    await screen.findByRole('heading', { name: /Masuk ke INKARIER/i })
+    await screen.findByRole('heading', { name: /Masuk ke InCarrier/i })
     expect(screen.getByRole('button', { name: /Lanjutkan dengan Google/i })).toBeTruthy()
     expect(container.querySelector('input[type="password"]')).toBeNull()
     expect(container.querySelector('input[type="email"]')).toBeNull()
@@ -139,7 +139,7 @@ describe('Auth Guards & Google OAuth-Only Screen (T-03 + T-04)', () => {
     )
 
     render(<TestRouter initialEntry="/register" />)
-    await screen.findByRole('heading', { name: /Masuk ke INKARIER/i })
+    await screen.findByRole('heading', { name: /Masuk ke InCarrier/i })
     expect(screen.getByRole('button', { name: /Lanjutkan dengan Google/i })).toBeTruthy()
   })
 
@@ -285,7 +285,7 @@ describe('Auth Guards & Google OAuth-Only Screen (T-03 + T-04)', () => {
     await screen.findByRole('heading', { name: 'Halaman Beranda' })
 
     fireEvent.click(screen.getByRole('button', { name: 'Keluar Akun' }))
-    await screen.findByRole('heading', { name: /Masuk ke INKARIER/i })
+    await screen.findByRole('heading', { name: /Masuk ke InCarrier/i })
 
     expect(
       fetchMock.mock.calls.some((c) => String(c[0]).includes('/api/auth/sign-out')),

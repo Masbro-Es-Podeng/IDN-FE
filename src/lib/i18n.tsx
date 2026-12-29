@@ -65,12 +65,12 @@ const MESSAGES = {
       loadFailed: 'Gagal memuat.',
       saving: 'Menyimpan…',
       saved: 'Tersimpan',
-      backHome: 'Kembali ke beranda INKARIER',
+      backHome: 'Kembali ke beranda InCarrier',
       open: 'Buka',
       manage: 'Kelola',
     },
     auth: {
-      title: 'Masuk ke INKARIER',
+      title: 'Masuk ke InCarrier',
       subtitle:
         'Gunakan akun Google untuk menyimpan target karier, simulasi wawancara AI, laporan evaluasi, dan Learning Path personalmu.',
       continueGoogle: 'Lanjutkan dengan Google',
@@ -79,7 +79,7 @@ const MESSAGES = {
       disclaimerPrefix: 'Dengan melanjutkan, kamu menyetujui',
       privacyLink: 'kebijakan privasi',
       disclaimerSuffix:
-        '. INKARIER adalah platform latihan wawancara kerja, bukan alat seleksi kerja atau psikotes profesional.',
+        '. InCarrier adalah platform latihan wawancara kerja, bukan alat seleksi kerja atau psikotes profesional.',
       uiLangLabel: 'Bahasa antarmuka',
     },
     settings: {
@@ -231,12 +231,12 @@ const MESSAGES = {
       loadFailed: 'Failed to load.',
       saving: 'Saving…',
       saved: 'Saved',
-      backHome: 'Back to INKARIER home',
+      backHome: 'Back to InCarrier home',
       open: 'Open',
       manage: 'Manage',
     },
     auth: {
-      title: 'Sign in to INKARIER',
+      title: 'Sign in to InCarrier',
       subtitle:
         'Use your Google account to save career targets, AI interview simulations, evaluation reports, and your Personalized Learning Path.',
       continueGoogle: 'Continue with Google',
@@ -245,7 +245,7 @@ const MESSAGES = {
       disclaimerPrefix: 'By continuing, you agree to the',
       privacyLink: 'privacy policy',
       disclaimerSuffix:
-        '. INKARIER is an interview preparation platform, not a hiring filter or psychological test.',
+        '. InCarrier is an interview preparation platform, not a hiring filter or psychological test.',
       uiLangLabel: 'Interface language',
     },
     settings: {

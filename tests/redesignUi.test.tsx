@@ -14,7 +14,7 @@ function jsonRes(data: unknown, status = 200) {
   })
 }
 
-describe('INKARIER Redesign UI & No-AI-Slop Invariants', () => {
+describe('InCarrier Redesign UI & No-AI-Slop Invariants', () => {
   afterEach(() => {
     vi.restoreAllMocks()
   })
@@ -34,7 +34,7 @@ describe('INKARIER Redesign UI & No-AI-Slop Invariants', () => {
     for (const id of ['R-01', 'R-03', 'R-06']) {
       expect(container.querySelector(`[data-asset-id="${id}"] img[src*="rina-"]`)).toBeTruthy()
     }
-    expect(screen.getByAltText('Rina, AI Interviewer INKARIER')).toBeTruthy()
+    expect(screen.getByAltText('Rina, AI Interviewer InCarrier')).toBeTruthy()
     expect(container.querySelector('img[data-asset-id="S-01"]')).toBeTruthy()
     expect(container.querySelector('img[data-asset-id="S-05"]')).toBeTruthy()
     expect(container.textContent).not.toContain('PLACEHOLDER')

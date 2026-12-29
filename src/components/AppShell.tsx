@@ -134,7 +134,7 @@ export function AppShell() {
           <Link to="/beranda" className="inline-flex items-center rounded-[8px]" title={t.nav.home}>
             <img
               src="/assets/Logo.png"
-              alt="inCarrier"
+              alt="InCarrier"
               className="h-8 w-auto max-w-[68px] object-contain xl:h-10 xl:max-w-[160px]"
               draggable={false}
             />
@@ -222,7 +222,7 @@ export function AppShell() {
           }`}
         >
           <Link to="/beranda" className="shrink-0" title={t.nav.home}>
-            <img src="/assets/Logo.png" alt="inCarrier" className="h-8 w-auto" draggable={false} />
+            <img src="/assets/Logo.png" alt="InCarrier" className="h-8 w-auto" draggable={false} />
           </Link>
           <div className="flex items-center gap-2">
             {me && (

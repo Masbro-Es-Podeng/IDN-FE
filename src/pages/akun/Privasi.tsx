@@ -52,7 +52,7 @@ export default function Privasi() {
       const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
       const a = document.createElement('a')
       a.href = url
-      a.download = `inkarier-data-${new Date().toISOString().slice(0, 10)}.json`
+      a.download = `incarrier-data-${new Date().toISOString().slice(0, 10)}.json`
       a.click()
       URL.revokeObjectURL(url)
       setInfo('File JSON berisi seluruh data akunmu sudah diunduh.')
@@ -105,7 +105,7 @@ export default function Privasi() {
         <h2 className="type-h2 text-text">Data apa yang diproses</h2>
         <ul className="list-disc space-y-1.5 pl-5 text-[0.9375rem] text-text">
           <li>
-            Profil persiapan, target pekerjaan, sesi latihan, laporan, dan progres belajar disimpan per akun di server INKARIER
+            Profil persiapan, target pekerjaan, sesi latihan, laporan, dan progres belajar disimpan per akun di server InCarrier
             {info0.data ? (info0.data.data_storage_policy.cross_account_access ? '.' : ' dan tidak bisa diakses akun lain.') : '.'}
           </li>
           <li>

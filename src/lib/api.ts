@@ -1,5 +1,5 @@
 /**
- * API client INKARIER.
+ * API client InCarrier.
  * - Sukses BE: { data, meta: { request_id } }
  * - Error BE:  { error: { code, message, retryable, details? }, request_id }
  * - Error Better Auth (/api/auth/*): { code?, message? }

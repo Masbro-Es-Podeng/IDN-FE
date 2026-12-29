@@ -70,7 +70,7 @@ export function NavLinks({
           type="button"
           aria-expanded={terbuka}
           aria-controls={idDaftar}
-          aria-label={terbuka ? 'Tutup menu halaman INKARIER' : 'Buka menu halaman INKARIER'}
+          aria-label={terbuka ? 'Tutup menu halaman InCarrier' : 'Buka menu halaman InCarrier'}
           onClick={() => {
             sfx.klik()
             setBuka(!terbuka)

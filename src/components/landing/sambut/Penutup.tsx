@@ -59,15 +59,11 @@ export function Penutup({ sudah }: { sudah: boolean }) {
         </div>
       </div>
 
-      <div className="space-y-5">
+      <div>
         <h2 className="lp-besar lp-kaki-raksasa" aria-label="Siap wawancara?">
           <span aria-hidden="true">Siap</span>
           <span aria-hidden="true">Wawancara?</span>
         </h2>
-        <div className="lp-kecil flex flex-col gap-1 text-text-inverse-muted sm:flex-row sm:justify-between">
-          <span>INKARIER · Latihan wawancara berbasis bukti transkrip, bukan alat seleksi kerja.</span>
-          <span>WCAG 2.2 AA · Data akun tersimpan di server backend</span>
-        </div>
       </div>
     </footer>
   )

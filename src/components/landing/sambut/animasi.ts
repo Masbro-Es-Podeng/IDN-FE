@@ -10,14 +10,10 @@ const SEMPIT = '(max-width: 1023.98px), (max-height: 619.98px)'
 
 /** Arah terbang kartu posisi, relatif terhadap setengah layar; selang-seling agar layar tidak berat sebelah. */
 const ARAH = [
-  [-1, -0.6],
-  [1, 0.7],
-  [-0.85, 0.8],
-  [0.95, -0.75],
-  [0.8, 0.6],
-  [-1, -0.9],
-  [-0.9, 0.65],
-  [0.75, -0.85],
+  [-1, -0.75],
+  [1, 0.8],
+  [0.95, -0.8],
+  [-0.95, 0.75],
 ] as const
 
 /**
@@ -124,7 +120,7 @@ export function pasangAnimasi(akar: HTMLElement) {
     })
     kartu.forEach((el, i) => {
       const [ax, ay] = ARAH[i % ARAH.length]
-      const mulai = i * 0.2
+      const mulai = i * 0.32
       terbang
         .fromTo(
           el,

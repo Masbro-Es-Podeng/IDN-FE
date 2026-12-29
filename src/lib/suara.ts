@@ -1,5 +1,5 @@
 /**
- * Suara Rina (TTS) & pengenalan ucapan (STT) INKARIER.
+ * Suara Rina (TTS) & pengenalan ucapan (STT) InCarrier.
  * - TTS: memanggil proxy BE (`POST /api/v1/speech/tts`, edge-tts gratis di AI service)
  *   dengan fallback otomatis ke Web Speech API (`speechSynthesis`) bila gagal/offline.
  * - STT: mode `server` merekam audio singkat via MediaRecorder lalu mengirim ke proxy BE

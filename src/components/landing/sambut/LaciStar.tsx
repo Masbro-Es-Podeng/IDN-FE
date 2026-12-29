@@ -43,12 +43,7 @@ export function LaciStar() {
               <div>
                 <div>
                   <p className="lp-teks">{data.deskripsi}</p>
-                  <ul className="lp-kecil space-y-1 font-semibold">
-                    {data.peranContoh.map((p) => (
-                      <li key={p} className="border-t border-text/20 pt-1">{p}</li>
-                    ))}
-                  </ul>
-                  <p className="lp-kecil">{data.buktiKunci}</p>
+                  <p className="lp-kecil text-text/75">{data.buktiKunci}</p>
                 </div>
               </div>
             </div>

@@ -21,7 +21,7 @@ export default function JalurKarierPage() {
             Latihan untuk target pekerjaan apa pun.
           </h1>
           <p className="type-body mt-4 max-w-[58ch] text-text-muted">
-            INKARIER tidak membatasi daftar profesi. Contoh di bawah membantu kamu membayangkan jenis pertanyaan wawancara dan fokus bukti STAR di berbagai bidang.
+            InCarrier tidak membatasi daftar profesi. Contoh di bawah membantu kamu membayangkan jenis pertanyaan wawancara dan fokus bukti STAR di berbagai bidang.
           </p>
 
           <div className="mt-7 flex flex-wrap gap-2" role="group" aria-label="Filter contoh bidang">

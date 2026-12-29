@@ -59,7 +59,7 @@ export function FormAuth() {
       <div className="w-full max-w-[420px]">
         <div className="mb-8 flex items-center justify-between gap-3">
           <Link to="/" className="inline-flex items-center rounded-[8px]" aria-label={t.common.backHome}>
-            <img src="/assets/Logo.png" alt="inCarrier" className="h-11 w-auto" draggable={false} />
+            <img src="/assets/Logo.png" alt="InCarrier" className="h-11 w-auto" draggable={false} />
           </Link>
 
           <select

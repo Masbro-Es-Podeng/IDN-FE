@@ -47,7 +47,7 @@ const STEP_META: Record<
 > = {
   kategori: {
     judul: 'Saat ini kamu berada di tahap mana?',
-    alasan: 'Halo, aku Rina — AI Interviewer di INKARIER. Informasi ini membantu aku menyesuaikan gaya pertanyaan sejak awal.',
+    alasan: 'Halo, aku Rina — AI Interviewer di InCarrier. Informasi ini membantu aku menyesuaikan gaya pertanyaan sejak awal.',
     rina: 'greeting',
     sapaanRina: 'Halo, aku Rina (AI Interviewer).',
   },
@@ -333,7 +333,7 @@ export default function OnboardingAkun() {
             state={meta.rina}
             variant="companion"
             statusText={meta.sapaanRina}
-            caption="Rina adalah AI Interviewer & coach di INKARIER."
+            caption="Rina adalah AI Interviewer & coach di InCarrier."
             className="aspect-[3/4]"
           />
         </aside>

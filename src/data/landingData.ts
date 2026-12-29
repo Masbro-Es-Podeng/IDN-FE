@@ -13,7 +13,7 @@ export interface TrackLanding {
 
 /**
  * Contoh skenario latihan lintas bidang.
- * INKARIER tidak membatasi katalog profesi — pengguna bebas mengetik target pekerjaan apa pun.
+ * InCarrier tidak membatasi katalog profesi — pengguna bebas mengetik target pekerjaan apa pun.
  */
 export const TRACKS_LANDING: TrackLanding[] = [
   {

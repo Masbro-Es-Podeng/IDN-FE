@@ -29,7 +29,7 @@ const PRINSIP = [
 
 const FAQ = [
   {
-    tanya: 'Apakah saya harus punya pengalaman kerja formal untuk memakai INKARIER?',
+    tanya: 'Apakah saya harus punya pengalaman kerja formal untuk memakai InCarrier?',
     jawab: 'Tidak. Materi dan simulasi dirancang untuk lulusan baru, mahasiswa, maupun pencari kerja berpengalaman. Pengalaman organisasi, kepanitiaan, magang singkat, atau proyek dapat digunakan.',
   },
   {
@@ -38,7 +38,7 @@ const FAQ = [
   },
   {
     tanya: 'Apakah penilaian wawancara langsung menentukan kelulusan kerja?',
-    jawab: 'Tidak. Laporan INKARIER adalah panduan latihan berbasis bukti struktur STAR untuk membantumu berlatih, bukan penilaian psikotes klinis atau jaminan rekrutmen.',
+    jawab: 'Tidak. Laporan InCarrier adalah panduan latihan berbasis bukti struktur STAR untuk membantumu berlatih, bukan penilaian psikotes klinis atau jaminan rekrutmen.',
   },
 ]
 
@@ -49,12 +49,12 @@ export default function TentangPage() {
     <LandingLayout>
       <section>
         <div className="mx-auto max-w-[1200px] px-4 pt-10 md:px-6 md:pt-14 xl:px-8">
-          <p className="type-caption font-semibold text-brand">Tentang INKARIER</p>
+          <p className="type-caption font-semibold text-brand">Tentang InCarrier</p>
           <h1 className="type-display mt-2 max-w-[20ch] text-text">
             Ruang latihan wawancara yang jujur, aman, dan membumi.
           </h1>
           <p className="type-body mt-4 max-w-[58ch] text-text-muted">
-            INKARIER dibangun agar pencari kerja bisa berlatih menyusun bukti pengalaman tanpa rasa terintimidasi dan dengan umpan balik yang dapat ditelusuri.
+            InCarrier dibangun agar pencari kerja bisa berlatih menyusun bukti pengalaman tanpa rasa terintimidasi dan dengan umpan balik yang dapat ditelusuri.
           </p>
         </div>
       </section>

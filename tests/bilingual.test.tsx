@@ -49,9 +49,9 @@ describe('T-12 — Bilingual UI (id-ID / en-US) & Locale Independence', () => {
       </LocaleProvider>,
     )
 
-    expect(screen.getByText('Masuk ke INKARIER')).toBeTruthy()
+    expect(screen.getByText('Masuk ke InCarrier')).toBeTruthy()
     fireEvent.change(screen.getByLabelText('Bahasa antarmuka'), { target: { value: 'en-US' } })
-    expect(screen.getByText('Sign in to INKARIER')).toBeTruthy()
+    expect(screen.getByText('Sign in to InCarrier')).toBeTruthy()
     expect(screen.getByRole('button', { name: /Continue with Google/i })).toBeTruthy()
   })
 

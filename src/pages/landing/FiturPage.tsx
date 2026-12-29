@@ -98,7 +98,7 @@ export default function FiturPage() {
             Alur latihan wawancara yang jelas dari target hingga laporan.
           </h1>
           <p className="type-body mt-4 max-w-[58ch] text-text-muted">
-            Setiap komponen di INKARIER memisahkan fakta transkrip dari saran perbaikan agar kamu tahu langkah konkret berikutnya.
+            Setiap komponen di InCarrier memisahkan fakta transkrip dari saran perbaikan agar kamu tahu langkah konkret berikutnya.
           </p>
         </div>
       </section>
@@ -163,7 +163,7 @@ export default function FiturPage() {
       <section className="mx-auto max-w-[1200px] px-4 pt-12 md:px-6 xl:px-8">
         <div className="space-y-5">
           <div>
-            <h2 className="type-headline text-text">Empat Pilar Platform INKARIER</h2>
+            <h2 className="type-headline text-text">Empat Pilar Platform InCarrier</h2>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             {PILAR_FITUR.map((t) => (

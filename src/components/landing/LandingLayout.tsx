@@ -53,7 +53,7 @@ export function LandingLayout({ children, kaki }: { children: ReactNode; kaki?: 
           <div className="mx-auto max-w-[1200px] px-4 py-12 md:px-6 xl:px-8">
             <div className="grid gap-8 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
               <div className="space-y-3">
-                <img src="/assets/Logo.png" alt="inCarrier" className="h-10 w-auto" draggable={false} />
+                <img src="/assets/Logo.png" alt="InCarrier" className="h-10 w-auto" draggable={false} />
                 <p className="type-caption max-w-[40ch] text-text-muted">
                   Platform latihan wawancara kerja bersama Rina (AI Interviewer) dengan laporan berbasis bukti transkrip STAR dan Learning Path personal.
                 </p>
@@ -95,7 +95,7 @@ export function LandingLayout({ children, kaki }: { children: ReactNode; kaki?: 
             </div>
 
             <div className="type-caption mt-12 flex flex-col gap-2 text-text-muted sm:flex-row sm:items-center sm:justify-between">
-              <span>INKARIER · Latihan wawancara berbasis bukti transkrip, bukan alat seleksi kerja.</span>
+              <span>InCarrier · Latihan wawancara berbasis bukti transkrip, bukan alat seleksi kerja.</span>
               <span>WCAG 2.2 AA · Data akun tersimpan di server backend</span>
             </div>
           </div>
