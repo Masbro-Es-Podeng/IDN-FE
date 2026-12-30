@@ -1,4 +1,4 @@
-# Product Specification — INKARIER
+# Product Specification — InCarrier
 
 **Versi:** 1.0  
 **Status:** Functional baseline untuk perincian desain, API, dan implementasi.  
@@ -13,7 +13,7 @@ Dokumen ini menerjemahkan keputusan PRD menjadi spesifikasi perilaku produk. Dok
 
 ### 1.1 Satu kalimat produk
 
-INKARIER adalah platform untuk berlatih interview berdasarkan target pekerjaan, memperoleh evaluasi jawaban berbukti, memperbaiki kelemahan melalui latihan personal, dan melihat perkembangan melalui simulasi ulang.
+InCarrier adalah platform untuk berlatih interview berdasarkan target pekerjaan, memperoleh evaluasi jawaban berbukti, memperbaiki kelemahan melalui latihan personal, dan melihat perkembangan melalui simulasi ulang.
 
 ### 1.2 Core loop
 

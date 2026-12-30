@@ -1,4 +1,4 @@
-# INKARIER Design System
+# InCarrier Design System
 
 Sumber kebenaran desain frontend. Token hanya didefinisikan di file ini.
 
@@ -8,7 +8,7 @@ Dokumen terkait: [Character Bible](docs/design/CHARACTER_BIBLE_RINA.md) · [Asse
 
 ## 1. Identitas dan prinsip
 
-INKARIER membantu fresh graduate dan job seeker berpengalaman berlatih interview. Arah: **playful character-driven product + professional UX + Rina 2D anime-inspired**.
+InCarrier membantu fresh graduate dan job seeker berpengalaman berlatih interview. Arah: **playful character-driven product + professional UX + Rina 2D anime-inspired**.
 
 1. **Rina bercerita, UI bekerja.** Karakter hadir pada momen yang butuh arahan atau dukungan. Data dan form tetap tenang.
 2. **Satu layar, satu aksi utama.**
@@ -35,7 +35,7 @@ Referensi: rekaman 33 detik sebuah landing page produk "helper" dengan maskot.
 | Fitur ditunjukkan sebagai adegan UI (persetujuan, daftar tugas) | Komposisi hero, kartu karakter, kartu harga, footer |
 | Transisi masuk bertahap saat scroll | Urutan dan timing yang identik |
 
-Referensi itu menampilkan harga, angka aktivitas, dan integrasi. INKARIER tidak menampilkan hal seperti itu tanpa data nyata.
+Referensi itu menampilkan harga, angka aktivitas, dan integrasi. InCarrier tidak menampilkan hal seperti itu tanpa data nyata.
 
 ## 3. Rina
 

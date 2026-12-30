@@ -37,7 +37,7 @@ Satu saja cukup; tidak boleh ditutup skor rata-rata.
 
 ## Screenshot review (wajib)
 
-Per halaman di 360, 768, 1440, untuk state normal, loading, empty, error, dan konten panjang. Simpan dengan nama `halaman-state-lebar`. Reviewer menilai: apa aksi utamanya dalam 3 detik, apakah terlihat seperti INKARIER, elemen mana yang bisa dihapus.
+Per halaman di 360, 768, 1440, untuk state normal, loading, empty, error, dan konten panjang. Simpan dengan nama `halaman-state-lebar`. Reviewer menilai: apa aksi utamanya dalam 3 detik, apakah terlihat seperti InCarrier, elemen mana yang bisa dihapus.
 
 ## Interaction review (wajib)
 

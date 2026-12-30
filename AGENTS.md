@@ -1,6 +1,6 @@
-# AGENTS.md — INKARIER Frontend
+# AGENTS.md — InCarrier Frontend
 
-Instruksi untuk AI coding agent yang bekerja di repository frontend INKARIER.
+Instruksi untuk AI coding agent yang bekerja di repository frontend InCarrier.
 
 ## Baca sebelum mengubah kode
 1. `docs/PRD.md` dan `docs/PRODUCT_SPEC.md` untuk scope dan alur produk.

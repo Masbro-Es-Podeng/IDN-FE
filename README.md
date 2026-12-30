@@ -1,6 +1,6 @@
-# INKARIER — Frontend
+# InCarrier — Frontend
 
-Frontend aplikasi web **INKARIER**, platform latihan wawancara kerja berbasis AI dan bukti transkrip (metode STAR).
+Frontend aplikasi web **InCarrier**, platform latihan wawancara kerja berbasis AI dan bukti transkrip (metode STAR).
 
 - **Produksi**: https://inkarier.nusagarudastudio.com/
 
@@ -29,10 +29,12 @@ Frontend aplikasi web **INKARIER**, platform latihan wawancara kerja berbasis AI
 - **Styling & Animasi**: Tailwind CSS v4 (`@tailwindcss/vite` ^4.3.5), `motion` (^15.0.3), `gsap` (^3.15.1), font lokal Barlow Condensed & Outfit
 - **Testing & Lint**: Vitest 5 (`vitest` ^5.1.2), jsdom, Testing Library (`@testing-library/react`), Oxlint (`oxlint` ^1.97.0)
 
-## Hubungan FE ↔ BE ↔ AI
+## Hubungan FE ↔ BE ↔ AI & Prinsip Keamanan
 
 - **FE hanya berkomunikasi dengan BE** melalui `src/lib/api.ts` dan `src/lib/suara.ts` (`credentials: 'include'`). Browser tidak pernah memanggil AI service secara langsung.
 - **BE adalah sumber kebenaran** untuk sesi autentikasi, izin/ownership, skor resmi, laporan, learning path, dan progres, sekaligus meneruskan permintaan ke AI service (pertanyaan adaptif, evaluasi, coaching, realtime assessment, serta proxy TTS/STT).
+- **Keamanan Sesi & Privasi**: Tidak menyimpan token sesi/access/refresh di `localStorage` atau `sessionStorage`; semua request terautentikasi memakai cookie sesi first-party. FE tidak menerima atau menampilkan answer key, API key internal, HMAC secret, maupun prompt internal.
+- **Pemisahan Locale**: `ui_locale` dan `interview_locale` dikelola terpisah dengan allowlist `id-ID` dan `en-US`.
 - Saat development lokal, Vite dev server meneruskan request `/api` dan `/health` ke backend melalui proxy agar cookie sesi Better Auth tetap first-party.
 
 ## Daftar Route (`src/App.tsx`)
@@ -141,3 +143,27 @@ src/
 tests/                  Unit & integration tests (Vitest + Testing Library)
 docs/                   Dokumen spesifikasi produk, arsitektur, kontrak API, keamanan, dan desain
 ```
+
+## Dokumentasi
+
+Dokumen aktif yang tersedia di repositori ini:
+
+- **Panduan Kerja & Konteks**:
+  - `AGENTS.md` — Aturan kerja dan batasan keamanan frontend
+  - `docs/FRONTEND_WORK_GUIDE.md` — Panduan pengembangan frontend
+- **Produk & Arsitektur**:
+  - `docs/PRD.md` — Product Requirements Document
+  - `docs/PRODUCT_SPEC.md` — Spesifikasi produk dan alur pengguna
+  - `docs/ARCHITECTURE.md` — Arsitektur lintas layanan (FE, BE, AI)
+  - `docs/API_CONTRACT.md` — Kontrak API dan format data FE ↔ BE
+  - `docs/AUTH_SECURITY.md` — Aturan autentikasi, sesi, dan keamanan UI
+  - `docs/DECISIONS.md` — Architecture Decision Records (ADR)
+- **Desain & Sistem UI**:
+  - `design.md` — Sistem desain utama InCarrier
+  - `docs/design/REDESIGN_ARCHITECTURE.md` — Peta arsitektur redesign & pelestarian
+  - `docs/design/RESPONSIVE_UX_SPEC.md` — Spesifikasi layout responsif
+  - `docs/design/MOTION_PERFORMANCE_SPEC.md` — Spesifikasi animasi dan performa
+  - `docs/design/CHARACTER_BIBLE_RINA.md` — Panduan karakter Rina
+  - `docs/design/ASSET_MANIFEST.md` — Inventaris aset visual
+  - `docs/design/FIGMA_HANDOFF.md` — Panduan handoff desain
+  - `docs/design/NO_AI_SLOP_QA.md` — Daftar periksa kualitas visual UI
