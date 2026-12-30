@@ -1,5 +1,6 @@
-import { useState, useLayoutEffect, useRef } from 'react'
+import { useState, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { AngkaNaik, BarisSesi, MingguAktif, Segmen, Tampak, useDekatLayar } from '../../components/app/Dasbor'
 import { Status, Tombol } from '../../components/ui'
 import { IconArrowRight, IconFlame } from '../../components/ui/Icons'
 import { JudulHalaman, KotakError, Kosong, Memuat, PesanError, useMuat } from '../../components/data/Muat'
@@ -7,7 +8,7 @@ import { api } from '../../lib/api'
 import { coachingApi } from '../../lib/coachingApi'
 import { useLocale } from '../../lib/i18n'
 import { STATUS_SESI } from '../../lib/label'
-import type { Progres } from '../../lib/tipeApi'
+import type { Progres, RingkasTarget } from '../../lib/tipeApi'
 
 const PERIODE = [
   { id: 'semua', hari: Infinity },
@@ -39,6 +40,8 @@ function GrafikTren({
     return () => ro.disconnect()
   }, [data.length])
 
+  const [sorot, setSorot] = useState<number | null>(null)
+
   const titik = data.filter((d) => d.overall_score !== null) as {
     session_id?: string
     date?: string
@@ -49,36 +52,56 @@ function GrafikTren({
     return <p className="type-body text-text-muted">{minNote}</p>
   }
 
-  const h = 170
-  const x = (i: number) => 28 + (i * (w - 56)) / (titik.length - 1)
+  const h = 230
+  const kiri = 34
+  const kanan = 22
+  const x = (i: number) => kiri + 14 + (i * (w - kiri - kanan - 14)) / (titik.length - 1)
   // Bila titik terlalu rapat, hanya skor terakhir yang diberi angka; tabel tetap memuat semuanya.
   const rapat = (w - 56) / (titik.length - 1) < 26
-  const y = (v: number) => h - 24 - (v / 100) * (h - 48)
+  const y = (v: number) => h - 30 - (v / 100) * (h - 58)
+  const garis = titik.map((t, i) => `${x(i)},${y(t.overall_score)}`).join(' ')
+  const pilih = sorot === null ? null : titik[sorot]
 
   return (
-    <div ref={wadahRef} className="space-y-3">
+    <div ref={wadahRef} className="space-y-1">
+      <p className="type-caption min-h-[20px] text-text-muted" aria-hidden="true">
+        {pilih
+          ? `${formatDate(pilih.date)}: ${Math.round(pilih.overall_score)} dari 100`
+          : `${formatDate(titik[0].date)} sampai ${formatDate(titik[titik.length - 1].date)}`}
+      </p>
       <svg
         viewBox={`0 0 ${w} ${h}`}
-        className="w-full"
+        className="w-full touch-pan-y"
         role="img"
         aria-label={`Tren skor AI skala 0–100: ${titik.map((t) => Math.round(t.overall_score)).join(', ')}`}
+        onPointerMove={(e) => {
+          const k = e.currentTarget.getBoundingClientRect()
+          const px = ((e.clientX - k.left) / k.width) * w
+          setSorot(Math.max(0, Math.min(titik.length - 1, Math.round((px - x(0)) / (x(1) - x(0))))))
+        }}
+        onPointerLeave={() => setSorot(null)}
       >
-        <line
-          x1="28"
-          x2={w - 28}
-          y1={y(50)}
-          y2={y(50)}
-          stroke="currentColor"
-          className="text-border"
-          strokeDasharray="4 4"
-        />
+        {[0, 50, 100].map((v) => (
+          <g key={v}>
+            <line x1={kiri} x2={w - 4} y1={y(v)} y2={y(v)} stroke="currentColor" className="text-border" />
+            <text x={kiri - 8} y={y(v) + 4} textAnchor="end" className="fill-text-muted text-[12px]">
+              {v}
+            </text>
+          </g>
+        ))}
+        <polygon className="ap-grafik-luas" points={`${x(0)},${y(0)} ${garis} ${x(titik.length - 1)},${y(0)}`} />
+        {sorot !== null && (
+          <line x1={x(sorot)} x2={x(sorot)} y1={y(titik[sorot]?.overall_score ?? 0) + 10} y2={y(0)} stroke="currentColor" className="text-text" strokeDasharray="3 4" />
+        )}
         <polyline
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.5"
+          strokeWidth="3"
+          strokeLinejoin="round"
+          strokeLinecap="round"
           pathLength={1}
-          className="garis-tumbuh text-brand"
-          points={titik.map((t, i) => `${x(i)},${y(t.overall_score)}`).join(' ')}
+          className="garis-tumbuh text-text"
+          points={garis}
         />
         {titik.map((t, i) => (
           <g
@@ -86,13 +109,19 @@ function GrafikTren({
             className="titik-tren"
             style={{ animationDelay: `${Math.round((i / (titik.length - 1)) * 800)}ms` }}
           >
-            <circle cx={x(i)} cy={y(t.overall_score)} r="5" className="fill-brand" />
+            <circle
+              cx={x(i)}
+              cy={y(t.overall_score)}
+              r={sorot === i ? 8 : 6}
+              strokeWidth="3"
+              className="fill-accent stroke-text"
+            />
             {(!rapat || i === titik.length - 1) && (
               <text
                 x={x(i)}
-                y={y(t.overall_score) - 10}
+                y={y(t.overall_score) - 15}
                 textAnchor="middle"
-                className="fill-text text-[12px] font-semibold"
+                className="fill-text text-[15px] font-bold"
               >
                 {Math.round(t.overall_score)}
               </text>
@@ -103,7 +132,7 @@ function GrafikTren({
 
       {/* Accessible data table alternative per P12 A11y spec */}
       <details className="type-caption text-text-muted">
-        <summary className="cursor-pointer py-3 font-semibold text-brand">
+        <summary className="cursor-pointer py-3 font-semibold text-text underline decoration-border-control underline-offset-4">
           Lihat data grafik dalam tabel ({titik.length} sesi)
         </summary>
         <div className="mt-2 overflow-x-auto">
@@ -131,14 +160,131 @@ function GrafikTren({
   )
 }
 
+/** Analisis AI terpisah dari data utama: baru diminta saat bagian ini mendekati layar. */
+function AnalisisProgres({ targets }: { targets: RingkasTarget[] }) {
+  const { t } = useLocale()
+  const ref = useRef<HTMLElement>(null)
+  const dekat = useDekatLayar(ref)
+  const [targetFilter, setTargetFilter] = useState<string>('')
+  const tracking = useMuat(
+    async () => (dekat ? coachingApi.tracking(targetFilter || null) : null),
+    [targetFilter, dekat],
+  )
+
+  return (
+    <section ref={ref} className="card min-h-[220px] space-y-4 p-5 md:p-7" aria-labelledby="judul-tracking">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="judul-tracking" className="type-h2 text-text">
+            {t.progress.trackingTitle}
+          </h2>
+          <p className="type-caption mt-0.5 text-text-muted">
+            {t.progress.trackingSubtitle}
+          </p>
+        </div>
+
+        {targets.length > 0 && (
+          <label className="flex items-center gap-2 text-[0.875rem]">
+            <span className="text-text-muted">{t.progress.targetFilterLabel}:</span>
+            <select
+              value={targetFilter}
+              onChange={(e) => setTargetFilter(e.target.value)}
+              className="min-h-[44px] rounded-[10px] border border-border-control bg-surface px-3 py-1.5 text-[0.875rem] text-text"
+            >
+              <option value="">{t.progress.allTargets}</option>
+              {targets.map((tg) => (
+                <option key={tg.id} value={tg.id}>
+                  {tg.target_role}
+                  {tg.company_name ? ` · ${tg.company_name}` : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
+
+      {!dekat || tracking.memuat ? (
+        <p className="type-body text-text-muted">{t.progress.loadingTracking}</p>
+      ) : tracking.error ? (
+        <div className="space-y-3">
+          <PesanError>{tracking.error}</PesanError>
+          <Tombol varian="secondary" onClick={() => void tracking.muat()}>
+            {t.common.retry}
+          </Tombol>
+        </div>
+      ) : tracking.data ? (
+        <>
+          {tracking.data.ai_tracking_error && (
+            <div className="space-y-3">
+              <PesanError>{tracking.data.ai_tracking_error.message}</PesanError>
+              <Tombol varian="secondary" onClick={() => void tracking.muat()}>
+                {t.progress.retryAiTracking}
+              </Tombol>
+            </div>
+          )}
+
+          {(tracking.data.status === 'empty' ||
+            tracking.data.status === 'insufficient_data' ||
+            tracking.data.status === 'incompatible_history') && (
+            <p className="type-body text-text-muted">
+              {tracking.data.compatibility.reason ??
+                'Belum cukup sesi kompatibel untuk menampilkan tren analisis.'}
+            </p>
+          )}
+
+          {tracking.data.ai_tracking && (
+            <div className="space-y-4">
+              <div className="flex flex-wrap gap-2">
+                <Status jenis="info">Tren: {tracking.data.ai_tracking.trend}</Status>
+                <Status jenis="sukses">
+                  Kesiapan: {tracking.data.ai_tracking.readiness_level}
+                </Status>
+                <Status jenis="netral">
+                  Sesi valid: {tracking.data.official_metrics.valid_scored_sessions}
+                </Status>
+              </div>
+
+              {tracking.data.ai_tracking.insights.length > 0 && (
+                <ul className="list-disc space-y-1.5 pl-5 text-[0.9375rem] text-text">
+                  {tracking.data.ai_tracking.insights.map((ins) => (
+                    <li key={ins}>{ins}</li>
+                  ))}
+                </ul>
+              )}
+
+              {tracking.data.ai_tracking.dimension_progress.length > 0 && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {tracking.data.ai_tracking.dimension_progress.map((dp) => (
+                    <div
+                      key={dp.dimension}
+                      className="border-t border-border pt-3"
+                    >
+                      <div className="flex justify-between font-semibold text-text">
+                        <span>{dp.dimension}</span>
+                        <span className="tabular-nums">{Math.round(dp.latest_score)}/100</span>
+                      </div>
+                      <p className="type-caption mt-1 text-text-muted">
+                        Rata-rata {Math.round(dp.average_score)} · {dp.mastery_level} ·{' '}
+                        {dp.trend}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      ) : null}
+    </section>
+  )
+}
+
 export default function ProgresPage() {
   const { t, formatDate } = useLocale()
   const p = useMuat(() => api.get<Progres>('/api/v1/progress'))
   const [periode, setPeriode] = useState<(typeof PERIODE)[number]['id']>('semua')
-  const [targetFilter, setTargetFilter] = useState<string>('')
-  const tracking = useMuat(() => coachingApi.tracking(targetFilter || null), [targetFilter])
 
-  if (p.memuat) return <Memuat />
+  if (p.memuat) return <Memuat bentuk="halaman" />
   if (p.error || !p.data) {
     return <KotakError pesan={p.error ?? t.common.loadFailed} onUlang={() => void p.muat()} />
   }
@@ -152,11 +298,28 @@ export default function ProgresPage() {
   const riwayat = d.interview_history.filter((h) => dalamPeriode(h.created_at))
   const tren = d.score_trend.filter((item) => dalamPeriode(item.date))
 
+  const st = d.interview_stats
+  const metrik: { nama: string; isi: ReactNode }[] = [
+    { nama: t.dashboard.statCompleted, isi: `${st.completed_sessions}/${st.total_sessions}` },
+    {
+      nama: t.dashboard.statAvgScore,
+      isi: st.average_score === null ? '–' : <AngkaNaik nilai={Math.round(st.average_score)} />,
+    },
+    { nama: t.dashboard.statReports, isi: st.total_reports },
+    {
+      nama: t.dashboard.statModules,
+      isi: d.learning_stats.has_active_path
+        ? `${d.learning_stats.passed_modules}/${d.learning_stats.total_modules}`
+        : '–',
+    },
+  ]
+
   return (
     <div className="masuk-berurutan space-y-6 pb-8">
       <JudulHalaman
         judul={t.progress.title}
         sub={t.progress.subtitle}
+        rina="celebrating"
         aksi={
           <Link to="/latihan" className="btn btn-primary">
             {t.progress.startPractice}
@@ -165,38 +328,23 @@ export default function ProgresPage() {
         }
       />
 
-      {/* Period segmented selector */}
-      <div
-        className="inline-flex w-full max-w-[360px] gap-1 rounded-[12px] bg-surface-sunken p-1"
-        role="group"
-        aria-label={t.progress.periodAria}
-      >
-        {PERIODE.map((x) => (
-          <button
-            key={x.id}
-            type="button"
-            aria-pressed={periode === x.id}
-            onClick={() => setPeriode(x.id)}
-            className={`min-h-[40px] flex-1 rounded-[8px] px-3 text-[0.875rem] font-semibold transition-colors ${
-              periode === x.id
-                ? 'bg-surface text-text shadow-[var(--shadow-raised)]'
-                : 'text-text-muted hover:text-text'
-            }`}
-          >
-            {x.id === 'semua'
-              ? t.progress.periodAll
-              : x.id === '30'
-                ? t.progress.period30
-                : t.progress.period7}
-          </button>
-        ))}
-      </div>
+      <Segmen
+        className="w-full max-w-[380px]"
+        label={t.progress.periodAria}
+        nilai={periode}
+        onPilih={setPeriode}
+        pilihan={[
+          { id: 'semua', label: t.progress.periodAll },
+          { id: '30', label: t.progress.period30 },
+          { id: '7', label: t.progress.period7 },
+        ]}
+      />
 
       {/* Desktop 8/4 layout per P12 spec: Trend + AI Tracking left, Breakdown + Streak right */}
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
-        <div className="min-w-0 space-y-6">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+        <div className="min-w-0 space-y-4">
           {/* Trend Chart */}
-          <section className="card space-y-3 p-5 md:p-6">
+          <section className="card space-y-3 p-5 md:p-7">
             <h2 className="type-h2 text-text">{t.progress.trendTitle}</h2>
             <GrafikTren
               data={tren}
@@ -205,227 +353,74 @@ export default function ProgresPage() {
             />
           </section>
 
-          {/* Interview Progress Tracking (strictly separated from learning module scores) */}
-          <section className="card space-y-4 p-5 md:p-6" aria-labelledby="judul-tracking">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 id="judul-tracking" className="type-h2 text-text">
-                  {t.progress.trackingTitle}
-                </h2>
-                <p className="type-caption mt-0.5 text-text-muted">
-                  {t.progress.trackingSubtitle}
-                </p>
-              </div>
-
-              {d.interview_targets.length > 0 && (
-                <label className="flex items-center gap-2 text-[0.875rem]">
-                  <span className="text-text-muted">{t.progress.targetFilterLabel}:</span>
-                  <select
-                    value={targetFilter}
-                    onChange={(e) => setTargetFilter(e.target.value)}
-                    className="min-h-[40px] rounded-[8px] border border-border-control bg-surface px-3 py-1.5 text-[0.875rem] text-text"
-                  >
-                    <option value="">{t.progress.allTargets}</option>
-                    {d.interview_targets.map((tg) => (
-                      <option key={tg.id} value={tg.id}>
-                        {tg.target_role}
-                        {tg.company_name ? ` · ${tg.company_name}` : ''}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-            </div>
-
-            {tracking.memuat ? (
-              <p className="type-body text-text-muted">{t.progress.loadingTracking}</p>
-            ) : tracking.error ? (
-              <div className="space-y-3">
-                <PesanError>{tracking.error}</PesanError>
-                <Tombol varian="secondary" onClick={() => void tracking.muat()}>
-                  {t.common.retry}
-                </Tombol>
-              </div>
-            ) : tracking.data ? (
-              <>
-                {tracking.data.ai_tracking_error && (
-                  <div className="space-y-3">
-                    <PesanError>{tracking.data.ai_tracking_error.message}</PesanError>
-                    <Tombol varian="secondary" onClick={() => void tracking.muat()}>
-                      {t.progress.retryAiTracking}
-                    </Tombol>
-                  </div>
-                )}
-
-                {(tracking.data.status === 'empty' ||
-                  tracking.data.status === 'insufficient_data' ||
-                  tracking.data.status === 'incompatible_history') && (
-                  <p className="type-body text-text-muted">
-                    {tracking.data.compatibility.reason ??
-                      'Belum cukup sesi kompatibel untuk menampilkan tren analisis.'}
-                  </p>
-                )}
-
-                {tracking.data.ai_tracking && (
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap gap-2">
-                      <Status jenis="info">Tren: {tracking.data.ai_tracking.trend}</Status>
-                      <Status jenis="sukses">
-                        Kesiapan: {tracking.data.ai_tracking.readiness_level}
-                      </Status>
-                      <Status jenis="netral">
-                        Sesi valid: {tracking.data.official_metrics.valid_scored_sessions}
-                      </Status>
-                    </div>
-
-                    {tracking.data.ai_tracking.insights.length > 0 && (
-                      <ul className="list-disc space-y-1.5 pl-5 text-[0.9375rem] text-text">
-                        {tracking.data.ai_tracking.insights.map((ins) => (
-                          <li key={ins}>{ins}</li>
-                        ))}
-                      </ul>
-                    )}
-
-                    {tracking.data.ai_tracking.dimension_progress.length > 0 && (
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {tracking.data.ai_tracking.dimension_progress.map((dp) => (
-                          <div
-                            key={dp.dimension}
-                            className="rounded-[12px] bg-surface-sunken/50 p-3.5"
-                          >
-                            <div className="flex justify-between font-semibold text-text">
-                              <span>{dp.dimension}</span>
-                              <span className="tabular-nums">{Math.round(dp.latest_score)}/100</span>
-                            </div>
-                            <p className="type-caption mt-1 text-text-muted">
-                              Rata-rata {Math.round(dp.average_score)} · {dp.mastery_level} ·{' '}
-                              {dp.trend}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </>
-            ) : null}
-          </section>
+          <AnalisisProgres targets={d.interview_targets} />
         </div>
 
         {/* Right Column: Official Metrics Breakdown & Private Streak */}
-        <aside className="min-w-0 space-y-6">
-          <section className="card space-y-3 p-5" aria-label="Ringkasan metrik nyata">
+        <aside className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-1">
+          <section className="ap-streak" aria-label={t.progress.streakTitle}>
+            <div className="flex items-start justify-between gap-2">
+              <h2 className="type-h3 text-text">{t.progress.streakTitle}</h2>
+              <IconFlame size={24} className="api-nyala" />
+            </div>
+            <div className="flex items-end gap-3">
+              <p className="ap-angka text-[4.5rem]">{d.private_streak.current_streak_days}</p>
+              <p className="pb-0.5 leading-tight font-semibold">
+                hari berturut-turut
+                <br />
+                <span className="font-normal">{d.private_streak.active_days_total} hari aktif total</span>
+              </p>
+            </div>
+            <MingguAktif hari={d.private_streak.recent_activity_days} />
+            <p className="type-caption text-text">{t.progress.streakPrivateNote}</p>
+          </section>
+
+          <section className="card p-5" aria-label="Ringkasan metrik nyata">
             <h2 className="type-h3 text-text">Ringkasan metrik</h2>
-            <dl className="divide-y divide-border text-[0.9375rem]">
-              <div className="flex items-baseline justify-between gap-2 py-2.5">
-                <dt className="text-text-muted">{t.dashboard.statCompleted}</dt>
-                <dd className="font-display text-[1.125rem] font-bold tabular-nums text-text">
-                  {d.interview_stats.completed_sessions}/{d.interview_stats.total_sessions}
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-2 py-2.5">
-                <dt className="text-text-muted">{t.dashboard.statAvgScore}</dt>
-                <dd className="font-display text-[1.125rem] font-bold tabular-nums text-text">
-                  {d.interview_stats.average_score === null
-                    ? '–'
-                    : `${Math.round(d.interview_stats.average_score)}/100`}
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-2 py-2.5">
-                <dt className="text-text-muted">{t.dashboard.statReports}</dt>
-                <dd className="font-display text-[1.125rem] font-bold tabular-nums text-text">
-                  {d.interview_stats.total_reports}
-                </dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-2 py-2.5">
-                <dt className="text-text-muted">{t.dashboard.statModules}</dt>
-                <dd className="font-display text-[1.125rem] font-bold tabular-nums text-text">
-                  {d.learning_stats.has_active_path
-                    ? `${d.learning_stats.passed_modules}/${d.learning_stats.total_modules}`
-                    : '–'}
-                </dd>
-              </div>
+            <dl className="mt-2 divide-y divide-border">
+              {metrik.map((m) => (
+                <div key={m.nama} className="flex items-center justify-between gap-3 py-3">
+                  <dt className="text-[0.9375rem] text-text-muted">{m.nama}</dt>
+                  <dd className="ap-angka text-[2rem] text-text">{m.isi}</dd>
+                </div>
+              ))}
             </dl>
             {d.interview_stats.average_score === null && (
               <p className="type-caption text-text-muted">{t.dashboard.avgScoreHint}</p>
             )}
           </section>
-
-          <section className="card space-y-3 p-5" aria-label={t.progress.streakTitle}>
-            <div className="flex items-center gap-2 text-brand">
-              <IconFlame size={20} />
-              <h2 className="type-h3 text-text">{t.progress.streakTitle}</h2>
-            </div>
-            <p className="type-body text-text">
-              <strong>{d.private_streak.current_streak_days} hari</strong> berturut-turut ·{' '}
-              {d.private_streak.active_days_total} hari aktif total
-            </p>
-            {d.private_streak.recent_activity_days.length > 0 && (
-              <div className="flex flex-wrap gap-1.5" aria-label="Hari aktif terakhir">
-                {d.private_streak.recent_activity_days
-                  .slice(0, 30)
-                  .reverse()
-                  .map((a) => (
-                    <span
-                      key={a.date}
-                      title={`${a.date}: ${a.activity_count} aktivitas`}
-                      className="h-4 w-4 rounded-[4px] bg-brand"
-                      style={{ opacity: Math.min(1, 0.35 + a.activity_count / 10) }}
-                    />
-                  ))}
-              </div>
-            )}
-            <p className="type-caption text-text-muted">{t.progress.streakPrivateNote}</p>
-          </section>
         </aside>
       </div>
 
       {/* Full-width Session History List */}
-      <section aria-labelledby="judul-riwayat" className="space-y-3">
+      <Tampak>
+      <section aria-labelledby="judul-riwayat" className="space-y-3 pt-4">
         <h2 id="judul-riwayat" className="type-h2 text-text">
           {t.progress.historyTitle}
         </h2>
         {riwayat.length === 0 ? (
           <Kosong>
             {t.progress.noSessionsPeriod}{' '}
-            <Link to="/latihan" className="font-semibold text-brand underline">
+            <Link to="/latihan" className="font-semibold text-text underline underline-offset-4">
               {t.progress.startPractice}
             </Link>
           </Kosong>
         ) : (
-          <div className="card overflow-hidden">
-            <ul className="divide-y divide-border">
-              {riwayat.map((h) => (
-                <li
-                  key={h.session_id}
-                  className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="min-w-0">
-                    <p className="type-label text-text">
-                      {h.target_role}
-                      {h.company_name ? ` · ${h.company_name}` : ''}
-                    </p>
-                    <p className="type-caption text-text-muted">
-                      {formatDate(h.created_at)} · {h.total_questions} pertanyaan ·{' '}
-                      {STATUS_SESI[h.status] ?? h.status} ·{' '}
-                      {h.overall_score === null
-                        ? t.progress.noScoreYet
-                        : `${t.progress.scorePrefix} ${Math.round(h.overall_score)}/100`}
-                    </p>
-                  </div>
-                  <Link
-                    to={`/laporan/${h.session_id}`}
-                    className="btn btn-tertiary shrink-0 self-start sm:self-auto"
-                  >
-                    {t.progress.reportLink}
-                    <IconArrowRight size={16} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul className="ap-daftar">
+            {riwayat.map((h) => (
+              <BarisSesi
+                key={h.session_id}
+                ke={`/laporan/${h.session_id}`}
+                judul={`${h.target_role}${h.company_name ? ` · ${h.company_name}` : ''}`}
+                ket={`${formatDate(h.created_at)} · ${h.total_questions} pertanyaan · ${STATUS_SESI[h.status] ?? h.status}${h.overall_score === null ? ` · ${t.progress.noScoreYet}` : ''}`}
+                skor={h.overall_score}
+                aksi={t.progress.reportLink}
+              />
+            ))}
+          </ul>
         )}
       </section>
+      </Tampak>
     </div>
   )
 }

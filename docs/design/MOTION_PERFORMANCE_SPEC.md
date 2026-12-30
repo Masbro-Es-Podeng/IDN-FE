@@ -34,7 +34,8 @@ Nilai ini adalah target desain.
 | Kursor "Kamu" dan "Rina" di contoh transkrip | Memperagakan alur nyata: pengguna merapikan transkrip, Rina menandai bukti STAR | `KolaborasiStar.tsx`, sekali ± 5,3 s lalu berhenti, ada "Putar ulang". Bukan indikator pengguna lain yang online |
 | Pindah halaman publik dan antar zona | Menandai masuk ke tempat baru; Back membalik arahnya | View Transitions, `src/lib/transisiHalaman.ts`, 520/460 ms. Browser tanpa dukungan langsung berpindah |
 | Pindah halaman aplikasi | Hanya isi berganti, navigasi tetap diam | `data-transisi="aplikasi"`, ± 280 ms |
-| Penanda menu aktif | Memperlihatkan perpindahan posisi | `AppShell.tsx`, transform |
+| Lekukan menu aktif | Memperlihatkan perpindahan posisi | `.ap-lekuk`, `.ap-bar-alas`, 380 ms |
+| Buka/tutup sidebar | Label muncul dari ikonnya | `.ap-sisi-panel`, 340 ms |
 | Blok halaman aplikasi | Menuntun urutan baca | `.masuk-berurutan`, 360 ms, jeda maks. 150 ms |
 | Garis tren dan api streak | Urutan waktu, pencapaian nyata | `.garis-tumbuh`, `.api-nyala`, sekali |
 | Bar skor mengisi dari nol | Memperlihatkan perbandingan nilai | `.bar-isi`; angka tampil sejak awal, tanpa hitung naik |
@@ -57,9 +58,38 @@ Kode: `src/pages/Sambut.tsx`, `src/components/landing/sambut/`. Dimuat dinamis s
 
 Adegan diam memakai `position: sticky`, bukan pin ScrollTrigger, jadi DOM dan tinggi halaman tidak diubah JavaScript. Reduced motion, atau GSAP gagal dimuat: `data-gerak="tidak"`, semua isi tampil statis. Tidak memakai pustaka smooth-scroll.
 
-Halaman kerja dan Interview Room tidak memakai animasi gulir. Jangan memasang `data-muncul` pada semua elemen.
+### Dashboard (AppShell)
+
+Kode: `src/components/app/`. Dipakai setiap hari, jadi geraknya pendek (≤ 650 ms), sekali jalan, dan selalu menjelaskan data atau perpindahan. Tanpa GSAP: CSS dan IntersectionObserver cukup, sehingga chunk dashboard tetap kecil.
+
+| Gerak | Arti | Kode |
+|---|---|---|
+| Penanda menu meluncur dan berganti warna area | Kamu pindah ke mana | `.ap-penanda`, `.ap-bar-tanda` |
+| Rina mengintip dari kepala halaman | Penghubung dengan landing | `RinaIntip`, `.ap-kepala-rina` |
+| Kotak skor terisi setinggi nilainya | Skor sebagai takaran | `TakaranSkor` |
+| Angka menghitung naik | Menarik mata ke angka utama; nilai asli selalu ada di DOM | `AngkaNaik` |
+| Kepala halaman tersapu warna area, judul naik per kata | Halaman baru siap dibaca | `.ap-kepala`, `JudulNaik` |
+| Rina melambai dan bergeser tipis mengikuti kursor | Sapaan; hanya mouse | `PanggungAksi` |
+| Baris masuk berurutan, warna menyapu saat hover | Urutan dan baris yang akan dibuka | `.ap-baris` |
+| Langkah persiapan terbuka, centang tergores | Kemajuan persiapan | `.ap-langkah` |
+| Kotak hari aktif dicap satu per satu | Urutan hari | `MingguAktif` |
+| Penanda pilihan bergeser | Pilihan mana yang aktif | `Segmen` |
+
+Pemuatan bertahap: halaman per chunk, kerangka sesuai bentuk halaman (`Memuat bentuk=…`), blok di bawah layar (`Tampak`), gambar `loading="lazy"`, dan analisis AI di Progres baru diminta saat bagiannya mendekati layar (`useDekatLayar`).
+
+Interview Room tidak memakai animasi gulir. Jangan memasang `data-muncul` pada semua elemen.
 
 Tidak ada scroll-jacking. Tidak ada loop dekoratif. Gerak otomatis lebih dari 5 detik harus bisa dihentikan. Tidak ada efek mengetik yang menahan pertanyaan agar tidak terbaca.
+
+### Masuk dan onboarding (GSAP inti, `components/masuk/gerak.ts`)
+
+| Gerak | Tujuan | Catatan |
+| --- | --- | --- |
+| Panel naik, layar Rina masuk, isi menyusul | Urutan baca halaman masuk | sekali, ± 1,2 dtk |
+| Subtitle kata per kata | Memperkenalkan format ruang wawancara | diputar lagi saat bahasa diganti |
+| Isi langkah masuk dari kanan / kiri | Arah maju atau kembali | 500 ms |
+| Angka bergulir, warna panel berganti | Kemajuan langkah | CSS, 560 ms |
+| Warna menyapu dan centang tergores | Pilihan tersimpan di layar | CSS, 420 ms |
 
 ## Aturan GSAP
 

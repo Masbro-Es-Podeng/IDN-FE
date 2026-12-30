@@ -293,4 +293,45 @@ describe('Auth Guards & Google OAuth-Only Screen (T-03 + T-04)', () => {
     expect(localStorage.getItem('inkarier-v1')).toBeNull()
     expect(sessionStorage.length).toBe(0)
   })
+
+  it('stays on login after refresh when server sign-out failed, and retries the revocation', async () => {
+    localStorage.clear()
+    let signOutOk = false
+    let sesiHidup = true
+    const fetchMock = vi.fn().mockImplementation((input: string | URL) => {
+      const url = String(input)
+      if (url.includes('/api/auth/sign-out')) {
+        if (!signOutOk) return Promise.resolve(mockJsonResponse({ code: 'INVALID_ORIGIN' }, 403))
+        sesiHidup = false
+        return Promise.resolve(mockJsonResponse({ success: true }))
+      }
+      if (url.includes('/api/v1/me')) {
+        return Promise.resolve(
+          sesiHidup
+            ? mockJsonResponse({ data: makeMe(true) })
+            : mockJsonResponse({ error: { code: 'UNAUTHORIZED' } }, 401),
+        )
+      }
+      return Promise.resolve(mockJsonResponse({}))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    const pertama = render(<TestRouter initialEntry="/beranda" />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Keluar Akun' }))
+    await screen.findByRole('heading', { name: /Masuk ke InCarrier/i })
+    pertama.unmount()
+
+    // Refresh saat server masih menolak sign-out: cookie hidup, tetapi tetap di login.
+    const kedua = render(<TestRouter initialEntry="/login" />)
+    await screen.findByRole('heading', { name: /Masuk ke InCarrier/i })
+    expect(sesiHidup).toBe(true)
+    kedua.unmount()
+
+    // Refresh setelah server pulih: sesi benar-benar dicabut dan penanda dibersihkan.
+    signOutOk = true
+    render(<TestRouter initialEntry="/beranda" />)
+    await screen.findByRole('heading', { name: /Masuk ke InCarrier/i })
+    expect(sesiHidup).toBe(false)
+    expect(localStorage.length).toBe(0)
+  })
 })

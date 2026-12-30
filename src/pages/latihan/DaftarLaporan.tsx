@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { RinaAvatar } from '../../components/rina/Rina'
 import { Status } from '../../components/ui'
+import { BarisSesi } from '../../components/app/Dasbor'
 import { IconArrowRight } from '../../components/ui/Icons'
 import { JudulHalaman, KotakError, Memuat, useMuat } from '../../components/data/Muat'
 import { api } from '../../lib/api'
@@ -14,6 +15,7 @@ export default function DaftarLaporan() {
     <div className="masuk-berurutan space-y-6 pb-8">
       <JudulHalaman
         judul="Laporan"
+        rina="speaking"
         sub="Riwayat evaluasi sesi wawancara. Skor berasal dari evaluasi AI berbasis bukti transkrip, bukan keputusan rekrutmen."
         aksi={
           <Link to="/latihan" className="btn btn-primary">
@@ -23,7 +25,7 @@ export default function DaftarLaporan() {
         }
       />
 
-      {d.memuat && <Memuat pesan="Memuat daftar laporan…" />}
+      {d.memuat && <Memuat pesan="Memuat daftar laporan…" bentuk="daftar" />}
       {d.error && <KotakError pesan={d.error} onUlang={() => void d.muat()} />}
 
       {/* Empty state E-01: reuse R-09 + concise explanation + single CTA */}
@@ -43,54 +45,26 @@ export default function DaftarLaporan() {
       )}
 
       {d.data && d.data.reports.length > 0 && (
-        <section className="card overflow-hidden" aria-label="Daftar laporan wawancara">
-          <ul className="divide-y divide-border">
+        <section aria-label="Daftar laporan wawancara">
+          <ul className="ap-daftar">
             {d.data.reports.map((r) => {
               const berjalan = ['created', 'in_progress', 'paused'].includes(r.session_status)
-              const href = berjalan
-                ? `/latihan/sesi/${r.session_id}`
-                : `/laporan/${r.report_id ?? r.session_id}`
               return (
-                <li key={r.session_id}>
-                  <Link
-                    to={href}
-                    className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-surface-sunken sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <p className="type-h3 truncate text-text">
-                        {r.target_role}
-                        {r.company_name ? ` · ${r.company_name}` : ''}
-                      </p>
-                      <p className="type-caption text-text-muted">
-                        {tanggalID(r.completed_at ?? r.created_at)} ·{' '}
-                        {JENIS_INTERVIEW[r.interview_type]?.nama ?? r.interview_type} ·{' '}
-                        {r.modality === 'voice' ? 'Suara & teks' : 'Teks'} ·{' '}
-                        {STATUS_SESI[r.session_status] ?? r.session_status}
-                      </p>
-                    </div>
-
-                    <div className="flex shrink-0 items-center justify-between gap-4 sm:justify-end">
-                      {!berjalan && r.evaluation_status !== 'completed' && (
-                        <Status jenis={r.evaluation_status === 'failed' ? 'error' : 'peringatan'}>
-                          {STATUS_LAPORAN[r.evaluation_status] ?? r.evaluation_status}
-                        </Status>
-                      )}
-                      {berjalan ? (
-                        <span className="type-label text-brand">Lanjutkan sesi →</span>
-                      ) : r.overall_score !== null ? (
-                        <div className="text-right">
-                          <span className="block font-display text-[1.375rem] font-extrabold leading-none tabular-nums text-text">
-                            {Math.round(r.overall_score)}
-                            <span className="text-[0.8125rem] font-normal text-text-muted">/100</span>
-                          </span>
-                          <span className="type-caption text-text-muted">Skor AI</span>
-                        </div>
-                      ) : (
-                        <span className="type-caption font-semibold text-warning">Belum ada skor</span>
-                      )}
-                    </div>
-                  </Link>
-                </li>
+                <BarisSesi
+                  key={r.session_id}
+                  ke={berjalan ? `/latihan/sesi/${r.session_id}` : `/laporan/${r.report_id ?? r.session_id}`}
+                  judul={`${r.target_role}${r.company_name ? ` · ${r.company_name}` : ''}`}
+                  ket={`${tanggalID(r.completed_at ?? r.created_at)} · ${JENIS_INTERVIEW[r.interview_type]?.nama ?? r.interview_type} · ${r.modality === 'voice' ? 'Suara & teks' : 'Teks'} · ${STATUS_SESI[r.session_status] ?? r.session_status}${!berjalan && r.overall_score === null ? ' · Belum ada skor' : ''}`}
+                  skor={berjalan ? null : r.overall_score}
+                  aksi={berjalan ? 'Lanjutkan sesi' : 'Buka laporan'}
+                  tanda={
+                    !berjalan && r.evaluation_status !== 'completed' ? (
+                      <Status jenis={r.evaluation_status === 'failed' ? 'error' : 'peringatan'}>
+                        {STATUS_LAPORAN[r.evaluation_status] ?? r.evaluation_status}
+                      </Status>
+                    ) : undefined
+                  }
+                />
               )
             })}
           </ul>

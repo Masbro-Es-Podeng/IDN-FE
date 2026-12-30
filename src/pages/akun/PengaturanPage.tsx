@@ -103,7 +103,7 @@ export default function PengaturanPage() {
     }
   }
 
-  if (s.memuat) return <Memuat />
+  if (s.memuat) return <Memuat bentuk="halaman" />
   if (s.error || !s.data) {
     return <KotakError pesan={s.error ?? t.common.loadFailed} onUlang={() => void s.muat()} />
   }
@@ -167,7 +167,6 @@ export default function PengaturanPage() {
                 <input
                   type="checkbox"
                   role="switch"
-                  className="h-5 w-5 accent-[var(--color-brand)]"
                   checked={d.subtitle_enabled}
                   onChange={(e) => void ubah({ subtitle_enabled: e.target.checked })}
                   aria-label={t.settings.rinaSubtitles}
@@ -182,7 +181,7 @@ export default function PengaturanPage() {
                 min={50}
                 max={200}
                 step={10}
-                className="w-full accent-[var(--color-brand)]"
+                className="w-full accent-[var(--color-action-primary)]"
                 value={d.voice_rate}
                 onChange={(e) => s.setData({ ...d, voice_rate: Number(e.target.value) })}
                 onPointerUp={(e) =>
@@ -201,7 +200,7 @@ export default function PengaturanPage() {
                 min={0}
                 max={100}
                 step={5}
-                className="w-full accent-[var(--color-brand)]"
+                className="w-full accent-[var(--color-action-primary)]"
                 value={d.voice_volume}
                 onChange={(e) => s.setData({ ...d, voice_volume: Number(e.target.value) })}
                 onPointerUp={(e) =>
@@ -254,7 +253,6 @@ export default function PengaturanPage() {
                 <input
                   type="checkbox"
                   role="switch"
-                  className="h-5 w-5 accent-[var(--color-brand)]"
                   checked={d.contrast_mode === 'high'}
                   onChange={(e) =>
                     void ubah({ contrast_mode: e.target.checked ? 'high' : 'normal' })
@@ -273,7 +271,6 @@ export default function PengaturanPage() {
                 <input
                   type="checkbox"
                   role="switch"
-                  className="h-5 w-5 accent-[var(--color-brand)]"
                   checked={d.reduced_motion}
                   onChange={(e) => void ubah({ reduced_motion: e.target.checked })}
                   aria-label={t.settings.reducedMotion}

@@ -59,6 +59,7 @@ export default function Target() {
     <div className="masuk-berurutan space-y-6 pb-8">
       <JudulHalaman
         judul="Target pekerjaan"
+        rina="thinking"
         sub="Tentukan posisi yang ingin kamu latih. Rina menyesuaikan pertanyaan wawancara berdasarkan target ini."
         aksi={
           mode !== 'baru' ? (
@@ -77,7 +78,7 @@ export default function Target() {
 
       {error && <PesanError>{error}</PesanError>}
 
-      {daftar.memuat && <Memuat pesan="Memuat target pekerjaan…" />}
+      {daftar.memuat && <Memuat pesan="Memuat target pekerjaan…" bentuk="dua-kolom" />}
       {daftar.error && <KotakError pesan={daftar.error} onUlang={() => void daftar.muat()} />}
 
       {/* Create form view */}
@@ -119,10 +120,10 @@ export default function Target() {
 
       {/* Master-detail layout (Desktop 5/7, Tablet/Mobile stacked list + detail/edit) */}
       {daftar.data && targets.length > 0 && mode !== 'baru' && (
-        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
           {/* Left: Target list rows */}
-          <section aria-label="Daftar target pekerjaan" className="card overflow-hidden">
-            <ul className="divide-y divide-border">
+          <section aria-label="Daftar target pekerjaan">
+            <ul className="ap-daftar">
               {targets.map((t) => {
                 const selected = aktifTarget?.id === t.id
                 return (
@@ -134,21 +135,13 @@ export default function Target() {
                         setMode('lihat')
                       }}
                       aria-current={selected ? 'true' : undefined}
-                      className={`relative flex w-full flex-col items-start gap-1 px-4 py-4 text-left transition-colors ${
-                        selected ? 'bg-brand-subtle/60' : 'bg-surface hover:bg-surface-sunken'
-                      }`}
+                      className="ap-target"
                     >
-                      {selected && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute top-0 bottom-0 left-0 w-[3px] bg-brand"
-                        />
-                      )}
                       <div className="flex w-full items-center justify-between gap-2">
                         <span className="type-h3 truncate text-text">{t.target_role}</span>
-                        {t.is_default && <Status jenis="sukses">Utama</Status>}
+                        {t.is_default && <Status jenis="utama">Utama</Status>}
                       </div>
-                      <span className="type-caption text-text-muted">
+                      <span className="type-caption mt-1 block text-text-muted">
                         {t.company_name ?? 'Perusahaan belum diisi'} ·{' '}
                         {JENIS_INTERVIEW[t.interview_type]?.nama ?? t.interview_type} ·{' '}
                         {BAHASA_INTERVIEW[t.interview_language] ?? t.interview_language}
@@ -162,7 +155,7 @@ export default function Target() {
 
           {/* Right: Detail or Edit Form */}
           {aktifTarget && (
-            <section className="card space-y-5 p-5 md:p-6" aria-label="Detail target">
+            <section key={`${aktifTarget.id}-${mode}`} className="card ap-geser space-y-6 p-5 md:p-7" aria-label="Detail target">
               {mode === 'edit' ? (
                 <>
                   <h2 className="type-h2 text-text">Ubah target</h2>
@@ -177,11 +170,10 @@ export default function Target() {
                 </>
               ) : (
                 <>
-                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="type-h2 text-text">{aktifTarget.target_role}</h2>
-                        {aktifTarget.is_default && <Status jenis="sukses">Utama</Status>}
+                        <h2 className="ap-judul text-text">{aktifTarget.target_role}</h2>
                       </div>
                       <p className="type-body text-text-muted">
                         {aktifTarget.company_name ?? 'Perusahaan belum diisi'}
@@ -196,20 +188,20 @@ export default function Target() {
                     </Link>
                   </div>
 
-                  <dl className="grid gap-3 text-[0.875rem] sm:grid-cols-3">
-                    <div className="rounded-[8px] bg-surface-sunken p-3">
+                  <dl className="grid border-y border-border text-[0.9375rem] sm:grid-cols-3 sm:divide-x sm:divide-border">
+                    <div className="flex items-baseline justify-between gap-3 border-border py-3 not-last:border-b sm:block sm:border-0 sm:px-4 sm:first:pl-0">
                       <dt className="type-caption text-text-muted">Jenis wawancara</dt>
                       <dd className="mt-0.5 font-semibold text-text">
                         {JENIS_INTERVIEW[aktifTarget.interview_type]?.nama ?? aktifTarget.interview_type}
                       </dd>
                     </div>
-                    <div className="rounded-[8px] bg-surface-sunken p-3">
+                    <div className="flex items-baseline justify-between gap-3 border-border py-3 not-last:border-b sm:block sm:border-0 sm:px-4 sm:first:pl-0">
                       <dt className="type-caption text-text-muted">Pengalaman</dt>
                       <dd className="mt-0.5 font-semibold text-text">
                         {TINGKAT_PENGALAMAN[aktifTarget.experience_level] ?? aktifTarget.experience_level}
                       </dd>
                     </div>
-                    <div className="rounded-[8px] bg-surface-sunken p-3">
+                    <div className="flex items-baseline justify-between gap-3 border-border py-3 not-last:border-b sm:block sm:border-0 sm:px-4 sm:first:pl-0">
                       <dt className="type-caption text-text-muted">Bahasa wawancara</dt>
                       <dd className="mt-0.5 font-semibold text-text">
                         {BAHASA_INTERVIEW[aktifTarget.interview_language] ?? aktifTarget.interview_language}
@@ -220,7 +212,7 @@ export default function Target() {
                   {aktifTarget.job_description && (
                     <div className="space-y-1">
                       <h3 className="type-label text-text">Deskripsi pekerjaan</h3>
-                      <p className="type-body max-h-[220px] overflow-y-auto whitespace-pre-line rounded-[8px] bg-surface-sunken/50 p-3.5 text-[0.9375rem] text-text-muted">
+                      <p className="type-body max-h-[260px] max-w-[68ch] overflow-y-auto whitespace-pre-line text-[0.9375rem] text-text-muted">
                         {aktifTarget.job_description}
                       </p>
                     </div>

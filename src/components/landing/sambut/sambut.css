@@ -5,21 +5,6 @@
  * [data-gerak="ya"]  : adegan sticky + GSAP aktif
  * [data-gerak="tidak"]: reduced motion, jsdom, atau GSAP gagal dimuat; semua tampil statis
  */
-@font-face {
-  font-family: 'Barlow Condensed';
-  src: url('../../../assets/fonts/barlow-condensed-latin-800-normal.woff2') format('woff2');
-  font-weight: 800;
-  font-display: swap;
-}
-/* Pengganti sementara dengan lebar mendekati, supaya judul tidak melompat saat font tiba. */
-@font-face {
-  font-family: 'Barlow Condensed Sementara';
-  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
-  size-adjust: 72%;
-  ascent-override: 139%;
-  descent-override: 28%;
-}
-
 .lp {
   --tepi: clamp(16px, 2.6vw, 52px);
   --mint-adegan: #BFE0D6;

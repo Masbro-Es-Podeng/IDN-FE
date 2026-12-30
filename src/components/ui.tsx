@@ -99,10 +99,11 @@ export function Status({
   jenis = 'netral',
   children,
 }: {
-  jenis?: 'sukses' | 'peringatan' | 'netral' | 'error' | 'info'
+  jenis?: 'utama' | 'sukses' | 'peringatan' | 'netral' | 'error' | 'info'
   children: ReactNode
 }) {
   const c = {
+    utama: 'bg-action-primary text-on-action',
     sukses: 'bg-success-bg text-success',
     peringatan: 'bg-warning-bg text-warning',
     netral: 'bg-surface-sunken text-text-muted',

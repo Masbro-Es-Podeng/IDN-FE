@@ -73,6 +73,8 @@ const MESSAGES = {
       title: 'Masuk ke InCarrier',
       subtitle:
         'Gunakan akun Google untuk menyimpan target karier, simulasi wawancara AI, laporan evaluasi, dan Learning Path personalmu.',
+      rinaLine: 'Halo, aku Rina. Masuk dulu, lalu kita latihan wawancara.',
+      newAccount: 'Belum punya akun? Akunmu dibuat otomatis saat pertama kali masuk.',
       continueGoogle: 'Lanjutkan dengan Google',
       retryGoogle: 'Coba lagi dengan Google',
       redirectingGoogle: 'Mengalihkan ke Google…',
@@ -239,6 +241,8 @@ const MESSAGES = {
       title: 'Sign in to InCarrier',
       subtitle:
         'Use your Google account to save career targets, AI interview simulations, evaluation reports, and your Personalized Learning Path.',
+      rinaLine: 'Hi, I am Rina. Sign in first, then we will practise your interview.',
+      newAccount: 'New here? Your account is created the first time you sign in.',
       continueGoogle: 'Continue with Google',
       retryGoogle: 'Try again with Google',
       redirectingGoogle: 'Redirecting to Google…',

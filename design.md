@@ -83,7 +83,13 @@ Kontras terhitung (WCAG 2.x): teks aksi utama 17,94; muted pada latar 7,20 dan p
 
 ## 5. Tipografi
 
-Khusus landing `/`: judul memakai **Barlow Condensed 800** (SIL OFL, lokal) lewat kelas `.lp-besar`, huruf besar, sudut gambar siku; teks tetap Outfit. Gaya ini tidak berlaku di halaman lain.
+Khusus landing `/`: judul memakai **Barlow Condensed 800** (SIL OFL, lokal) lewat kelas `.lp-besar`, huruf besar, sudut gambar siku; teks tetap Outfit. Susunan landing tidak dipakai di halaman lain.
+
+**Dashboard** memakai palet dan font judul yang sama, tetapi susunannya papan kerja:
+- Satu warna per area lewat `--area`: Beranda putih, Target butter, Latihan mint, Laporan peach, Belajar sky, Progres coral, Pengaturan krem. Dipakai penanda menu dan kepala halaman; jangan memakai warna area lain untuk hiasan.
+- `.ap-judul` (Barlow Condensed) hanya untuk judul halaman dan nama posisi, `.ap-angka` untuk angka utama. Judul bagian dan teks tetap Outfit.
+- Tebal huruf: teks 400, label dan judul bagian 500, judul halaman dan angka 600. Tekankan dengan ukuran dan jarak dulu, bukan tebal; paling banyak satu elemen 600 per blok.
+- Skor selalu lewat `TakaranSkor`; skor yang belum ada tampil "–", bukan 0.
 
 Satu font untuk judul dan teks: **Outfit** (SIL OFL), di-host lokal di `src/assets/fonts/`. Hierarki dibentuk lewat ukuran dan bobot. Fallback `system-ui, -apple-system, BlinkMacSystemFont, sans-serif`. Monospace menggunakan system stack `ui-monospace, SFMono-Regular, Menlo, monospace`.
 
@@ -150,9 +156,10 @@ Ukuran: `md` tinggi 44, `lg` 52 (mobile primary). Touch target minimum 44×44, j
 
 Item hanya untuk route yang benar-benar ada. Usulan urutan: Beranda, Career Target, Report, Learning Path, Progress; Profil di menu akun.
 
-- Desktop: sidebar kiri 240, latar surface.sunken tanpa garis pembatas, item aktif berlatar action.primary, dan `aria-current="page"`.
-- Tablet: rail ikon dengan label pendek.
-- Mobile: bottom bar maksimum 5 item berlabel; sisanya di "Lainnya".
+- Sidebar ≥768px: pil `surface.inverse` melayang, selalu mulai tertutup (96px, ikon saja). Tombol paling atas membukanya jadi 256px dengan label. ≥1200px isi ikut bergeser; 768–1199px panel menumpang dan tertutup lewat Esc, klik di luar, atau pilih menu.
+- Isi halaman rata kiri, 28px dari pil baik tertutup maupun terbuka, lebar maksimum 1360px (tidak dipusatkan).
+- Menu aktif: lekukan sewarna latar dengan bulatan warna area, ditambah `aria-current="page"`. Saat tertutup nama menu muncul di samping ikon ketika disorot atau difokus.
+- Mobile: pil yang sama direbahkan di bawah, maksimum 5 item, label selalu tampil karena layar sentuh tidak punya hover; sisanya di "Lainnya".
 - Halaman publik (`NavLinks`): tersembunyi selama hero tampil. Setelah hero lewat, hanya logo yang muncul; daftar halaman terbuka saat logo ditekan dan tertutup lewat Esc, klik di luar, atau pindah halaman. Halaman tanpa hero langsung menampilkan logo.
 - Header mobile aplikasi: tanpa garis pembatas; bayangan tipis (`shadow.raised`) hanya setelah halaman digulir.
 - Interview Room: navigasi global disembunyikan; tersedia tombol keluar dengan konfirmasi.
@@ -240,7 +247,8 @@ Template SaaS generik, grid kartu identik berulang, sparkle dan titik dekoratif,
 | Welcome | Satu adegan Rina dan satu CTA |
 | Landing | Seksi bergantian; tiap seksi satu adegan produk |
 | Auth | Satu kolom, tombol Google |
-| Onboarding | Satu pertanyaan per langkah, Rina pendamping |
+| Masuk / daftar | Satu halaman `/login` (akun Google). Panel coral dengan Rina di layar panggilan, tombol Google tinta, nama merek tidak dikapitalkan |
+| Onboarding | Satu pertanyaan per langkah, Rina pendamping. Warna panel, angka, dan pilihan terpilih mengikuti langkah: butter, mint, sky, peach, coral (`masuk.css`) |
 | Dashboard | Panel "langkah berikutnya" dan daftar aktivitas |
 | Career Target | Daftar dan detail; form satu kolom |
 | Interview Setup | Pilihan bertahap dan ringkasan |

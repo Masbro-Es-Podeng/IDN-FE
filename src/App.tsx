@@ -5,7 +5,6 @@ import { HanyaOnboarding, HanyaTamu, WajibAlurSelesai, WajibMasuk } from './auth
 import { PenerapPengaturan } from './auth/PenerapPengaturan'
 import { Memuat } from './components/data/Muat'
 import { RouteErrorBoundary } from './components/RouteErrorBoundary'
-import { FormAuth } from './pages/auth/FormAuth'
 import { useLokasiTransisi } from './lib/transisiHalaman'
 
 // Route-level code splitting (T-15): keep auth/bootstrap lean; split heavy public,
@@ -17,6 +16,7 @@ const muat = {
   JalurKarierPage: () => import('./pages/landing/JalurKarierPage'),
   PanduanStarPage: () => import('./pages/landing/PanduanStarPage'),
   TentangPage: () => import('./pages/landing/TentangPage'),
+  FormAuth: () => import('./pages/auth/FormAuth'),
   OnboardingAkun: () => import('./pages/OnboardingAkun'),
   Beranda: () => import('./pages/Beranda'),
   Target: () => import('./pages/target/Target'),
@@ -36,6 +36,7 @@ const FiturPage = lazy(() => muat.FiturPage())
 const JalurKarierPage = lazy(() => muat.JalurKarierPage())
 const PanduanStarPage = lazy(() => muat.PanduanStarPage())
 const TentangPage = lazy(() => muat.TentangPage())
+const FormAuth = lazy(() => muat.FormAuth().then((m) => ({ default: m.FormAuth })))
 const OnboardingAkun = lazy(() => muat.OnboardingAkun())
 const Beranda = lazy(() => muat.Beranda())
 const Target = lazy(() => muat.Target())
@@ -66,7 +67,7 @@ function usePramuat(path: string) {
     const hemat = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
     if (hemat || typeof requestIdleCallback !== 'function' || (!publik && !aplikasi)) return
     const daftar = publik
-      ? [muat.Sambut, muat.FiturPage, muat.JalurKarierPage, muat.PanduanStarPage, muat.TentangPage]
+      ? [muat.Sambut, muat.FiturPage, muat.JalurKarierPage, muat.PanduanStarPage, muat.TentangPage, muat.FormAuth]
       : [muat.AppShell, muat.Beranda, muat.Target, muat.Latihan, muat.DaftarLaporan, muat.Belajar, muat.ProgresPage, muat.PengaturanPage]
     const id = requestIdleCallback(() => daftar.forEach((ambil) => void ambil().catch(() => {})), { timeout: 4000 })
     return () => cancelIdleCallback(id)

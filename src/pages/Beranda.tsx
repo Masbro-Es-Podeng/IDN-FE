@@ -1,9 +1,10 @@
+import type { CSSProperties, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
-import { RinaAvatar } from '../components/rina/Rina'
+import { AngkaNaik, BarisSesi, MingguAktif, PanggungAksi, Tampak } from '../components/app/Dasbor'
 import { BarProgres, Status } from '../components/ui'
 import { IconArrowRight, IconCheck, IconFlame } from '../components/ui/Icons'
-import { KotakError, Memuat, useMuat } from '../components/data/Muat'
+import { JudulNaik, KotakError, Memuat, useMuat } from '../components/data/Muat'
 import { api } from '../lib/api'
 import { useLocale } from '../lib/i18n'
 import { JENIS_INTERVIEW, STATUS_SESI } from '../lib/label'
@@ -16,7 +17,7 @@ export default function Beranda() {
   const dash = useMuat(() => api.get<Dashboard>('/api/v1/dashboard'))
   const aktif = useMuat(() => api.get<SesiAktif>('/api/v1/interview/sessions/active'))
 
-  if (dash.memuat) return <Memuat pesan={t.dashboard.loading} />
+  if (dash.memuat) return <Memuat pesan={t.dashboard.loading} bentuk="beranda" />
   if (dash.error || !dash.data) {
     return <KotakError pesan={dash.error ?? t.common.loadFailed} onUlang={() => void dash.muat()} />
   }
@@ -59,178 +60,221 @@ export default function Beranda() {
           to: `/latihan?target=${targetUtama.id}`,
         }
 
+  const angka: { nama: string; isi: ReactNode }[] = [
+    { nama: t.dashboard.statCompleted, isi: `${st.completed_sessions}/${st.total_sessions}` },
+    {
+      nama: t.dashboard.statAvgScore,
+      isi: st.average_score === null ? '–' : <AngkaNaik nilai={Math.round(st.average_score)} />,
+    },
+    { nama: t.dashboard.statReports, isi: st.total_reports },
+    {
+      nama: t.dashboard.statModules,
+      isi: ls.has_active_path ? `${ls.passed_modules}/${ls.total_modules}` : '–',
+    },
+  ]
+
   return (
-    <div className="space-y-6 pb-8">
-      <header className="space-y-1">
-        <h1 className="type-h1 text-text">
-          {t.dashboard.greeting}, {me?.name.split(' ')[0]}
+    <div className="masuk-berurutan space-y-6 pb-8">
+      <header className="space-y-1.5">
+        <h1 className="ap-judul text-text">
+          <JudulNaik teks={`${t.dashboard.greeting}, ${me?.name.split(' ')[0] ?? ''}`} />
         </h1>
         <p className="type-body text-text-muted">
           {d.is_empty_state ? t.dashboard.emptySub : t.dashboard.activeSub}
         </p>
       </header>
 
-      {/* Desktop 8/4 layout per P05 spec; Tablet full hero then 2-col; Mobile single column */}
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
-        {/* Primary Column (8 cols) */}
-        <div className="masuk-berurutan min-w-0 space-y-6">
-          {/* Feature Panel: One clear next action */}
-          <section className="stage-surface surface-inverse p-5 md:p-6" aria-labelledby="judul-aksi-utama">
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-start gap-4">
-                <RinaAvatar size={64} inverse className="mt-0.5" />
-                <div className="min-w-0 space-y-1">
-                  <p className="type-caption font-semibold text-accent">{nextAction.eyebrow}</p>
-                  <h2 id="judul-aksi-utama" className="type-h2 text-text-inverse">
-                    {nextAction.title}
-                  </h2>
-                  <p className="type-body text-[0.9375rem] text-text-inverse-muted">
-                    {nextAction.desc}
-                  </p>
-                </div>
-              </div>
-
-              <Link
-                to={nextAction.to}
-                className="btn btn-inverse-primary btn-lg shrink-0"
-              >
-                {nextAction.cta}
-                <IconArrowRight size={18} />
-              </Link>
-            </div>
-          </section>
-
-          {/* Recent Interview Reports / Sessions List Rows */}
-          <section aria-labelledby="judul-sesi" className="space-y-3">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 id="judul-sesi" className="type-h2 text-text">
-                Sesi terakhir
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+        {/* Satu tindakan berikutnya */}
+        <PanggungAksi aria-labelledby="judul-aksi-utama">
+          <div className="ap-aksi-teks">
+            <div className="space-y-2">
+              <p className="type-label text-accent">{nextAction.eyebrow}</p>
+              <h2 id="judul-aksi-utama" className="ap-judul text-text-inverse">
+                <JudulNaik teks={nextAction.title} />
               </h2>
-              <Link to="/laporan" className="type-label text-brand hover:underline">
-                Semua laporan
-              </Link>
+              <p className="text-[0.9375rem] text-text-inverse-muted">{nextAction.desc}</p>
             </div>
+            <Link to={nextAction.to} className="btn btn-inverse-primary btn-lg w-full sm:w-auto">
+              {nextAction.cta}
+              <IconArrowRight size={18} />
+            </Link>
+          </div>
+        </PanggungAksi>
 
-            {d.recent_sessions.length === 0 ? (
-              <div className="card-sunken flex flex-col items-start justify-between gap-3 p-5 sm:flex-row sm:items-center">
-                <p className="type-body text-text-muted">
-                  Belum ada sesi wawancara. Sesi yang sudah kamu jalani akan tercatat di sini.
-                </p>
-                <Link to="/latihan" className="btn btn-secondary shrink-0">
-                  Mulai latihan
+        <section className="ap-streak" aria-label={t.progress.streakTitle}>
+          <div className="flex items-end gap-3">
+            <p className="ap-angka text-[5.5rem]">{d.private_streak.current_streak_days}</p>
+            <p className="pb-0.5 text-[1.0625rem] leading-tight font-semibold">
+              hari aktif
+              <br />
+              berturut-turut
+            </p>
+            <IconFlame size={26} className="api-nyala mb-1 ml-auto" />
+          </div>
+          <div className="space-y-3">
+            <MingguAktif hari={d.private_streak.recent_activity_days} />
+            <p className="type-caption">Hanya kamu yang melihat ini.</p>
+          </div>
+        </section>
+      </div>
+
+      {/* Langkah persiapan dari status akun yang sebenarnya */}
+      <section aria-labelledby="judul-langkah" className="space-y-3">
+        <h2 id="judul-langkah" className="type-h3 text-text">
+          {t.dashboard.stepsTitle}
+        </h2>
+        <ol className="ap-langkah">
+          {langkah.map((l, i) => (
+            <li key={l.judul} data-selesai={l.selesai ? '' : undefined}>
+              <Link to={l.ke}>
+                <span
+                  aria-hidden="true"
+                  className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-[0.8125rem] font-bold ${
+                    l.selesai ? 'bg-brand text-text-inverse' : 'bg-action-primary text-on-action'
+                  }`}
+                >
+                  {l.selesai ? <IconCheck size={15} /> : i + 1}
+                </span>
+                <span>
+                  {l.judul}
+                  {l.selesai && <span className="sr-only"> (selesai)</span>}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-label="Ringkasan aktivitas">
+        <dl className="ap-deret">
+          {angka.map((a) => (
+            <div key={a.nama}>
+              <dt>{a.nama}</dt>
+              <dd className="ap-angka text-text">
+                <span>{a.isi}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        {st.average_score === null && (
+          <p className="type-caption mt-3 text-text-muted">{t.dashboard.avgScoreHint}</p>
+        )}
+      </section>
+
+      <div className="grid items-start gap-x-4 gap-y-8 xl:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+        <div className="min-w-0 space-y-8">
+          <Tampak>
+            <section aria-labelledby="judul-sesi" className="space-y-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <h2 id="judul-sesi" className="type-h2 text-text">
+                  Sesi terakhir
+                </h2>
+                <Link to="/laporan" className="ap-tautan">
+                  Semua laporan
                 </Link>
               </div>
-            ) : (
-              <div className="card overflow-hidden">
-                <ul className="divide-y divide-border">
+
+              {d.recent_sessions.length === 0 ? (
+                <div className="card-sunken flex flex-col items-start justify-between gap-3 p-5 sm:flex-row sm:items-center">
+                  <p className="type-body text-text-muted">
+                    Belum ada sesi wawancara. Sesi yang sudah kamu jalani akan tercatat di sini.
+                  </p>
+                  <Link to="/latihan" className="btn btn-secondary shrink-0">
+                    Mulai latihan
+                  </Link>
+                </div>
+              ) : (
+                <ul className="ap-daftar">
                   {d.recent_sessions.slice(0, 4).map((s) => (
-                    <li key={s.session_id}>
-                      <Link
-                        to={s.status === 'completed' ? `/laporan/${s.session_id}` : `/latihan/sesi/${s.session_id}`}
-                        className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-surface-sunken"
-                      >
-                        <div className="min-w-0">
-                          <p className="type-label truncate text-text">{s.target_role}</p>
-                          <p className="type-caption text-text-muted">
-                            {formatDate(s.created_at)} · {STATUS_SESI[s.status] ?? s.status}
-                          </p>
-                        </div>
-                        <span className="shrink-0 font-display text-[1rem] font-bold tabular-nums text-text">
-                          {s.overall_score === null ? (
-                            <span className="type-caption font-medium text-text-muted">Belum ada skor</span>
-                          ) : (
-                            `${Math.round(s.overall_score)}/100`
-                          )}
-                        </span>
-                      </Link>
-                    </li>
+                    <BarisSesi
+                      key={s.session_id}
+                      ke={s.status === 'completed' ? `/laporan/${s.session_id}` : `/latihan/sesi/${s.session_id}`}
+                      judul={s.target_role}
+                      ket={`${formatDate(s.created_at)} · ${STATUS_SESI[s.status] ?? s.status}${s.overall_score === null ? ' · Belum ada skor' : ''}`}
+                      skor={s.overall_score}
+                      aksi={s.status === 'completed' ? 'Laporan' : 'Lanjutkan'}
+                    />
                   ))}
                 </ul>
-              </div>
+              )}
+            </section>
+          </Tampak>
+
+          {d.recent_learning_activity.length > 0 && (
+            <Tampak>
+              <section aria-labelledby="judul-aktivitas-belajar" className="space-y-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 id="judul-aktivitas-belajar" className="type-h2 text-text">
+                    Latihan modul terakhir
+                  </h2>
+                  <Link to="/belajar" className="ap-tautan">
+                    Learning Path
+                  </Link>
+                </div>
+                <ul className="ap-daftar" style={{ '--area-takaran': 'var(--color-tone-sky)' } as CSSProperties}>
+                  {d.recent_learning_activity.map((item) => (
+                    <BarisSesi
+                      key={item.attempt_id}
+                      ke={urlModulBelajar(item.module_id)}
+                      judul={item.module_title}
+                      ket={`${formatDate(item.created_at)} · ${item.passed ? 'Lulus' : 'Belum lulus'}`}
+                      skor={item.score_percentage}
+                      aksi="Buka modul"
+                    />
+                  ))}
+                </ul>
+              </section>
+            </Tampak>
+          )}
+        </div>
+
+        <aside className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-1">
+          {/* Learning Path */}
+          <section className="space-y-3 rounded-[20px] bg-tone-sky p-5" aria-labelledby="judul-lp">
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 id="judul-lp" className="type-h3 text-text">
+                {t.dashboard.lpTitle}
+              </h2>
+              <Link to="/belajar" className="ap-tautan">
+                {t.common.open}
+              </Link>
+            </div>
+
+            {ls.has_active_path && d.learning_continue ? (
+              <>
+                <p className="text-[0.9375rem] text-text">
+                  {t.dashboard.lpNextModule}: <strong>{d.learning_continue.module_title}</strong> (
+                  {d.learning_continue.target_dimension})
+                </p>
+                <BarProgres
+                  nilai={ls.progress_percent}
+                  warna="bg-action-primary"
+                  label={`${ls.passed_modules}/${ls.total_modules}`}
+                />
+                <Link to={urlModulBelajar(d.learning_continue.module_id)} className="btn btn-primary w-full">
+                  {t.dashboard.lpContinueModule}
+                </Link>
+              </>
+            ) : ls.eligible_for_learning_path ? (
+              <>
+                <p className="text-[0.9375rem] leading-normal text-text">{t.dashboard.lpEligibleCopy}</p>
+                <Link to="/belajar" className="btn btn-primary w-full">
+                  {t.dashboard.lpBuildCta}
+                </Link>
+              </>
+            ) : (
+              <p className="text-[0.9375rem] leading-normal text-text">{t.dashboard.lpNotReadyCopy}</p>
             )}
           </section>
 
-          {/* Recent Learning Activity */}
-          {d.recent_learning_activity.length > 0 && (
-            <section aria-labelledby="judul-aktivitas-belajar" className="space-y-3">
-              <div className="flex items-baseline justify-between gap-2">
-                <h2 id="judul-aktivitas-belajar" className="type-h2 text-text">
-                  Latihan modul terakhir
-                </h2>
-                <Link to="/belajar" className="type-label text-brand hover:underline">
-                  Learning Path
-                </Link>
-              </div>
-              <div className="card overflow-hidden">
-                <ul className="divide-y divide-border">
-                  {d.recent_learning_activity.map((item) => (
-                    <li key={item.attempt_id}>
-                      <Link
-                        to={urlModulBelajar(item.module_id)}
-                        className="flex items-center justify-between gap-4 px-5 py-4 transition-colors hover:bg-surface-sunken"
-                      >
-                        <div className="min-w-0">
-                          <p className="type-label truncate text-text">{item.module_title}</p>
-                          <p className="type-caption text-text-muted">
-                            {formatDate(item.created_at)} · {item.passed ? 'Lulus' : 'Belum lulus'}
-                          </p>
-                        </div>
-                        <span className="shrink-0 font-display text-[1rem] font-bold tabular-nums text-text">
-                          {Math.round(item.score_percentage)}%
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-          )}
-
-          {/* Preparation Checklist from real routing state */}
-          <section className="card p-5 md:p-6" aria-labelledby="judul-langkah">
-            <h2 id="judul-langkah" className="type-h3 text-text">
-              {t.dashboard.stepsTitle}
-            </h2>
-            <ol className="mt-3 divide-y divide-border">
-              {langkah.map((l, i) => (
-                <li key={l.judul}>
-                  <Link
-                    to={l.ke}
-                    className="flex min-h-[48px] items-center gap-3 py-2.5 transition-colors hover:text-brand"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[0.8125rem] font-bold ${
-                        l.selesai
-                          ? 'bg-success text-text-inverse'
-                          : 'border border-border-control text-text-muted'
-                      }`}
-                    >
-                      {l.selesai ? <IconCheck size={15} /> : i + 1}
-                    </span>
-                    <span
-                      className={`type-body flex-1 ${
-                        l.selesai ? 'text-text-muted line-through' : 'font-semibold text-text'
-                      }`}
-                    >
-                      {l.judul}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </section>
-        </div>
-
-        {/* Secondary Sidebar (4 cols on Desktop, 2-col on Tablet, stacked on Mobile) */}
-        <aside className="masuk-berurutan grid min-w-0 gap-6 md:grid-cols-2 xl:grid-cols-1">
-          {/* Active Career Targets */}
+          {/* Target pekerjaan */}
           <section className="card space-y-3 p-5" aria-labelledby="judul-target">
             <div className="flex items-baseline justify-between gap-2">
               <h2 id="judul-target" className="type-h3 text-text">
                 {t.dashboard.targetsTitle}
               </h2>
-              <Link to="/target" className="type-label text-brand hover:underline">
+              <Link to="/target" className="ap-tautan">
                 {t.common.manage}
               </Link>
             </div>
@@ -238,7 +282,7 @@ export default function Beranda() {
             {d.interview_targets.length === 0 ? (
               <p className="type-caption text-text-muted">
                 {t.dashboard.noTargetsShort}{' '}
-                <Link to="/target" className="font-semibold text-brand underline">
+                <Link to="/target" className="font-semibold text-text underline underline-offset-4">
                   {t.dashboard.addTarget}
                 </Link>
               </p>
@@ -247,8 +291,8 @@ export default function Beranda() {
                 {d.interview_targets.slice(0, 4).map((x) => (
                   <li key={x.id} className="py-3 first:pt-0 last:pb-0">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="type-label truncate text-text">{x.target_role}</p>
-                      {x.is_default && <Status jenis="sukses">{t.dashboard.primaryBadge}</Status>}
+                      <p className="truncate font-semibold text-text">{x.target_role}</p>
+                      {x.is_default && <Status jenis="utama">{t.dashboard.primaryBadge}</Status>}
                     </div>
                     <p className="type-caption mt-0.5 text-text-muted">
                       {x.company_name ?? t.dashboard.companyUnset} ·{' '}
@@ -258,93 +302,6 @@ export default function Beranda() {
                 ))}
               </ul>
             )}
-          </section>
-
-          {/* Personalized Learning Path Summary */}
-          <section className="card space-y-3 p-5" aria-labelledby="judul-lp">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 id="judul-lp" className="type-h3 text-text">
-                {t.dashboard.lpTitle}
-              </h2>
-              <Link to="/belajar" className="type-label text-brand hover:underline">
-                {t.common.open}
-              </Link>
-            </div>
-
-            {ls.has_active_path && d.learning_continue ? (
-              <>
-                <p className="type-caption text-text-muted">
-                  {t.dashboard.lpNextModule}:{' '}
-                  <strong className="text-text">{d.learning_continue.module_title}</strong> (
-                  {d.learning_continue.target_dimension})
-                </p>
-                <BarProgres
-                  nilai={ls.progress_percent}
-                  label={`${ls.passed_modules}/${ls.total_modules}`}
-                />
-                <Link
-                  to={urlModulBelajar(d.learning_continue.module_id)}
-                  className="btn btn-secondary w-full"
-                >
-                  {t.dashboard.lpContinueModule}
-                </Link>
-              </>
-            ) : ls.eligible_for_learning_path ? (
-              <>
-                <p className="type-caption text-text-muted">{t.dashboard.lpEligibleCopy}</p>
-                <Link to="/belajar" className="btn btn-secondary w-full">
-                  {t.dashboard.lpBuildCta}
-                </Link>
-              </>
-            ) : (
-              <p className="type-caption text-text-muted">{t.dashboard.lpNotReadyCopy}</p>
-            )}
-          </section>
-
-          {/* Real Account Activity Summary (compact list instead of 4 identical boxes) */}
-          <section className="card space-y-3 p-5 md:col-span-2 xl:col-span-1" aria-label="Ringkasan aktivitas">
-            <div className="flex items-baseline justify-between gap-2">
-              <h2 className="type-h3 text-text">Ringkasan aktivitas</h2>
-              <Link to="/progres" className="type-label text-brand hover:underline">
-                Progres
-              </Link>
-            </div>
-
-            <dl className="divide-y divide-border text-[0.875rem]">
-              <div className="flex justify-between py-2">
-                <dt className="text-text-muted">{t.dashboard.statCompleted}</dt>
-                <dd className="font-semibold tabular-nums text-text">
-                  {st.completed_sessions}/{st.total_sessions}
-                </dd>
-              </div>
-              <div className="flex justify-between py-2">
-                <dt className="text-text-muted">{t.dashboard.statAvgScore}</dt>
-                <dd className="font-semibold tabular-nums text-text">
-                  {st.average_score === null ? '–' : `${Math.round(st.average_score)}/100`}
-                </dd>
-              </div>
-              <div className="flex justify-between py-2">
-                <dt className="text-text-muted">{t.dashboard.statReports}</dt>
-                <dd className="font-semibold tabular-nums text-text">{st.total_reports}</dd>
-              </div>
-              <div className="flex justify-between py-2">
-                <dt className="text-text-muted">{t.dashboard.statModules}</dt>
-                <dd className="font-semibold tabular-nums text-text">
-                  {ls.has_active_path ? `${ls.passed_modules}/${ls.total_modules}` : '–'}
-                </dd>
-              </div>
-            </dl>
-            {st.average_score === null && (
-              <p className="type-caption text-text-muted">{t.dashboard.avgScoreHint}</p>
-            )}
-
-            <div className="flex items-start gap-2.5 rounded-[14px] bg-tone-butter p-3">
-              <IconFlame size={18} className="api-nyala mt-0.5 text-text" />
-              <p className="type-caption text-text">
-                <strong>{d.private_streak.current_streak_days} hari</strong> aktif berturut-turut.{' '}
-                <span>Hanya kamu yang melihat ini.</span>
-              </p>
-            </div>
           </section>
         </aside>
       </div>

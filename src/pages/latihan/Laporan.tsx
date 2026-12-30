@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { AngkaNaik, Tampak } from '../../components/app/Dasbor'
 import { EvaluasiKartu } from '../../components/EvaluasiKartu'
 import { Status, Tombol } from '../../components/ui'
 import { IconArrowLeft, IconPrinter, IconVolume2 } from '../../components/ui/Icons'
@@ -197,7 +198,7 @@ export default function Laporan() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [perluDibuat])
 
-  if (r.memuat) return <Memuat pesan="Memuat laporan…" />
+  if (r.memuat) return <Memuat pesan="Memuat laporan…" bentuk="halaman" />
   if (r.error || !r.data) {
     return <KotakError pesan={r.error ?? 'Laporan tidak ditemukan.'} onUlang={() => void r.muat()} />
   }
@@ -246,12 +247,12 @@ export default function Laporan() {
         </nav>
 
         {/* Main reading column (max-width 720px per design.md §6) */}
-        <article className="min-w-0 max-w-[760px] space-y-6">
+        <article className="min-w-0 max-w-[840px] space-y-6">
           <header className="space-y-2">
-            <p className="type-caption font-semibold text-brand">
+            <p className="type-label text-text-muted">
               Laporan latihan wawancara · {tanggalID(s.completed_at ?? s.started_at)}
             </p>
-            <h1 className="type-h1 text-text">
+            <h1 className="ap-judul text-text">
               {s.target_role}
               {s.company_name ? ` · ${s.company_name}` : ''}
             </h1>
@@ -301,16 +302,16 @@ export default function Laporan() {
           {/* Summary / Canonical Score */}
           <section id="ringkasan" className="space-y-4">
             {cukup ? (
-              <div className="card p-5 md:p-6">
-                <p className="type-caption font-semibold text-text-muted">
-                  Skor keseluruhan resmi (skala 0–100)
-                </p>
-                <p className="mt-1 font-display text-[2.5rem] font-extrabold leading-none tabular-nums text-text">
-                  <span>{Math.round(sum.overall_score!)}</span>
-                  <span className="text-[1.125rem] font-semibold text-text-muted"> / 100</span>
-                </p>
+              <div className="grid gap-5 rounded-[20px] bg-tone-peach p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end sm:gap-8 md:p-7">
+                <div>
+                  <p className="type-label text-text">Skor keseluruhan resmi (skala 0–100)</p>
+                  <p className="ap-angka mt-4 text-text">
+                    <AngkaNaik nilai={Math.round(sum.overall_score!)} className="text-[7.5rem]" />
+                    <span className="text-[2rem]"> / 100</span>
+                  </p>
+                </div>
                 {sum.summary_text && (
-                  <p className="type-body mt-3 text-text">{sum.summary_text}</p>
+                  <p className="max-w-[44ch] text-[1.125rem] leading-snug font-medium text-text">{sum.summary_text}</p>
                 )}
               </div>
             ) : (
@@ -323,17 +324,17 @@ export default function Laporan() {
             )}
 
             {(sum.strengths.length > 0 || sum.weaknesses.length > 0 || sum.improvement_suggestions.length > 0) && (
-              <div className="grid gap-4 md:grid-cols-3">
+              <div className="card grid divide-y divide-border md:auto-cols-fr md:grid-flow-col md:divide-x md:divide-y-0">
                 {(
                   [
-                    ['Kekuatan', sum.strengths, 'text-success'],
-                    ['Kelemahan', sum.weaknesses, 'text-warning'],
-                    ['Saran perbaikan', sum.improvement_suggestions, 'text-brand'],
+                    ['Kekuatan', sum.strengths],
+                    ['Kelemahan', sum.weaknesses],
+                    ['Saran perbaikan', sum.improvement_suggestions],
                   ] as const
-                ).map(([judul, isi, colorClass]) =>
+                ).map(([judul, isi]) =>
                   isi.length ? (
-                    <div key={judul} className="card p-4">
-                      <h2 className={`type-h3 mb-2 ${colorClass}`}>{judul}</h2>
+                    <div key={judul} className="p-5">
+                      <h2 className="type-h3 mb-2 text-text">{judul}</h2>
                       <ul className="list-disc space-y-1.5 pl-5 text-[0.9375rem] text-text">
                         {isi.map((t) => (
                           <li key={t}>{t}</li>
@@ -347,15 +348,20 @@ export default function Laporan() {
           </section>
 
           {/* Six Dimensions */}
-          <section id="dimensi" className="card space-y-4 p-5 md:p-6" aria-labelledby="judul-dimensi">
+          <Tampak>
+          <section id="dimensi" className="card space-y-5 p-5 md:p-7" aria-labelledby="judul-dimensi">
             <h2 id="judul-dimensi" className="type-h2 text-text">
               Enam dimensi evaluasi
             </h2>
-            <ul className="space-y-4">
+            <ul className="ap-dimensi grid gap-x-10 gap-y-6 md:grid-cols-2">
               {URUTAN_STAR.map((d) => {
                 const v = sum.dimension_scores[d]
                 return (
-                  <li key={d}>
+                  <li key={d} className="flex items-start gap-4">
+                    <span aria-hidden="true" className="ap-huruf" data-d={d}>
+                      {DIMENSI_STAR[d].nama.slice(0, d === 'RELEVANCE' || d === 'COMMUNICATION_CLARITY' ? 2 : 1)}
+                    </span>
+                    <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="type-label text-text">{DIMENSI_STAR[d].nama}</span>
                       <span className="type-caption font-semibold tabular-nums text-text-muted">
@@ -371,15 +377,17 @@ export default function Laporan() {
                       aria-label={`${DIMENSI_STAR[d].nama}: ${v == null ? 'tidak disebutkan' : `${Math.round(v)} dari 100`}`}
                     >
                       {v != null && (
-                        <div className="bar-isi h-full rounded-full bg-brand" style={{ width: `${v}%` }} />
+                        <div className="bar-isi h-full rounded-full bg-action-primary" style={{ width: `${v}%` }} />
                       )}
                     </div>
-                    <p className="type-caption mt-1 text-text-muted">{DIMENSI_STAR[d].ket}</p>
+                    <p className="type-caption mt-1.5 text-text-muted">{DIMENSI_STAR[d].ket}</p>
+                    </div>
                   </li>
                 )
               })}
             </ul>
           </section>
+          </Tampak>
 
           {prioritas.length > 0 && sum.improvement_suggestions.length === 0 && (
             <section className="card p-5 md:p-6">

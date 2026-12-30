@@ -9,6 +9,22 @@
   font-display: swap;
 }
 
+/* Barlow Condensed 800 (SIL OFL): judul landing, serta judul halaman dan angka di dashboard */
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('./assets/fonts/barlow-condensed-latin-800-normal.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+/* Pengganti sementara dengan lebar mendekati, supaya judul tidak melompat saat font tiba. */
+@font-face {
+  font-family: 'Barlow Condensed Sementara';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  size-adjust: 72%;
+  ascent-override: 139%;
+  descent-override: 28%;
+}
+
 @theme {
   /* Breakpoints matching docs/design/RESPONSIVE_UX_SPEC.md */
   --breakpoint-md: 48rem;  /* 768px — Tablet */
@@ -66,6 +82,7 @@
   /* Typography — Outfit untuk semua teks; hierarki lewat ukuran dan bobot */
   --font-display: "Outfit", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: "Outfit", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-judul: 'Barlow Condensed', 'Barlow Condensed Sementara', 'Arial Narrow', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Radii */
@@ -524,6 +541,10 @@ h1[tabindex="-1"]:focus-visible {
 [data-muncul="tunggu"] {
   opacity: 0;
   translate: 0 16px;
+}
+[data-muncul="tunggu"] .bar-isi {
+  animation: none;
+  transform: scaleX(0);
 }
 [data-muncul="tampil"] {
   transition:

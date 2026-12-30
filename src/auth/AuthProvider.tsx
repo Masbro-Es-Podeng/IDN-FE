@@ -24,12 +24,30 @@ function bersihkanDataLokal() {
   sessionStorage.clear()
 }
 
+/** Penanda (bukan token): logout diminta, tetapi server belum mengonfirmasi sesi dicabut. */
+const KUNCI_LOGOUT_TERTUNDA = 'inkarier-logout-tertunda'
+
+/** Cabut sesi di server; penanda baru dihapus setelah server mengonfirmasi. */
+async function cabutSesi() {
+  localStorage.setItem(KUNCI_LOGOUT_TERTUNDA, '1')
+  await requestRaw('POST', '/api/auth/sign-out', { body: {} })
+  localStorage.removeItem(KUNCI_LOGOUT_TERTUNDA)
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<StatusAuth>('memuat')
   const [me, setMe] = useState<Me | null>(null)
   const [errorMuat, setErrorMuat] = useState<ApiError | null>(null)
 
   const muatUlang = useCallback(async () => {
+    // Logout sebelumnya gagal di server: cookie mungkin masih hidup, jadi jangan masuk lagi lewat /me.
+    if (localStorage.getItem(KUNCI_LOGOUT_TERTUNDA)) {
+      await cabutSesi().catch(() => {})
+      setMe(null)
+      setStatus('tamu')
+      setErrorMuat(null)
+      return null
+    }
     try {
       const data = await api.get<Me>('/api/v1/me')
       setMe(data)
@@ -73,6 +91,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const masukGoogle = useCallback(async (callbackPath = '/beranda') => {
+    // Sesi lama harus tuntas dicabut dulu; bila gagal, error tampil di halaman login.
+    if (localStorage.getItem(KUNCI_LOGOUT_TERTUNDA)) await cabutSesi()
     const origin = window.location.origin
     const safePath = safeReturnPath(callbackPath, '/beranda')
     const res = await requestRaw<{ url?: string; redirect?: boolean }>('POST', '/api/auth/sign-in/social', {
@@ -95,7 +115,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const keluar = useCallback(async () => {
     try {
-      await requestRaw('POST', '/api/auth/sign-out', { body: {} })
+      await cabutSesi()
+    } catch {
+      // Penanda tetap tersimpan; pencabutan diulang saat halaman dimuat atau sebelum login berikutnya.
     } finally {
       bersihkanDataLokal()
       setMe(null)

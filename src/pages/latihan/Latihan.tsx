@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { FormTarget } from '../../components/FormTarget'
 import { RinaScene } from '../../components/rina/Rina'
+import { Segmen } from '../../components/app/Dasbor'
 import { Tombol } from '../../components/ui'
 import { IconArrowRight, IconCheck, IconMic, IconVideo, IconVideoOff } from '../../components/ui/Icons'
 import { StatusBanner } from '../../components/ui/StatusBlock'
@@ -238,44 +239,31 @@ export default function Latihan() {
       )}
 
       {/* Responsive layout per P07 spec: Desktop 7/5 (options left, sticky summary right), Tablet/Mobile stacked */}
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <div className="min-w-0 space-y-6">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+        <div className="card min-w-0 overflow-hidden">
           {/* 1. Target posisi */}
-          <section className="card space-y-4 p-5 md:p-6" aria-labelledby="judul-target">
+          <section className="ap-bagian" aria-labelledby="judul-target">
+            <span aria-hidden="true" className="ap-nomor">01/</span>
+            <div className="min-w-0 space-y-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="judul-target" className="type-h2 text-text">
-                1. Posisi yang dilatih
+                Posisi yang dilatih
               </h2>
-              <Link to="/target" className="type-label text-brand hover:underline">
+              <Link to="/target" className="ap-tautan">
                 Kelola target
               </Link>
             </div>
 
-            <div className="flex gap-1 rounded-[12px] bg-surface-sunken p-1" role="tablist">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={sumber === 'pilih'}
-                disabled={!targets.length}
-                onClick={() => ubah(setSumberTarget)('pilih')}
-                className={`min-h-[44px] flex-1 rounded-[8px] px-3 text-[0.875rem] font-semibold transition-colors disabled:opacity-50 ${
-                  sumber === 'pilih' ? 'bg-surface text-text shadow-[var(--shadow-raised)]' : 'text-text-muted'
-                }`}
-              >
-                Target tersimpan ({targets.length})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={sumber === 'baru'}
-                onClick={() => ubah(setSumberTarget)('baru')}
-                className={`min-h-[44px] flex-1 rounded-[8px] px-3 text-[0.875rem] font-semibold transition-colors ${
-                  sumber === 'baru' ? 'bg-surface text-text shadow-[var(--shadow-raised)]' : 'text-text-muted'
-                }`}
-              >
-                Isi langsung
-              </button>
-            </div>
+            <Segmen
+              peran="tablist"
+              label="Sumber target"
+              nilai={sumber}
+              onPilih={ubah(setSumberTarget)}
+              pilihan={[
+                { id: 'pilih', label: `Target tersimpan (${targets.length})`, nonaktif: !targets.length },
+                { id: 'baru', label: 'Isi langsung' },
+              ]}
+            />
 
             {error && <PesanError>{error}</PesanError>}
 
@@ -314,12 +302,15 @@ export default function Latihan() {
                 onKirim={(v) => void mulai(v)}
               />
             )}
+            </div>
           </section>
 
           {/* 2. Pengaturan sesi */}
-          <section className="card space-y-4 p-5 md:p-6" aria-labelledby="judul-atur">
+          <section className="ap-bagian" aria-labelledby="judul-atur">
+            <span aria-hidden="true" className="ap-nomor">02/</span>
+            <div className="min-w-0 space-y-4">
             <h2 id="judul-atur" className="type-h2 text-text">
-              2. Pengaturan sesi
+              Pengaturan sesi
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
@@ -337,44 +328,32 @@ export default function Latihan() {
                 </select>
               </label>
 
-              <fieldset>
-                <legend className="label-kecil">Cara menjawab</legend>
-                <div className="mt-1.5 grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    aria-pressed={modeAktif === 'text'}
-                    onClick={() => ubah(setMode)('text')}
-                    className={`opsi flex items-center justify-center px-3 text-[0.875rem] font-semibold ${
-                      modeAktif === 'text' ? 'text-brand' : 'text-text'
-                    }`}
-                    data-dipilih={modeAktif === 'text'}
-                  >
-                    Ketik
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={modeAktif === 'voice'}
-                    disabled={!suaraDidukung}
-                    onClick={() => ubah(setMode)('voice')}
-                    className={`opsi flex items-center justify-center px-3 text-[0.875rem] font-semibold disabled:opacity-50 ${
-                      modeAktif === 'voice' ? 'text-brand' : 'text-text'
-                    }`}
-                    data-dipilih={modeAktif === 'voice'}
-                  >
-                    Suara
-                  </button>
-                </div>
-              </fieldset>
+              <div>
+                <p className="label-kecil">Cara menjawab</p>
+                <Segmen
+                  className="mt-1.5"
+                  label="Cara menjawab"
+                  nilai={modeAktif}
+                  onPilih={ubah(setMode)}
+                  pilihan={[
+                    { id: 'text', label: 'Ketik' },
+                    { id: 'voice', label: 'Suara', nonaktif: !suaraDidukung },
+                  ]}
+                />
+              </div>
             </div>
-            <p className="type-caption rounded-[8px] bg-surface-sunken px-3.5 py-2.5 text-text-muted">
+            <p className="type-caption max-w-[62ch] text-text-muted">
               Pertanyaan disusun secara adaptif oleh AI berdasarkan target pekerjaan, deskripsi lowongan (bila ada), profilmu, dan jawaban sebelumnya. Pertanyaan lanjutan sudah termasuk dalam batas {jumlah} pertanyaan.
             </p>
+            </div>
           </section>
 
           {/* 3. Cek perangkat (suara & pratinjau kamera lokal opsional) */}
-          <section className="card space-y-3 p-5 md:p-6" aria-labelledby="judul-cek">
+          <section className="ap-bagian" aria-labelledby="judul-cek">
+            <span aria-hidden="true" className="ap-nomor">03/</span>
+            <div className="min-w-0 space-y-3">
             <h2 id="judul-cek" className="type-h2 text-text">
-              3. Cek perangkat
+              Cek perangkat
             </h2>
             <ul className="space-y-2 text-[0.875rem] text-text">
               <li className="flex items-start gap-2">
@@ -423,13 +402,17 @@ export default function Latihan() {
             )}
 
             <PratinjauKamera />
+            </div>
           </section>
         </div>
 
         {/* Sticky summary panel on Desktop (5 cols), stacked on Tablet/Mobile */}
         <aside className="min-w-0 space-y-4 xl:sticky xl:top-6" aria-label="Ringkasan sesi">
-          <div className="card space-y-4 p-5 md:p-6">
-            <RinaScene id="S-03" />
+          <div className="card overflow-hidden md:max-xl:grid md:max-xl:grid-cols-2">
+            <div className="flex items-end bg-tone-peach px-4 pt-3">
+              <RinaScene id="S-03" />
+            </div>
+            <div className="space-y-4 p-5">
 
             <div className="space-y-2">
               <h2 className="type-h3 text-text">Ringkasan sesi</h2>
@@ -470,6 +453,7 @@ export default function Latihan() {
                 Lengkapi posisi di formulir “Isi langsung” lalu tekan tombol mulai di bawah formulir.
               </p>
             )}
+            </div>
           </div>
         </aside>
       </div>

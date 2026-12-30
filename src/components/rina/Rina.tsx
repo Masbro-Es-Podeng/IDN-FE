@@ -101,6 +101,15 @@ const ADEGAN: Record<SceneAssetId, { src: string; alt: string; lebar: number; ti
   'S-05': { src: adeganJalur, alt: 'Rina menunjukkan jalur belajar bertahap', lebar: 1200, tinggi: 675 },
 }
 
+/** Rina mengintip dari balik tepi panel. Hanya hiasan, jadi disembunyikan dari pembaca layar. */
+export function RinaIntip({ state, className = '' }: { state: RinaState; className?: string }) {
+  return (
+    <span aria-hidden="true" className={className}>
+      <img src={GAMBAR_STATE[state]} alt="" width={760} height={600} loading="lazy" decoding="async" draggable={false} />
+    </span>
+  )
+}
+
 export function RinaAvatar({
   size = 48,
   inverse = false,

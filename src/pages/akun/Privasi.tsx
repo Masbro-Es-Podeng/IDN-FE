@@ -151,7 +151,7 @@ export default function Privasi() {
                     <span className="type-caption shrink-0 text-text-muted">Tidak aktif</span>
                   ) : (
                     <Tombol
-                      varian={c ? 'secondary' : 'tertiary'}
+                      varian="secondary"
                       className="shrink-0 self-start sm:self-auto"
                       onClick={() => void ubahConsent(j, !c)}
                     >

@@ -1,14 +1,16 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { useSudahGulir } from '../lib/gulir'
 import { useLocale } from '../lib/i18n'
+import './app/aplikasi.css'
 import { Drawer } from './ui/Overlay'
 import {
   IconBookOpen,
   IconFileText,
   IconHome,
   IconLogOut,
+  IconMenu,
   IconMessageSquare,
   IconMoreHorizontal,
   IconSettings,
@@ -94,10 +96,46 @@ export function AppShell() {
   ]
   const lainnyaAktif = aktif(lokasi.pathname, ['/laporan', '/progres', '/pengaturan', '/privasi'])
 
+  // Satu warna per menu; dipakai penanda menu, kepala halaman, dan bar bawah (aplikasi.css).
+  const area = navUtama.find((i) => aktif(lokasi.pathname, i.cocok))?.ke.slice(1) ?? 'akun'
   const indeksBar = lainnyaAktif ? 4 : mobileBarItems.findIndex((i) => aktif(lokasi.pathname, i.cocok))
 
-  // Penanda menu aktif meluncur ke item baru; posisinya diukur karena rail dan sidebar beda tinggi.
-  const navRef = useRef<HTMLElement>(null)
+  // Sidebar selalu mulai tertutup. Di ≥1200px isi halaman ikut bergeser; di tablet panel menumpang di atas isi.
+  const [sisiBuka, setSisiBuka] = useState(false)
+  const sisiRef = useRef<HTMLElement>(null)
+  const tombolSisiRef = useRef<HTMLButtonElement>(null)
+  const sisiLabel =
+    locale === 'en-US' ? (sisiBuka ? 'Close menu' : 'Open menu') : sisiBuka ? 'Tutup menu' : 'Buka menu'
+  useEffect(() => {
+    if (!sisiBuka) return
+    const menumpang = () => !window.matchMedia?.('(min-width: 1200px)').matches
+    const tekan = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || !(menumpang() || sisiRef.current?.contains(document.activeElement))) return
+      setSisiBuka(false)
+      tombolSisiRef.current?.focus()
+    }
+    const luar = (e: PointerEvent) => {
+      if (menumpang() && !sisiRef.current?.contains(e.target as Node)) setSisiBuka(false)
+    }
+    document.addEventListener('keydown', tekan)
+    document.addEventListener('pointerdown', luar)
+    return () => {
+      document.removeEventListener('keydown', tekan)
+      document.removeEventListener('pointerdown', luar)
+    }
+  }, [sisiBuka])
+  const pilihMenu = () => {
+    if (!window.matchMedia?.('(min-width: 1200px)').matches) setSisiBuka(false)
+  }
+  const inisial = (me?.name ?? '')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((k) => k[0].toUpperCase())
+    .join('')
+
+  // Lekukan menu aktif meluncur ke item baru; posisinya diukur karena tinggi item mengikuti tinggi layar.
+  const navRef = useRef<HTMLDivElement>(null)
   const [penanda, setPenanda] = useState<{ y: number; t: number } | null>(null)
   useLayoutEffect(() => {
     const n = navRef.current
@@ -120,95 +158,90 @@ export function AppShell() {
   }
 
   return (
-    <div className="flex min-h-dvh bg-background text-text">
+    <div className="ap flex min-h-dvh bg-background text-text" data-area={area}>
       <a href="#app-main" className="skip-link">
         Langsung ke konten utama
       </a>
 
-      {/* Desktop Sidebar (≥1200px: 240px) & Tablet Icon Rail (768–1199px: 88px) */}
-      <aside
-        className="sticky top-0 hidden h-dvh shrink-0 flex-col bg-surface-sunken md:flex md:w-[88px] xl:w-[240px]"
-        aria-label={t.nav.mainAria}
-      >
-        <div className="flex h-[72px] items-center justify-center px-3 xl:justify-start xl:px-5">
-          <Link to="/beranda" className="inline-flex items-center rounded-[8px]" title={t.nav.home}>
-            <img
-              src="/assets/Logo.png"
-              alt="InCarrier"
-              className="h-8 w-auto max-w-[68px] object-contain xl:h-10 xl:max-w-[160px]"
-              draggable={false}
-            />
+      {/* Sidebar (≥768px): pil gelap, tertutup secara bawaan */}
+      <aside ref={sisiRef} className="ap-sisi" data-buka={sisiBuka || undefined} aria-label={t.nav.mainAria}>
+        <div className="ap-sisi-panel">
+          <Link to="/beranda" className="ap-sisi-logo" title={t.nav.home} onClick={pilihMenu}>
+            <img src="/assets/Logo.png" alt="InCarrier" draggable={false} />
           </Link>
-        </div>
 
-        <nav
-          ref={navRef}
-          className="relative flex flex-1 flex-col gap-1 overflow-y-auto px-2 py-4 xl:px-3"
-          aria-label={t.nav.mainAria}
-        >
-          {penanda && (
-            <span
-              aria-hidden="true"
-              className="absolute inset-x-2 top-0 rounded-[12px] bg-action-primary transition-[transform,height] duration-[var(--motion-base)] ease-[var(--ease-enter)] xl:inset-x-3"
-              style={{ transform: `translateY(${penanda.y}px)`, height: penanda.t }}
-            />
-          )}
-          {navUtama.map((item) => {
-            const on = aktif(lokasi.pathname, item.cocok)
-            const Icon = item.Icon
-            return (
-              <NavLink
-                key={item.ke}
-                to={item.ke}
-                aria-current={on ? 'page' : undefined}
-                className={`relative flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-[12px] px-2 py-2 text-[0.6875rem] font-semibold transition-colors duration-[var(--motion-fast)] xl:flex-row xl:justify-start xl:gap-3 xl:px-3.5 xl:text-[0.875rem] ${
-                  on
-                    ? `text-on-action ${penanda ? 'delay-75' : 'bg-action-primary'}`
-                    : 'text-text-muted hover:bg-background hover:text-text'
-                }`}
-              >
-                <Icon size={20} />
-                <span className="truncate xl:hidden">{item.shortLabel}</span>
-                <span className="hidden truncate xl:inline">{item.label}</span>
-              </NavLink>
-            )
-          })}
-        </nav>
-
-        {/* Account footer inside sidebar/rail */}
-        <div className="p-2 xl:p-3">
-          {me && (
-            <div className="mb-2 hidden px-3 py-1.5 xl:block">
-              <p className="truncate text-[0.875rem] font-semibold text-text">{me.name}</p>
-              <p className="truncate text-[0.75rem] text-text-muted">{me.email}</p>
-            </div>
-          )}
-
-          <div className="flex flex-col gap-1">
-            <NavLink
-              to="/pengaturan"
-              aria-current={aktif(lokasi.pathname, ['/pengaturan', '/privasi']) ? 'page' : undefined}
-              className={`relative flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-[12px] px-2 py-2 text-[0.6875rem] font-semibold transition-colors duration-[var(--motion-fast)] xl:flex-row xl:justify-start xl:gap-3 xl:px-3.5 xl:text-[0.875rem] ${
-                aktif(lokasi.pathname, ['/pengaturan', '/privasi'])
-                  ? 'bg-action-primary text-on-action'
-                  : 'text-text-muted hover:bg-background hover:text-text'
-              }`}
-            >
-              <IconSettings size={20} />
-              <span className="truncate xl:hidden">{t.nav.settings}</span>
-              <span className="hidden truncate xl:inline">{t.nav.settings}</span>
-            </NavLink>
-
+          <div ref={navRef} id="menu-sisi" className="ap-pil">
+            {penanda && (
+              <span
+                aria-hidden="true"
+                className="ap-lekuk"
+                style={{ transform: `translateY(${penanda.y + penanda.t / 2 - 28}px)` }}
+              />
+            )}
             <button
+              ref={tombolSisiRef}
               type="button"
-              onClick={() => void handleSignOut()}
-              title={me ? `${t.nav.signOutTitle} ${me.email}` : t.nav.signOut}
-              className="flex min-h-[44px] w-full flex-col items-center justify-center gap-1 rounded-[12px] px-2 py-2 text-[0.6875rem] font-semibold text-text-muted transition-colors duration-[var(--motion-fast)] hover:bg-background hover:text-text xl:flex-row xl:justify-start xl:gap-3 xl:px-3.5 xl:text-[0.875rem]"
+              className="ap-menu"
+              aria-expanded={sisiBuka}
+              aria-controls="menu-sisi"
+              onClick={() => setSisiBuka((b) => !b)}
             >
-              <IconLogOut size={20} />
-              <span className="truncate xl:hidden">{t.nav.signOut}</span>
-              <span className="hidden truncate xl:inline">{t.nav.signOut}</span>
+              <span className="ap-menu-ikon">
+                <IconMenu size={20} />
+              </span>
+              <span className="ap-menu-teks">{sisiLabel}</span>
             </button>
+
+            <nav className="ap-pil-nav" aria-label={t.nav.mainAria}>
+              {navUtama.map((item) => {
+                const Icon = item.Icon
+                return (
+                  <NavLink
+                    key={item.ke}
+                    to={item.ke}
+                    onClick={pilihMenu}
+                    aria-current={aktif(lokasi.pathname, item.cocok) ? 'page' : undefined}
+                    className="ap-menu"
+                  >
+                    <span className="ap-menu-ikon">
+                      <Icon size={20} />
+                    </span>
+                    <span className="ap-menu-teks">{item.label}</span>
+                  </NavLink>
+                )
+              })}
+            </nav>
+
+            <div className="ap-pil-akun">
+              {me && (
+                <div className="ap-menu ap-menu-akun">
+                  <span className="ap-menu-ikon" aria-hidden="true">
+                    <span className="ap-inisial">{inisial}</span>
+                  </span>
+                  <span className="ap-menu-teks">
+                    <span className="block truncate">{me.name}</span>
+                    <span className="ap-menu-email block truncate">{me.email}</span>
+                  </span>
+                </div>
+              )}
+              <NavLink
+                to="/pengaturan"
+                onClick={pilihMenu}
+                aria-current={aktif(lokasi.pathname, ['/pengaturan', '/privasi']) ? 'page' : undefined}
+                className="ap-menu"
+              >
+                <span className="ap-menu-ikon">
+                  <IconSettings size={20} />
+                </span>
+                <span className="ap-menu-teks">{t.nav.settings}</span>
+              </NavLink>
+              <button type="button" className="ap-menu" onClick={() => void handleSignOut()}>
+                <span className="ap-menu-ikon">
+                  <IconLogOut size={20} />
+                </span>
+                <span className="ap-menu-teks">{t.nav.signOut}</span>
+              </button>
+            </div>
           </div>
         </div>
       </aside>
@@ -246,8 +279,8 @@ export function AppShell() {
 
         <main
           id="app-main"
-          className={`vt-konten mx-auto w-full max-w-[1120px] min-w-0 flex-1 px-4 pt-6 md:px-6 md:pt-8 md:pb-12 xl:px-8 ${
-            keyboardOpen ? 'pb-6' : 'pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
+          className={`vt-konten w-full min-w-0 flex-1 px-4 pt-6 md:max-w-[1360px] md:pt-8 md:pr-6 md:pb-12 md:pl-3 xl:pr-8 ${
+            keyboardOpen ? 'pb-6' : 'pb-[calc(7.5rem+env(safe-area-inset-bottom))]'
           }`}
         >
           <div key={lokasi.pathname} className="min-w-0">
@@ -256,52 +289,44 @@ export function AppShell() {
         </main>
       </div>
 
-      {/* Mobile Bottom Bar (<768px, max 5 labeled items, hidden when keyboard opens) */}
+      {/* Bar bawah (<768px): pil yang sama direbahkan; sembunyi saat keyboard terbuka */}
       {!keyboardOpen && (
         <nav
-          className="vt-bar fixed inset-x-0 bottom-0 z-40 bg-surface shadow-[0_-4px_20px_rgb(23_21_15/0.08)] pb-[env(safe-area-inset-bottom)] md:hidden"
+          className="ap-bar vt-bar"
+          style={{ '--i': Math.max(indeksBar, 0) } as CSSProperties}
           aria-label={t.nav.mainAria}
         >
-          <div className="relative mx-auto grid max-w-lg grid-cols-5">
-            {indeksBar >= 0 && (
-              <span
-                aria-hidden="true"
-                className="absolute top-0 left-0 flex w-1/5 justify-center transition-transform duration-[var(--motion-slow)] ease-[var(--ease-enter)]"
-                style={{ transform: `translateX(${indeksBar * 100}%)` }}
+          <span aria-hidden="true" className="ap-bar-alas" />
+          <span aria-hidden="true" className="ap-bar-tanda" />
+          {mobileBarItems.map((item, i) => {
+            const Icon = item.Icon
+            return (
+              <NavLink
+                key={item.ke}
+                to={item.ke}
+                aria-current={aktif(lokasi.pathname, item.cocok) ? 'page' : undefined}
+                data-aktif={indeksBar === i || undefined}
+                className="ap-bar-menu"
               >
-                <span className="h-[3px] w-8 rounded-b bg-brand" />
-              </span>
-            )}
-            {mobileBarItems.map((item) => {
-              const on = aktif(lokasi.pathname, item.cocok)
-              const Icon = item.Icon
-              return (
-                <NavLink
-                  key={item.ke}
-                  to={item.ke}
-                  aria-current={on ? 'page' : undefined}
-                  className={`relative flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-1 text-[0.6875rem] font-semibold transition-colors ${
-                    on ? 'text-text' : 'text-text-muted'
-                  }`}
-                >
-                  <Icon size={20} />
-                  <span className="truncate">{item.shortLabel}</span>
-                </NavLink>
-              )
-            })}
-
-            <button
-              type="button"
-              onClick={() => setLainnyaBuka(true)}
-              aria-expanded={lainnyaBuka}
-              className={`relative flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 px-1 text-[0.6875rem] font-semibold transition-colors ${
-                lainnyaAktif || lainnyaBuka ? 'text-text' : 'text-text-muted'
-              }`}
-            >
-              <IconMoreHorizontal size={20} />
-              <span className="truncate">{moreLabel}</span>
-            </button>
-          </div>
+                <span className="ap-bar-ikon">
+                  <Icon size={21} />
+                </span>
+                <span className="max-w-full truncate">{item.shortLabel}</span>
+              </NavLink>
+            )
+          })}
+          <button
+            type="button"
+            onClick={() => setLainnyaBuka(true)}
+            aria-expanded={lainnyaBuka}
+            data-aktif={lainnyaAktif || undefined}
+            className="ap-bar-menu"
+          >
+            <span className="ap-bar-ikon">
+              <IconMoreHorizontal size={21} />
+            </span>
+            <span className="max-w-full truncate">{moreLabel}</span>
+          </button>
         </nav>
       )}
 

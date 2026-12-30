@@ -105,9 +105,9 @@ export default function ModulBelajar() {
         </Status>
       </div>
 
-      <header className="space-y-2">
-        <p className="type-caption flex flex-wrap items-center gap-2 font-semibold text-text-muted">
-          <span className="text-brand">{LABEL_PRIORITAS_MODUL[mod.priority]}</span>
+      <header className="space-y-3 rounded-[20px] bg-tone-sky p-5 md:p-7">
+        <p className="type-caption flex flex-wrap items-center gap-2 font-semibold text-text">
+          <span>{LABEL_PRIORITAS_MODUL[mod.priority]}</span>
           <span>· Dimensi {mod.target_dimension}</span>
           <span>· Target: {q.data.target_role}</span>
           <span className="inline-flex items-center gap-1">
@@ -115,8 +115,8 @@ export default function ModulBelajar() {
           </span>
           <span>· Batas lulus {Math.round(mod.pass_threshold_score)}%</span>
         </p>
-        <h1 className="type-h1 text-text">{mod.title}</h1>
-        <p className="type-body text-text-muted">{mod.objective}</p>
+        <h1 className="ap-judul text-text">{mod.title}</h1>
+        <p className="type-body text-text">{mod.objective}</p>
       </header>
 
       {mod.practice_tips.length > 0 && (

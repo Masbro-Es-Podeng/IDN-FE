@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
-import { RinaAvatar, RinaStage, type RinaState } from '../components/rina/Rina'
-import { BarProgres, Tombol } from '../components/ui'
+import { useGerakGsap } from '../components/masuk/gerak'
+import { RinaIntip, type RinaState } from '../components/rina/Rina'
+import { Tombol } from '../components/ui'
 import { IconArrowLeft, IconArrowRight } from '../components/ui/Icons'
-import { PesanError, kelasInput } from '../components/data/Muat'
+import { JudulNaik, PesanError, kelasInput } from '../components/data/Muat'
 import { api, ApiError, pesanError } from '../lib/api'
 import { RUTE_LANGKAH } from '../lib/rute'
 import type { DaftarConsent, KategoriPengguna, TingkatPengalaman } from '../lib/tipeApi'
+import '../components/app/aplikasi.css'
+import '../components/masuk/masuk.css'
 
 /** Versi kebijakan privasi yang disetujui pengguna (dicatat BE di user_consents). */
 const POLICY_VERSION = 'v1'
@@ -47,9 +50,9 @@ const STEP_META: Record<
 > = {
   kategori: {
     judul: 'Saat ini kamu berada di tahap mana?',
-    alasan: 'Halo, aku Rina — AI Interviewer di InCarrier. Informasi ini membantu aku menyesuaikan gaya pertanyaan sejak awal.',
+    alasan: 'Jawabanmu dipakai untuk menyesuaikan gaya pertanyaan wawancara sejak awal.',
     rina: 'greeting',
-    sapaanRina: 'Halo, aku Rina (AI Interviewer).',
+    sapaanRina: 'Halo, aku Rina, AI Interviewer yang menemanimu latihan.',
   },
   pengalaman: {
     judul: 'Seberapa banyak pengalaman kerjamu saat ini?',
@@ -89,7 +92,7 @@ function PilihanTunggal<T extends string>({
   label: string
 }) {
   return (
-    <div className="grid gap-3" role="radiogroup" aria-label={label}>
+    <div className="ms-pilihan" role="radiogroup" aria-label={label}>
       {opsi.map((o) => {
         const dipilih = nilai === o.id
         return (
@@ -98,21 +101,18 @@ function PilihanTunggal<T extends string>({
             type="button"
             role="radio"
             aria-checked={dipilih}
-            data-dipilih={dipilih}
-            className="opsi flex w-full items-center gap-4 px-4 py-3.5 text-left"
+            data-masuk
+            className="ms-opsi"
             onClick={() => onPilih(o.id)}
           >
-            <span
-              className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                dipilih ? 'border-brand' : 'border-border-control'
-              }`}
-              aria-hidden="true"
-            >
-              {dipilih && <span className="h-2.5 w-2.5 rounded-full bg-brand" />}
+            <span className="ms-tanda" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 8.5 6.5 12 13 4.5" />
+              </svg>
             </span>
-            <span>
-              <span className="block text-[1rem] font-semibold text-text">{o.label}</span>
-              <span className="type-caption block text-text-muted">{o.ket}</span>
+            <span className="ms-opsi-teks">
+              <span className="block text-[1.0625rem] font-semibold text-text">{o.label}</span>
+              <span className="mt-0.5 block text-[0.875rem] text-text-muted">{o.ket}</span>
             </span>
           </button>
         )
@@ -135,22 +135,12 @@ function Saklar({
   onUbah: (v: boolean) => void
 }) {
   return (
-    <label
-      htmlFor={id}
-      className="card flex cursor-pointer items-start gap-4 p-4 transition-colors hover:bg-surface-sunken/50"
-    >
-      <input
-        id={id}
-        type="checkbox"
-        role="switch"
-        className="mt-1 h-5 w-5 shrink-0 accent-[var(--color-brand)]"
-        checked={nilai}
-        onChange={(e) => onUbah(e.target.checked)}
-      />
-      <span>
+    <label htmlFor={id} className="ms-saklar" data-masuk>
+      <span className="min-w-0 flex-1">
         <span className="block text-[1rem] font-semibold text-text">{judul}</span>
-        <span className="type-caption block text-text-muted">{ket}</span>
+        <span className="mt-0.5 block text-[0.875rem] text-text-muted">{ket}</span>
       </span>
+      <input id={id} type="checkbox" role="switch" checked={nilai} onChange={(e) => onUbah(e.target.checked)} />
     </label>
   )
 }
@@ -191,7 +181,8 @@ export default function OnboardingAkun() {
 
   // Move focus to step heading when moving between steps (P04 A11y spec)
   useEffect(() => {
-    headingRef.current?.focus()
+    headingRef.current?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
   }, [langkah])
 
   const kunci = LANGKAH[langkah]
@@ -287,15 +278,52 @@ export default function OnboardingAkun() {
         ? 'Lewati langkah ini'
         : 'Lanjut'
 
+  // Isi langkah masuk dari arah tujuannya: maju dari kanan, kembali dari kiri.
+  const akarRef = useRef<HTMLDivElement>(null)
+  const sebelum = useRef(langkah)
+  useGerakGsap(
+    akarRef,
+    (g) => {
+      const arah = langkah < sebelum.current ? -1 : 1
+      sebelum.current = langkah
+      g.from('[data-masuk]', { x: 44 * arah, opacity: 0, duration: 0.5, stagger: 0.06, ease: 'power3.out', delay: 0.08, clearProps: 'transform,opacity' })
+      g.from('.ms-rina img', { yPercent: 60, rotation: 4 * arah, duration: 0.7, ease: 'back.out(1.3)' })
+      g.from('.ms-ucapan', { y: 14, opacity: 0, duration: 0.4, delay: 0.25 })
+    },
+    [langkah],
+  )
+  useGerakGsap(
+    akarRef,
+    (g) => {
+      g.from('.ms-panel', { clipPath: 'inset(100% 0% 0% 0% round 32px)', duration: 0.75, ease: 'power4.inOut', clearProps: 'clipPath' })
+    },
+    [],
+  )
+
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-text">
+    <div ref={akarRef} className="ap ms-dua ms-onb" data-langkah={kunci}>
       <a href="#onboarding-main" className="skip-link">
         Langsung ke langkah onboarding
       </a>
 
-      {/* Top progress header */}
-      <header className="sticky top-0 z-20 bg-background">
-        <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-4 px-4 md:px-6 xl:px-8">
+      {/* Panel Rina: warna, angka, dan ekspresinya mengikuti langkah */}
+      <aside className="ms-panel" aria-label="Rina, AI Interviewer">
+        <div className="ms-hitung ap-angka" aria-hidden="true">
+          <span className="ms-hitung-jendela">
+            <span className="ms-hitung-jalur" style={{ '--n': langkah } as CSSProperties}>
+              {LANGKAH.map((k, n) => (
+                <span key={k}>{n + 1}</span>
+              ))}
+            </span>
+          </span>
+          <span className="ms-hitung-total">/ {LANGKAH.length}</span>
+        </div>
+        <p key={`u-${kunci}`} className="ms-ucapan">{meta.sapaanRina}</p>
+        <RinaIntip key={kunci} state={meta.rina} className="ms-rina" />
+      </aside>
+
+      <main id="onboarding-main" className="ms-onb-sisi">
+        <div className="ms-onb-atas">
           <button
             type="button"
             onClick={() =>
@@ -307,61 +335,34 @@ export default function OnboardingAkun() {
             aria-label={langkah ? 'Kembali ke langkah sebelumnya' : 'Keluar dan kembali ke halaman awal'}
           >
             <IconArrowLeft size={20} />
-            <span className="hidden sm:inline">{langkah ? 'Kembali' : 'Keluar'}</span>
+            <span>{langkah ? 'Kembali' : 'Keluar'}</span>
           </button>
-
-          <div className="flex flex-1 items-center gap-3">
-            <BarProgres
-              nilai={((langkah + 1) / LANGKAH.length) * 100}
-              label={`Langkah ${langkah + 1} dari ${LANGKAH.length}`}
-            />
-            <span className="type-caption shrink-0 font-semibold tabular-nums text-text-muted">
-              {langkah + 1}/{LANGKAH.length}
-            </span>
+          <div
+            className="ms-ruas"
+            role="progressbar"
+            aria-label={`Langkah ${langkah + 1} dari ${LANGKAH.length}`}
+            aria-valuemin={1}
+            aria-valuemax={LANGKAH.length}
+            aria-valuenow={langkah + 1}
+          >
+            {LANGKAH.map((k, n) => (
+              <span key={k} data-isi={n <= langkah || undefined} />
+            ))}
           </div>
         </div>
-      </header>
 
-      {/* Responsive body per P04 spec: Desktop 4/8 (Rina left, form right); Tablet/Mobile avatar above form */}
-      <main
-        id="onboarding-main"
-        className="mx-auto grid w-full max-w-[1120px] flex-1 items-start gap-8 px-4 py-6 pb-28 md:px-6 md:py-10 xl:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] xl:px-8"
-      >
-        {/* Desktop Rina companion (4 cols) */}
-        <aside className="hidden xl:sticky xl:top-24 xl:block">
-          <RinaStage
-            state={meta.rina}
-            variant="companion"
-            statusText={meta.sapaanRina}
-            caption="Rina adalah AI Interviewer & coach di InCarrier."
-            className="aspect-[3/4]"
-          />
-        </aside>
-
-        {/* Form column */}
-        <div className="mx-auto w-full max-w-[640px] space-y-6 xl:mx-0">
-          {/* Tablet & Mobile compact Rina header */}
-          <div className="flex items-center gap-3 xl:hidden">
-            <RinaAvatar size={48} />
-            <div className="min-w-0">
-              <p className="type-caption font-semibold text-brand">Rina · AI Interviewer</p>
-              <p className="type-caption text-text-muted">{meta.sapaanRina}</p>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <h1
-              ref={headingRef}
-              tabIndex={-1}
-              className="type-h1 text-text outline-none"
-            >
-              {langkah === 0 && me?.name ? `Hai ${me.name.split(' ')[0]}, ` : ''}
-              {meta.judul}
+        <div className="ms-onb-isi space-y-6">
+          <div className="space-y-2.5">
+            <h1 ref={headingRef} tabIndex={-1} className="ap-judul ms-onb-judul text-text outline-none">
+              <JudulNaik
+                key={kunci}
+                teks={`${langkah === 0 && me?.name ? `Hai ${me.name.split(' ')[0]}, ` : ''}${meta.judul}`}
+              />
             </h1>
-            <p className="type-body text-text-muted">{meta.alasan}</p>
+            <p key={kunci} className="type-body max-w-[60ch] text-text-muted" data-masuk>{meta.alasan}</p>
           </div>
 
-          <div key={kunci} className="animate-fade-enter space-y-5">
+          <div key={kunci} className="space-y-5">
             {kunci === 'kategori' && (
               <PilihanTunggal
                 label="Kategori pengguna"
@@ -382,7 +383,7 @@ export default function OnboardingAkun() {
 
             {kunci === 'latar' && (
               <div className="space-y-5">
-                <label className="block">
+                <label className="block" data-masuk>
                   <span className="label-kecil">Pendidikan terakhir / saat ini</span>
                   <input
                     className={`${kelasInput} mt-1.5`}
@@ -393,7 +394,7 @@ export default function OnboardingAkun() {
                   />
                 </label>
 
-                <label className="block">
+                <label className="block" data-masuk>
                   <span className="label-kecil">Jurusan</span>
                   <input
                     className={`${kelasInput} mt-1.5`}
@@ -404,7 +405,7 @@ export default function OnboardingAkun() {
                   />
                 </label>
 
-                <fieldset className="space-y-2.5">
+                <fieldset className="space-y-2.5" data-masuk>
                   <legend className="label-kecil">
                     Skill yang ingin ditonjolkan (boleh lebih dari satu)
                   </legend>
@@ -417,11 +418,7 @@ export default function OnboardingAkun() {
                           type="button"
                           aria-pressed={dipilih}
                           onClick={() => toggleBidang(b)}
-                          className={`min-h-[44px] rounded-[8px] border px-3.5 text-[0.875rem] font-semibold transition-colors ${
-                            dipilih
-                              ? 'border-action-primary bg-action-primary text-on-action'
-                              : 'border-border-control bg-surface text-text hover:bg-surface-sunken'
-                          }`}
+                          className="ms-skill"
                         >
                           {b}
                         </button>
@@ -475,7 +472,7 @@ export default function OnboardingAkun() {
                     ],
                   ] as const
                 ).map(([label, nilai, ubah, contoh]) => (
-                  <label key={label} className="block">
+                  <label key={label} className="block" data-masuk>
                     <span className="label-kecil">{label}</span>
                     <textarea
                       rows={3}
@@ -515,34 +512,18 @@ export default function OnboardingAkun() {
 
           {error && <PesanError>{error}</PesanError>}
 
-          {/* Desktop inline action bar */}
-          <div className="hidden items-center justify-between gap-4 pt-3 md:flex">
+          {/* Satu bar aksi: menempel di bawah pada HP, menyatu dengan isi mulai 768px */}
+          <div className="ms-aksi">
             <p className="type-caption text-text-muted" aria-live="polite">
               {menyimpan ? 'Menyimpan…' : tersimpan ? 'Jawaban tersimpan di akunmu' : ''}
             </p>
-            <Tombol
-              besar
-              disabled={!bisaLanjut || menyimpan}
-              onClick={() => void lanjut()}
-              className="min-w-[200px]"
-            >
+            <Tombol besar disabled={!bisaLanjut || menyimpan} onClick={() => void lanjut()}>
               {menyimpan ? 'Menyimpan…' : labelTombolUtama}
               {!menyimpan && <IconArrowRight size={18} />}
             </Tombol>
           </div>
         </div>
       </main>
-
-      {/* Mobile sticky bottom action bar (single bottom layer, safe-area aware) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 bg-surface shadow-[0_-4px_20px_rgb(23_21_15/0.08)] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:hidden">
-        <p className="type-caption mb-1.5 text-center text-text-muted" aria-live="polite">
-          {menyimpan ? 'Menyimpan…' : tersimpan ? 'Tersimpan di akunmu' : ''}
-        </p>
-        <Tombol besar penuh disabled={!bisaLanjut || menyimpan} onClick={() => void lanjut()}>
-          {menyimpan ? 'Menyimpan…' : labelTombolUtama}
-          {!menyimpan && <IconArrowRight size={18} />}
-        </Tombol>
-      </div>
     </div>
   )
 }

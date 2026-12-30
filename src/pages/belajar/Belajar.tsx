@@ -59,15 +59,16 @@ export default function Belajar() {
     <div className="masuk-berurutan space-y-6 pb-8">
       <JudulHalaman
         judul="Learning Path Personal"
+        rina={q.data?.path ? 'encouraging' : undefined}
         sub="Modul latihan terarah yang disusun AI berdasarkan bukti evaluasi wawancara aktualmu."
       />
 
-      {q.memuat && <Memuat pesan="Memuat learning path personal…" />}
+      {q.memuat && <Memuat pesan="Memuat learning path personal…" bentuk="dua-kolom" />}
       {q.error && <KotakError pesan={q.error} onUlang={() => void q.muat()} />}
 
       {/* Empty: No interview data yet */}
       {noInterviewData && q.data && (
-        <section className="card grid items-center gap-6 p-6 md:grid-cols-[260px_minmax(0,1fr)]" aria-label="Belum ada data wawancara">
+        <section className="card grid items-center gap-6 p-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:p-7" aria-label="Belum ada data wawancara">
           <RinaScene id="S-05" />
           <div className="space-y-3">
             <Status jenis="netral">
@@ -93,7 +94,8 @@ export default function Belajar() {
 
       {/* Insufficient evidence */}
       {insufficientEvidence && q.data && (
-        <div className="space-y-4" aria-label="Bukti evaluasi belum cukup">
+        <section className="card grid items-center gap-6 p-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:p-7" aria-label="Bukti evaluasi belum cukup">
+          <RinaScene id="S-05" />
           <StatusBanner
             tone="warning"
             title="Bukti evaluasi wawancara belum mencukupi"
@@ -118,12 +120,12 @@ export default function Belajar() {
                 `Diperlukan minimal 1 sesi wawancara selesai dan ${q.data.eligibility.min_evaluated_answers} jawaban berbeda dengan bukti evaluasi AI yang memadai.`}
             </p>
           </StatusBanner>
-        </div>
+        </section>
       )}
 
       {/* Eligible, ready to generate */}
       {q.data && q.data.eligible && !q.data.path && (
-        <section className="card grid items-center gap-6 p-6 md:grid-cols-[260px_minmax(0,1fr)]" aria-label="Susun Learning Path Personal">
+        <section className="card grid items-center gap-6 p-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:p-7" aria-label="Susun Learning Path Personal">
           <RinaScene id="S-05" />
           <div className="space-y-4">
             <Status jenis="sukses">
@@ -204,13 +206,13 @@ export default function Belajar() {
                         className={`absolute top-5 left-1.5 flex h-7 w-7 items-center justify-center rounded-full border text-[0.8125rem] font-bold ${
                           passed
                             ? 'border-success bg-success text-text-inverse'
-                            : 'border-brand bg-surface text-brand'
+                            : 'border-transparent bg-action-primary text-on-action'
                         }`}
                       >
                         {passed ? <IconCheck size={16} /> : mod.order}
                       </span>
 
-                      <div className="card space-y-3 p-5">
+                      <div className={`space-y-3 rounded-[20px] p-5 ${passed ? 'bg-surface-sunken' : 'bg-surface'}`}>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
                             <Status jenis={passed ? 'sukses' : mod.priority === 'high' ? 'peringatan' : 'netral'}>
@@ -234,7 +236,7 @@ export default function Belajar() {
                         </div>
 
                         {mod.practice_tips.length > 0 && (
-                          <p className="type-caption rounded-[8px] bg-surface-sunken px-3 py-2 text-text-muted">
+                          <p className="type-caption rounded-[10px] bg-tone-sky px-3 py-2 text-text">
                             Tip praktik: {mod.practice_tips[0]}
                           </p>
                         )}
@@ -276,9 +278,9 @@ export default function Belajar() {
 
           {/* Right Summary Sidebar */}
           <aside className="min-w-0 space-y-4 xl:sticky xl:top-6" aria-label="Ringkasan jalur belajar">
-            <div className="card space-y-4 p-5">
+            <div className="space-y-4 rounded-[20px] bg-tone-sky p-5">
               <div>
-                <p className="type-caption font-semibold text-brand">
+                <p className="type-label text-text">
                   Target: {q.data.path.target_role}
                 </p>
                 <h2 className="type-h3 mt-1 text-text">Ringkasan jalur belajar</h2>
@@ -290,11 +292,12 @@ export default function Belajar() {
               <div className="space-y-1.5">
                 <div className="flex items-baseline justify-between text-[0.875rem]">
                   <span className="font-semibold text-text">Progres modul</span>
-                  <span className="font-semibold tabular-nums text-brand">
+                  <span className="ap-angka text-[1.5rem] text-text">
                     {q.data.path.progress.passed_modules}/{q.data.path.progress.total_modules} lulus
                   </span>
                 </div>
                 <BarProgres
+                  warna="bg-action-primary"
                   nilai={q.data.path.progress.progress_percent}
                   label={`${q.data.path.progress.passed_modules} dari ${q.data.path.progress.total_modules} modul lulus`}
                 />
@@ -310,7 +313,7 @@ export default function Belajar() {
               )}
 
               {(q.data.path.evidence_summary || q.data.path.source_report_id) && (
-                <div className="space-y-1.5 rounded-[8px] bg-surface-sunken p-3.5 text-[0.8125rem] text-text-muted">
+                <div className="space-y-1.5 rounded-[10px] bg-surface/70 p-3.5 text-[0.8125rem] text-text-muted">
                   <p>
                     <strong className="text-text">Sumber bukti:</strong>{' '}
                     {q.data.path.evidence_summary?.actual_evaluated_answers != null
@@ -321,7 +324,7 @@ export default function Belajar() {
                     <p>
                       <Link
                         to={`/laporan/${q.data.path.source_report_id}`}
-                        className="font-semibold text-brand hover:underline"
+                        className="font-semibold text-text underline underline-offset-4"
                       >
                         Lihat laporan sumber →
                       </Link>
