@@ -1,13 +1,13 @@
-# AGENTS.md — INKARIER Frontend
+# AGENTS.md — InCarrier Frontend
 
-Instruksi untuk AI coding agent yang bekerja di repository frontend INKARIER.
+Instruksi untuk AI coding agent yang bekerja di repository frontend InCarrier.
 
 ## Baca sebelum mengubah kode
 1. `docs/PRD.md` dan `docs/PRODUCT_SPEC.md` untuk scope dan alur produk.
 2. `docs/ARCHITECTURE.md` untuk batas tanggung jawab FE, BE, dan AI.
 3. `docs/API_CONTRACT.md` untuk endpoint dan bentuk data lintas service.
 4. `docs/AUTH_SECURITY.md` untuk aturan keamanan yang harus dipatuhi UI.
-5. `docs/FRONTEND_WORK_GUIDE.md` dan `docs/FE_REPO_AUDIT.md` untuk konteks FE.
+5. `docs/FRONTEND_WORK_GUIDE.md` untuk konteks FE.
 
 ## Aturan wajib
 - FE hanya berkomunikasi dengan BE. Jangan memanggil AI service langsung dari browser.

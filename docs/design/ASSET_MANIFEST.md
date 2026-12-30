@@ -31,7 +31,7 @@ Untuk semua baris: Creator / Source / Method / License = `TO BE RECORDED`, Statu
 | S-06 | Elemen scene | Latar Landing dan hero | Meja, kursi, kertas, tanaman; maksimum 4 elemen | Sesuai komposisi | SVG | Mobile memakai lebih sedikit | P2 | S-01 | Inline bila kecil |
 | E-01 | Empty report | Report kosong | Pakai ulang R-09 dan teks dulu | 1:1 | Pakai ulang | Sama | P2 | R-09 | Tanpa aset baru |
 | I-01 | Icon family | Seluruh UI | Tidak ada | 24 grid | SVG | Sama | P0 | Audit FE | Impor per ikon |
-| B-01 | Logo INKARIER | Navigasi, Auth | Tidak ada | Sesuai aslinya | SVG | Lockup dan mark | P0 | Audit aset lama | Jangan digambar ulang tanpa persetujuan |
+| B-01 | Logo InCarrier | Navigasi, Auth | Tidak ada | Sesuai aslinya | SVG | Lockup dan mark | P0 | Audit aset lama | Jangan digambar ulang tanpa persetujuan |
 
 Rive/Lottie tidak diusulkan untuk rilis pertama. Pergantian pose dengan crossfade sudah cukup.
 
