@@ -94,10 +94,10 @@ export function LandingLayout({ children, kaki }: { children: ReactNode; kaki?: 
               </div>
             </div>
 
-            <div className="type-caption mt-12 flex flex-col gap-2 text-text-muted sm:flex-row sm:items-center sm:justify-between">
+            {/* <div className="type-caption mt-12 flex flex-col gap-2 text-text-muted sm:flex-row sm:items-center sm:justify-between">
               <span>InCarrier · Latihan wawancara berbasis bukti transkrip, bukan alat seleksi kerja.</span>
               <span>WCAG 2.2 AA · Data akun tersimpan di server backend</span>
-            </div>
+            </div> */}
           </div>
         </footer>
       )}
