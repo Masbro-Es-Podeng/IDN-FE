@@ -221,7 +221,7 @@
   padding-block: 0;
   perspective: 1400px;
 }
-.lp[data-gerak='ya'] .lp-posisi-daftar { position: absolute; inset: 0; display: block; margin: 0; transform-style: preserve-3d; }
+.lp[data-gerak='ya'] .lp-posisi-daftar { position: absolute; inset: 0; display: block; margin: 0; transform-style: preserve-3d; pointer-events: none; }
 .lp[data-gerak='ya'] .lp-kartu { position: absolute; top: 50%; left: 50%; width: min(66vw, 320px); visibility: hidden; }
 
 @media (min-width: 700px) {
@@ -272,8 +272,8 @@
   .lp[data-gerak='ya'] .lp-buka { height: 320svh; }
   .lp[data-gerak='ya'] .lp-lekat { position: sticky; top: 0; height: 100svh; overflow: hidden; }
   .lp[data-gerak='ya'] .lp-hero { position: absolute; inset: 0; min-height: 0; }
-  .lp[data-gerak='ya'] .lp-pernyataan { position: absolute; inset: 0; height: auto; }
-  .lp[data-gerak='ya'] .lp-panel { position: absolute; inset: 0; height: auto; }
+  .lp[data-gerak='ya'] .lp-pernyataan { position: absolute; inset: 0; height: auto; pointer-events: none; }
+  .lp[data-gerak='ya'] .lp-panel { position: absolute; inset: 0; height: auto; pointer-events: auto; }
 
   /* 34vw pengantar + 3 × 80vw bingkai = 274vw */
   .lp[data-gerak='ya'] .lp-langkah { height: calc(100svh + 174vw); }
