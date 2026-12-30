@@ -1,6 +1,6 @@
-# INKARIER — Frontend
+# InCarrier — Frontend
 
-Frontend aplikasi web **INKARIER**, platform latihan wawancara berbasis AI dan bukti transkrip (STAR). Dibangun dengan React 19, TypeScript, Vite, Tailwind CSS v4, dan React Router v7, terhubung langsung ke backend `incarrier-be` (Hono + Drizzle ORM + PostgreSQL + Better Auth).
+Frontend aplikasi web **InCarrier**, platform latihan wawancara berbasis AI dan bukti transkrip (STAR). Dibangun dengan React 19, TypeScript, Vite, Tailwind CSS v4, dan React Router v7, terhubung langsung ke backend `incarrier-be` (Hono + Drizzle ORM + PostgreSQL + Better Auth).
 
 ## Fitur Utama
 
