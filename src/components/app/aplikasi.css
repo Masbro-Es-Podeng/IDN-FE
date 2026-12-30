@@ -161,10 +161,10 @@
 .ap-aksi-gambar > div { position: absolute; left: 50%; top: -22px; width: max(100%, 420px); max-width: none; height: auto; translate: -46.5% 0; }
 .ap-aksi-teks { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 28px; padding: 24px 22px; }
 @media (min-width: 640px) {
-  .ap-aksi { grid-template-columns: minmax(0, 1fr) 40%; min-height: 292px; }
+  .ap-aksi { grid-template-columns: minmax(0, 1fr) clamp(240px, 40%, 460px); min-height: clamp(292px, 18vw, 340px); }
   .ap-aksi-teks { padding: 28px 30px; }
-  .ap-aksi-gambar { order: 2; height: auto; }
-  .ap-aksi-gambar > div { top: 0; width: auto; height: 100%; aspect-ratio: 4 / 3; translate: -46.5% 0; }
+  .ap-aksi-gambar { order: 2; height: auto; container-type: size; }
+  .ap-aksi-gambar > div { top: 50%; width: max(110cqw, calc(100cqh * 4 / 3)); height: auto; aspect-ratio: 4 / 3; translate: -46.5% -50%; }
 }
 
 /* ---------- Streak ---------- */

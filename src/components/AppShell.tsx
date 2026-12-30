@@ -270,7 +270,7 @@ export function AppShell() {
         {!online && (
           <div
             role="status"
-            className="flex items-center gap-2.5 bg-warning-bg px-4 py-2.5 text-[0.875rem] font-medium text-warning md:px-6 xl:px-8"
+            className="flex items-center gap-2.5 bg-warning-bg px-4 py-2.5 text-[0.875rem] font-medium text-warning md:pr-4 md:pl-2 xl:pr-5"
           >
             <IconWifiOff size={18} />
             <span>{t.nav.offlineBanner}</span>
@@ -279,7 +279,7 @@ export function AppShell() {
 
         <main
           id="app-main"
-          className={`vt-konten w-full min-w-0 flex-1 px-4 pt-6 md:max-w-[1360px] md:pt-8 md:pr-6 md:pb-12 md:pl-3 xl:pr-8 ${
+          className={`vt-konten w-full min-w-0 flex-1 px-4 pt-6 md:pt-8 md:pr-4 md:pb-12 md:pl-2 xl:pr-5 ${
             keyboardOpen ? 'pb-6' : 'pb-[calc(7.5rem+env(safe-area-inset-bottom))]'
           }`}
         >

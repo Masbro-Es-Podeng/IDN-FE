@@ -93,7 +93,7 @@ export default function Beranda() {
               <h2 id="judul-aksi-utama" className="ap-judul text-text-inverse">
                 <JudulNaik teks={nextAction.title} />
               </h2>
-              <p className="text-[0.9375rem] text-text-inverse-muted">{nextAction.desc}</p>
+              <p className="max-w-[56ch] text-[0.9375rem] text-text-inverse-muted">{nextAction.desc}</p>
             </div>
             <Link to={nextAction.to} className="btn btn-inverse-primary btn-lg w-full sm:w-auto">
               {nextAction.cta}
